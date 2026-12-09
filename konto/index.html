@@ -211,6 +211,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .seg{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--card);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .seg button{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:transparent;color:inherit;font:700 14px var(--txt);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.seg .ic{width:18px;height:18px;flex:none}
+#reg .seg button{min-height:46px;font-size:15px}
 .tst-box{border:2px dashed var(--mute);border-radius:20px;padding:clamp(14px,2.4vw,22px)}
 .users{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .users button{all:unset;cursor:pointer;display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
@@ -229,7 +231,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 const K = MJWK, U = MJWUI, $ = s => document.querySelector(s), esc = U.esc, ic = U.icon, bd = U.badge;
 K.load(); U.injectCSS();
 const view = $('#view'), nav = $('#nav');
-const ui = { rq: '', rTool: '', rSort: 'mod', rFav: false, kCat: '', admTab: 'pulpit', aq: '', aPlan: '', aRole: '', aStatus: '', aOrg: '', aSort: 'id', aDir: 1, aPage: 1, cycle: 'MONTHLY', snapUser: '' };
+const ui = { rq: '', rTool: '', rSort: 'mod', rFav: false, kCat: '', admTab: 'pulpit', aq: '', aPlan: '', aRole: '', aStatus: '', aOrg: '', aSort: 'id', aDir: 1, aPage: 1, cycle: 'MONTHLY', snapUser: '', regKind: 'individual' };
 
 /* ---------- drobne ---------- */
 let tt;
@@ -251,7 +253,7 @@ function shell(route) {
   $('#demoDate').textContent = fmt(K.now(), true);
   $('#who').innerHTML = u ? '<span class="mjbs">' + U.accountBadges(u) + '</span><b>' + esc(u.name) + '</b>' : '<span class="mjbs">' + bd('GUEST') + '</span><a class="btn sm" href="#logowanie">Zaloguj</a><a class="btn sm pri" href="#rejestracja">Załóż konto</a>';
   const unread = u ? K.myNotifications().filter(n => !n.read).length : 0;
-  let items = (u ? routesUser : routesGuest).map(([id, label, i]) => '<a href="#' + id + '"' + (route === id ? ' aria-current="page"' : '') + '>' + ic(i) + label + (id === 'powiadomienia' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>');
+  let items = (u ? routesUser : routesGuest).map(([id, label, i]) => '<a href="#' + id + '"' + (route === id || (id === 'rejestracja' && route === 'rejestracja-firma') ? ' aria-current="page"' : '') + '>' + ic(i) + label + (id === 'powiadomienia' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>');
   if (u && K.isPlatformAdmin(u)) items.push('<a class="adm" href="#administracja"' + (route === 'administracja' ? ' aria-current="page"' : '') + '>' + ic(u.platformRole === 'OWNER' ? 'owner' : 'admin') + (u.platformRole === 'OWNER' ? 'Zarządzanie platformą' : 'Administracja platformą') + '</a>');
   items.push('<a class="tst" href="#testy"' + (route === 'testy' ? ' aria-current="page"' : '') + '>' + ic('flask') + 'Centrum testowania</a>');
   nav.innerHTML = items.join('');
@@ -261,14 +263,14 @@ function render() {
   const u = K.currentUser();
   let route = (location.hash || '').slice(1) || (u ? 'pulpit' : 'katalog');
   const needUser = ['pulpit', 'wyniki', 'powiadomienia', 'abonament', 'ustawienia'];
-  if (u && (route === 'rejestracja' || route === 'logowanie')) route = 'pulpit';
+  if (u && (route === 'rejestracja' || route === 'rejestracja-firma' || route === 'logowanie')) route = 'pulpit';
   shell(route);
   if (!u && needUser.includes(route)) { view.innerHTML = guestWall(route); return; }
   const fn = VIEWS[route] || VIEWS.katalog;
   view.innerHTML = fn(u);
   if (BIND[route]) BIND[route](u);
 }
-addEventListener('hashchange', () => { render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (location.hash === '#rejestracja') ui.regKind = 'individual'; render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
 K.onChange(() => { if ($('#modal').hidden) render(); });
 
 function guestWall(route) {
@@ -435,7 +437,7 @@ VIEWS.abonament = u => {
 
 /* ---------- USTAWIENIA ---------- */
 VIEWS.ustawienia = u => '<div class="vhead"><div><h1>Ustawienia</h1><p>Dane profilu. W wersji demonstracyjnej hasło nie jest zapisywane ani sprawdzane.</p></div></div>' +
-  '<div class="g2"><div class="card"><h2>' + ic('user') + 'Profil</h2><div class="f"><label for="pn">Imię i nazwisko albo nazwa</label><input id="pn" value="' + esc(u.name) + '" maxlength="80"></div><div class="f"><label for="pe">E-mail</label><input id="pe" type="email" value="' + esc(u.email) + '"></div><p class="err" id="perr"></p><div class="acts"><button class="btn pri" id="psave">Zapisz zmiany</button></div></div>' +
+  '<div class="g2"><div class="card"><h2>' + ic('user') + 'Profil</h2><div class="f"><label for="pn">Nazwa użytkownika</label><input id="pn" value="' + esc(u.name) + '" maxlength="80"></div><div class="f"><label for="pe">E-mail</label><input id="pe" type="email" value="' + esc(u.email) + '"></div><p class="err" id="perr"></p><div class="acts"><button class="btn pri" id="psave">Zapisz zmiany</button></div></div>' +
   '<div class="card"><h2>' + ic('out') + 'Sesja</h2><dl class="dl"><dt>ID konta</dt><dd>' + esc(u.id) + '</dd><dt>Konto od</dt><dd>' + fmt(u.createdAt) + '</dd></dl><button class="btn" id="logout">' + ic('out') + 'Wyloguj się</button></div></div>';
 BIND.ustawienia = () => {
   $('#psave').onclick = () => { try { K.updateProfile({ name: $('#pn').value, email: $('#pe').value }); toast('Zapisano.'); } catch (e) { $('#perr').textContent = e.message; } };
@@ -453,30 +455,48 @@ VIEWS.cennik = u => {
     '<div class="card plan">' + bd('BASIC', { big: true }) + '<div class="price">' + money(c.BASIC_PRICE) + '</div><p class="mute" style="margin:0">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><ul><li>Wszystkie narzędzia BASIC</li><li>Zapisywanie i edycja wyników</li><li>Zapowiedzi nowości</li><li>Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>' + (u ? '<span class="sm mute">Masz już konto.</span>' : '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>') + '</div>' +
     '<div class="card plan">' + bd('PLUS', { big: true }) + '<div class="price">' + plus + '</div><p class="mute" style="margin:0">Wybieraj, czego potrzebujesz.</p><ul><li>Wszystko z BASIC</li><li>Sam wybierasz narzędzia PRO</li><li>Elastyczny abonament</li></ul><span class="sm mute">Konfigurator i zakup: etap 2 prototypu.</span></div>' +
     '<div class="card plan pro">' + bd('PRO', { big: true }) + '<div class="price">' + pro + '</div><p style="margin:0;opacity:.75">Pełny dostęp. Pełne możliwości.</p><ul><li>Wszystko z BASIC</li><li>Wszystkie narzędzia PRO</li><li>Także przyszłe narzędzia PRO</li></ul><span class="sm" style="opacity:.75">Zakup: etap 2 prototypu.</span></div>' +
-    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small> / mies. konto firmy</small></div><p class="mute" style="margin:0">+ ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję PRO przydzieloną pracownikowi. Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia</li></ul><span class="sm mute">Tworzenie firmy: etap 4 prototypu.</span></div>' +
+    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small> / mies. konto firmy</small></div><p class="mute" style="margin:0">+ ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję PRO przydzieloną pracownikowi. Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia</li></ul>' + (u ? '<span class="sm mute">Firma z istniejącego konta: etap 4 prototypu.</span>' : '<a class="btn pri" href="#rejestracja-firma">UTWÓRZ KONTO BUSINESS</a>') + '</div>' +
     '</div><div class="card" style="margin-top:16px"><h2>Porównanie</h2><div class="scroll"><table><thead><tr><th>Funkcja</th><th>BASIC</th><th>PLUS</th><th>PRO</th><th>BUSINESS</th></tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((x, i) => i ? '<td>' + x + '</td>' : '<td><b>' + x + '</b></td>').join('') + '</tr>').join('') + '</tbody></table></div><p class="sm mute">Ceny w PLN. Rabat roczny: ' + c.ANNUAL_DISCOUNT_PERCENT + '%. Ceny są przykładowe i można je zmienić w jednym miejscu konfiguracji.</p></div>';
 };
 BIND.cennik = () => view.querySelectorAll('[data-cy]').forEach(b => b.onclick = () => { ui.cycle = b.dataset.cy; render(); });
 
 /* ---------- REJESTRACJA I LOGOWANIE ---------- */
 VIEWS.rejestracja = () => {
-  const p = K.getPending();
-  return '<div class="g2"><div><h1>Załóż bezpłatne konto</h1><p class="mute">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej. Nie podajesz danych karty.</p>' +
-    (p ? '<div class="infobox">' + ic('save') + ' Po założeniu konta zapiszemy wynik z narzędzia <b>' + esc(K.toolName(p.toolId)) + '</b>, który właśnie przygotowałeś.</div>' : '') +
-    '<ul><li>Zapisywanie i edycja wyników</li><li>Zapowiedzi nowych narzędzi i powiadomienia o premierach</li><li>Bezpłatny test nowych narzędzi PRO przez ' + K.config().TRIAL_DURATION_DAYS + ' dni</li></ul></div>' +
-    '<form class="card" id="reg" novalidate><div class="f"><label for="rn">Imię i nazwisko albo nazwa</label><input id="rn" autocomplete="name" required></div><div class="f"><label for="re">E-mail</label><input id="re" type="email" autocomplete="email" required></div><div class="f"><label for="rp">Hasło (min. 8 znaków)</label><input id="rp" type="password" autocomplete="new-password" required><span class="sm mute">Wersja demo nie zapisuje hasła.</span></div>' +
-    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit">ZAŁÓŻ BEZPŁATNE KONTO</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
+  const p = K.getPending(), c = K.config(), biz = ui.regKind === 'business';
+  const intro = (kind) => kind === 'business'
+    ? '<h1>Załóż konto firmowe</h1><p class="mute">Zarządzaj możliwościami swojego zespołu. Konto firmowe kosztuje ' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' miesięcznie i daje Ci pełny dostęp PRO. Pracownikom zakładasz bezpłatne subkonta, a za każdą przydzieloną im licencję PRO płacisz ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' miesięcznie.</p><ul><li>Pełny dostęp PRO dla Ciebie</li><li>Bezpłatne subkonta dla pracowników</li><li>Licencje PRO tylko dla wybranych osób</li><li>Jedna wspólna faktura</li></ul>'
+    : '<h1>Załóż bezpłatne konto</h1><p class="mute">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej. Nie podajesz danych karty.</p><ul><li>Zapisywanie i edycja wyników</li><li>Zapowiedzi nowych narzędzi i powiadomienia o premierach</li><li>Bezpłatny test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>';
+  return '<div class="g2"><div><div id="regIntro">' + intro(ui.regKind) + '</div>' +
+    (p ? '<div class="infobox">' + ic('save') + ' Po założeniu konta zapiszemy wynik z narzędzia <b>' + esc(K.toolName(p.toolId)) + '</b>, który właśnie przygotowałeś.</div>' : '') + '</div>' +
+    '<form class="card" id="reg" novalidate><div class="seg" role="group" aria-label="Rodzaj konta" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px"><button type="button" data-kind="individual" aria-pressed="' + !biz + '">' + ic('user') + ' Konto indywidualne</button><button type="button" data-kind="business" aria-pressed="' + biz + '">' + ic('business') + ' Konto firmowe</button></div>' +
+    '<div class="f" id="fCo"' + (biz ? '' : ' hidden') + '><label for="rc">Nazwa firmy</label><input id="rc" autocomplete="organization" maxlength="120"></div>' +
+    '<div class="f"><label for="rn">Nazwa użytkownika</label><input id="rn" autocomplete="username" maxlength="80" required></div><div class="f"><label for="re">Adres e-mail</label><input id="re" type="email" autocomplete="email" required></div><div class="f"><label for="rp">Hasło</label><input id="rp" type="password" autocomplete="new-password" required><span class="sm mute">Min. 8 znaków. Wersja demo nie zapisuje hasła.</span></div>' +
+    '<div class="infobox sm" id="bizInfo"' + (biz ? '' : ' hidden') + '>Koszt: <b>' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' / mies.</b> + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za każdą licencję pracownika. Tryb demonstracyjny: płatność jest symulowana, nic nie zostanie pobrane.</div>' +
+    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit" id="rgo">' + (biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO') + '</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
 };
+VIEWS['rejestracja-firma'] = () => { ui.regKind = 'business'; return VIEWS.rejestracja(); };
 BIND.rejestracja = () => {
+  const intro = $('#regIntro').innerHTML;
+  view.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
+    if (ui.regKind === b.dataset.kind) return;
+    ui.regKind = b.dataset.kind; const biz = ui.regKind === 'business';
+    view.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kind === ui.regKind)));
+    $('#fCo').hidden = !biz; $('#bizInfo').hidden = !biz; $('#rgo').textContent = biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO';
+    const tmp = document.createElement('div'); tmp.innerHTML = VIEWS.rejestracja(); $('#regIntro').innerHTML = tmp.querySelector('#regIntro').innerHTML;
+    $('#rerr').textContent = '';
+  });
   $('#reg').onsubmit = e => {
-    e.preventDefault(); const btn = e.target.querySelector('[type=submit]'); if (btn.disabled) return; btn.disabled = true;
+    e.preventDefault(); const btn = $('#rgo'); if (btn.disabled) return; btn.disabled = true;
     try {
-      const r = K.register({ name: $('#rn').value, email: $('#re').value, password: $('#rp').value, terms: $('#rt').checked });
+      const biz = ui.regKind === 'business';
+      const r = K.register({ kind: biz ? 'business' : 'individual', company: biz ? $('#rc').value : '', name: $('#rn').value, email: $('#re').value, password: $('#rp').value, terms: $('#rt').checked });
+      ui.regKind = 'individual';
       location.hash = '#' + (r.savedResult ? 'wyniki' : 'pulpit');
-      toast(r.savedResult ? 'Konto gotowe. Zapisaliśmy Twój wynik: „' + r.savedResult.name + '”.' : 'Konto BASIC gotowe. Jesteś zalogowany.');
+      toast(r.savedResult ? 'Konto gotowe. Zapisaliśmy Twój wynik: „' + r.savedResult.name + '”.' : biz ? 'Konto BUSINESS gotowe. Płatność zasymulowana, jesteś administratorem firmy.' : 'Konto BASIC gotowe. Jesteś zalogowany.');
     } catch (x) { $('#rerr').textContent = x.message; btn.disabled = false; }
   };
 };
+BIND['rejestracja-firma'] = BIND.rejestracja;
 VIEWS.logowanie = () => '<div class="g2"><div><h1>Zaloguj się</h1><p class="mute">Wersja demonstracyjna: logujesz się samym adresem e-mail. Gotowe konta przykładowe znajdziesz w centrum testowania.</p></div>' +
   '<form class="card" id="log" novalidate><div class="f"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email" placeholder="np. jan@example.com"></div><div class="f"><label for="lp">Hasło</label><input id="lp" type="password" autocomplete="current-password"><span class="sm mute">Nie jest sprawdzane w wersji demo.</span></div><p class="err" id="lerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit">Zaloguj</button><a class="btn" href="#rejestracja">Załóż konto</a></div></form></div>';
 BIND.logowanie = () => { $('#log').onsubmit = e => { e.preventDefault(); try { const u = K.login($('#le').value); const p = K.consumePending(); location.hash = p ? '#wyniki' : '#pulpit'; toast('Witaj, ' + u.name + (p ? '. Zapisaliśmy Twój wynik.' : '.')); } catch (x) { $('#lerr').textContent = x.message; } }; };

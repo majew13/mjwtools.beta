@@ -218,15 +218,28 @@
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
   function register(data) {
     var name = String(data.name || '').trim(), email = String(data.email || '').trim().toLowerCase();
-    if (name.length < 2) fail('Podaj imię i nazwisko albo nazwę (min. 2 znaki).');
+    if (name.length < 2) fail('Podaj nazwę użytkownika (min. 2 znaki).');
     if (!validEmail(email)) fail('Podaj poprawny adres e-mail.');
     if (String(data.password || '').length < 8) fail('Hasło musi mieć co najmniej 8 znaków.');
     if (!data.terms) fail('Zaakceptuj regulamin, aby założyć konto.');
     if (S.users.some(function (u) { return u.email.toLowerCase() === email; })) fail('Konto z tym adresem e-mail już istnieje. Zaloguj się.');
     /* hasło NIE jest zapisywane – to wersja demonstracyjna */
+    var biz = data.kind === 'business', company = String(data.company || '').trim();
+    if (biz && company.length < 2) fail('Podaj nazwę firmy (min. 2 znaki).');
     var u = { id: nextId('USR'), name: name, email: email, plan: PLAN.BASIC, platformRole: ROLE.USER, status: 'ACTIVE', createdAt: nowMs(), orgId: null, orgRole: ORG_ROLE.NONE };
     S.users.push(u);
-    notify(u.id, 'Witaj w MJW Tools', 'Twoje bezpłatne konto BASIC jest gotowe. Zapisuj wyniki, wracaj do nich i edytuj je w dowolnym momencie.');
+    if (biz) {
+      /* konto firmowe: organizacja + rola BUSINESS ADMIN + abonament BUSINESS (płatność symulowana) */
+      var org = { id: nextId('ORG'), name: company.slice(0, 120), adminId: u.id, status: 'ACTIVE', createdAt: nowMs() };
+      S.orgs.push(org);
+      u.plan = PLAN.BUSINESS; u.orgId = org.id; u.orgRole = ORG_ROLE.BUSINESS_ADMIN;
+      S.memberships.push({ id: nextId('MEM'), orgId: org.id, userId: u.id, role: ORG_ROLE.BUSINESS_ADMIN, status: 'ACTIVE', since: nowMs() });
+      var sub = { id: nextId('SUB'), userId: u.id, plan: PLAN.BUSINESS, cycle: 'MONTHLY', status: 'ACTIVE', start: nowMs(), nextBill: nowMs() + 30 * DAY, cancelAtEnd: false, orgId: org.id };
+      S.subscriptions.push(sub);
+      S.transactions.push({ id: nextId('TRX'), userId: u.id, orgId: org.id, at: nowMs(), kind: 'ZAKUP', desc: 'Aktywacja konta BUSINESS (płatność symulowana)', amount: orgCost(org.id).total, status: 'COMPLETED', demo: true });
+      notify(u.id, 'Konto BUSINESS gotowe', 'Firma „' + org.name + '” została utworzona, a Ty jesteś jej administratorem. Masz pełny dostęp PRO. Subkonta pracowników są bezpłatne.');
+      logActivity(u.id, 'Utworzono konto firmowe', org.name);
+    } else notify(u.id, 'Witaj w MJW Tools', 'Twoje bezpłatne konto BASIC jest gotowe. Zapisuj wyniki, wracaj do nich i edytuj je w dowolnym momencie.');
     persist(); setSession(u.id);
     var saved = consumePending();
     return { user: u, savedResult: saved };
@@ -349,7 +362,7 @@
   function logActivity(userId, what, detail) { S.activity.push({ id: nextId('ACT'), userId: userId, at: nowMs(), what: what, detail: detail || '' }); if (S.activity.length > 400) S.activity.splice(0, S.activity.length - 400); }
   function updateProfile(patch) {
     var u = requireUser();
-    if ('name' in patch) { var n = String(patch.name).trim(); if (n.length < 2) fail('Nazwa musi mieć min. 2 znaki.'); u.name = n.slice(0, 80); }
+    if ('name' in patch) { var n = String(patch.name).trim(); if (n.length < 2) fail('Nazwa użytkownika musi mieć min. 2 znaki.'); u.name = n.slice(0, 80); }
     if ('email' in patch) { var e = String(patch.email).trim().toLowerCase(); if (!validEmail(e)) fail('Podaj poprawny adres e-mail.'); if (S.users.some(function (x) { return x !== u && x.email.toLowerCase() === e; })) fail('Ten adres e-mail jest już zajęty.'); u.email = e; }
     persist(); return u;
   }
