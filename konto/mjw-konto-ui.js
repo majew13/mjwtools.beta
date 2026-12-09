@@ -133,6 +133,37 @@
   function profileChip(user, href, cls) {
     return '<a class="mjpc ' + (cls || '') + '" href="' + href + '" title="' + (user ? 'Przejdź do pulpitu' : 'Zaloguj się') + '">' + avatarWithStatus(user, 32) + '<span class="mjpn">' + esc(user ? user.name : 'Zaloguj się') + '</span></a>';
   }
+
+  /* ---------- menu profilu (to samo na stronie głównej, w narzędziach i na stronie konta) ----------
+     host: element, w który wstawiamy menu; base: ścieżka do strony konta ('konto/', '../konto/' albo '' na samej stronie konta) */
+  var UM_CSS = '.mjw-konto-link[hidden]{display:none!important}.mjwum{position:relative;display:inline-flex}.mjwum>button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;border:2px solid var(--or);background:var(--card);color:var(--ink);font:700 15px var(--txt);cursor:pointer;white-space:nowrap}' +
+    '.mjwum>button:hover,.mjwum.open>button{background:var(--orTint)}.mjwum>button svg.chev{width:16px;height:16px;transition:transform .2s}.mjwum.open>button svg.chev{transform:rotate(180deg)}' +
+    '.mjwum ul{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:220px;list-style:none;margin:0;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 16px 40px -16px rgb(0 0 0/.35)}' +
+    '.mjwum ul[hidden]{display:none}.mjwum li a{display:flex!important;align-items:center;gap:10px;min-height:42px;padding:0 12px!important;border-radius:9px!important;border:0!important;font:700 15px var(--txt);color:var(--ink);text-decoration:none;background:none!important}' +
+    '.mjwum li a:hover,.mjwum li a:focus-visible{background:var(--orTint)!important}.mjwum li a svg{width:18px;height:18px}.mjwum .hd{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--mute)}' +
+    '.mjwum li.lo{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.mjwum li.lo button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border-radius:9px;font:700 15px var(--txt);color:#991B1B}.mjwum li.lo button svg{width:18px;height:18px}.mjwum li.lo button:hover,.mjwum li.lo button:focus-visible{background:color-mix(in srgb,#991B1B 10%,transparent)}:root[data-theme=dark] .mjwum li.lo button{color:#F27A7A}' +
+    '@media(max-width:700px){.mjwum>button b{display:none}}';
+  var UM_ITEMS = [['pulpit', 'Pulpit', 'user'], ['efekty', 'Efekty', 'save'], ['katalog', 'Katalog', 'tool'], ['powiadomienia', 'Powiadomienia', 'bell'], ['abonament', 'Mój abonament', 'key'], ['cennik', 'Cennik', 'doc']];
+  var umDocBound = false;
+  function closeAllMenus(except) { document.querySelectorAll('.mjwum.open').forEach(function (b) { if (b !== except) { b.classList.remove('open'); var l = b.querySelector('ul'); if (l) l.hidden = true; var t = b.querySelector(':scope > button'); if (t) t.setAttribute('aria-expanded', 'false'); } }); }
+  function userMenu(host, base, opts) {
+    var K = global.MJWK; if (!K || !host) return;
+    opts = opts || {};
+    if (!document.getElementById('mjum-css')) { var st = document.createElement('style'); st.id = 'mjum-css'; st.textContent = UM_CSS; document.head.appendChild(st); }
+    if (!umDocBound) { umDocBound = true; document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.mjwum')) closeAllMenus(); }); }
+    var u = K.currentUser();
+    if (!u) { host.innerHTML = opts.guestHtml != null ? opts.guestHtml : profileChip(null, base + '#logowanie'); return; }
+    var unread = K.myNotifications().filter(function (n) { return !n.read; }).length, id = 'mjwum-' + Math.random().toString(36).slice(2, 8);
+    host.innerHTML = '<span class="mjwum"><button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="' + id + '" title="Menu konta">' + avatarWithStatus(u, 30) + '<b>' + esc(u.name) + '</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+      '<ul id="' + id + '" hidden><li class="hd">ID ' + esc(u.publicId) + ' · ' + esc(u.email) + '</li>' + UM_ITEMS.map(function (x) { return '<li><a href="' + base + '#' + x[0] + '">' + icon(x[2]) + x[1] + (x[0] === 'powiadomienia' && unread ? ' (' + unread + ')' : '') + '</a></li>'; }).join('') +
+      '<li class="lo"><button type="button" data-logout>' + icon('out') + 'Wyloguj się</button></li></ul></span>';
+    var box = host.querySelector('.mjwum'), btn = box.querySelector(':scope > button'), list = box.querySelector('ul');
+    function set(open) { if (open) closeAllMenus(box); box.classList.toggle('open', open); list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }
+    btn.onclick = function (e) { e.stopPropagation(); set(list.hidden); if (!list.hidden) list.querySelector('a').focus(); };
+    list.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) set(false); });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    box.querySelector('[data-logout]').onclick = function () { set(false); K.logout(); if (opts.onLogout) opts.onLogout(); };
+  }
   function injectAll() { injectCSS(); if (!document.getElementById('mjfav-css')) { var s = document.createElement('style'); s.id = 'mjfav-css'; s.textContent = FAVCSS; document.head.appendChild(s); } }
-  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar, avatarWithStatus: avatarWithStatus, profileChip: profileChip };
+  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar, avatarWithStatus: avatarWithStatus, profileChip: profileChip, userMenu: userMenu };
 })(window);

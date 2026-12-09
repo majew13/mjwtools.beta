@@ -322,7 +322,7 @@ const ORDER = 'mjw-konto-zamowienie';
 function shell(route) {
   const u = K.currentUser();
   $('#demoDate').textContent = fmt(K.now(), true);
-  $('#who').innerHTML = U.profileChip(u, u ? '#pulpit' : '#logowanie');
+  U.userMenu($('#who'), '', { onLogout: () => { location.hash = '#logowanie'; } });
   const unread = u ? K.myNotifications().filter(n => !n.read).length : 0;
   const cur = id => route === id || (id === 'rejestracja' && route === 'rejestracja-firma') || (id === 'cennik' && route.indexOf('platnosc') === 0) || (id === 'pulpit' && route === 'ustawienia');
   let items = (u ? routesUser : routesGuest).map(([id, label, i]) => '<a href="#' + id + '"' + (cur(id) ? ' aria-current="page"' : '') + '>' + ic(i) + label + (id === 'powiadomienia' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>');

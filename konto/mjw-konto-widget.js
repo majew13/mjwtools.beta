@@ -31,7 +31,7 @@
   }
 
   var CSS = '' +
-    '.mjwtop .mjwk-chip{margin-left:0}' +
+    '.mjwtop .mjwk-chip{margin-left:0;display:inline-flex;flex:none}' +
     
     '.mjwk-bar{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px);padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px -12px rgb(0 0 0/.35)}' +
     '.mjwk-bar .mjwk-t{font:700 13.5px var(--txt,system-ui);padding:0 6px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
@@ -62,8 +62,9 @@
     var u = K.currentUser(), top = document.querySelector('.mjwtop'), back = top && top.querySelector('.mjwback');
     if (!top) return;
     var old = top.querySelector('.mjwk-chip'); if (old) old.remove();
-    var c = el(U.profileChip(u, '../konto/' + (u ? '#pulpit' : '#logowanie'), 'mjwk-chip'));
+    var c = document.createElement('span'); c.className = 'mjwk-chip';
     if (back) back.insertAdjacentElement('afterend', c); else top.appendChild(c);
+    U.userMenu(c, '../konto/');
   }
 
   function bar() {
