@@ -168,21 +168,27 @@
 
   /* ---------- tryb edycji paska ulubionych (wspólny dla strony głównej, konta i narzędzi) ----------
      bar: element paska; opts.list: kontener z .favit; opts.save(ids): zapis nowej listy (kolejność = kolejność w pasku) */
-  var FE_CSS = '.fe-ctl{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;padding-left:8px}' +
-    '.fe-edit{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;font:700 14px var(--txt,system-ui);color:var(--mute,#5D635F);white-space:nowrap}' +
-    '.fe-edit:hover{color:var(--ink)}.fe-edit:focus-visible,.fe-btn:focus-visible,.fe-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}.fe-edit svg,.fe-btn svg{width:16px;height:16px;flex:none}' +
-    '.fe-btn{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--or);background:var(--card);color:var(--ink);font:700 14px var(--txt,system-ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}' +
-    '.fe-btn:hover{background:var(--orTint)}.fe-btn.pri{background:var(--or);color:var(--orInk,#1A1206)}.fe-btn.warn{border-color:#991B1B;color:#991B1B}.fe-btn.warn.sure{background:#991B1B;color:#fff}' +
-    ':root[data-theme=dark] .fe-btn.warn{color:#F27A7A;border-color:#F27A7A}:root[data-theme=dark] .fe-btn.warn.sure{background:#B42318;color:#fff;border-color:#B42318}' +
+  /* przyciski 1:1 jak „Tryb edycji” / „Przywróć układ” nad kafelkami na stronie głównej (.lnk) */
+  var FE_CSS = '.fe-ctl{margin-left:auto;align-self:flex-end;display:flex;align-items:center;gap:6px;flex:none;padding-left:8px}' +
+    '.fe-edit,.fe-btn{min-height:32px;padding:0 10px;border-radius:8px;border:1.5px solid transparent;background:transparent;color:var(--mute,#5D635F);font:700 13px var(--txt,system-ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:1}' +
+    '.fe-edit svg,.fe-btn svg{width:15px;height:15px;flex:none}' +
+    '.fe-edit:hover,.fe-btn:hover{border-color:var(--or);color:var(--ink)}' +
+    '.fe-edit:focus-visible,.fe-btn:focus-visible,.fe-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}' +
+    '.fe-btn.pri,.fe-btn.pri:hover{background:var(--or);border-color:var(--or);color:var(--orInk,#1A1206)}' +
+    '.fe-btn.warn{color:#991B1B}.fe-btn.warn:hover{border-color:#991B1B;color:#991B1B}.fe-btn.warn.sure{background:#991B1B;border-color:#991B1B;color:#fff}' +
+    ':root[data-theme=dark] .fe-btn.warn{color:#F27A7A}:root[data-theme=dark] .fe-btn.warn:hover{border-color:#F27A7A}:root[data-theme=dark] .fe-btn.warn.sure{background:#B42318;border-color:#B42318;color:#fff}' +
     '.fe-on .favlist{padding-top:12px !important;margin-top:-10px !important;padding-right:12px !important}' +
-    '.fe-on .favit{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-style:dashed !important}' +
-    '.fe-on .favit:active{cursor:grabbing}.fe-on .favit.fe-drag{opacity:.45;transform:scale(.96)}' +
+    '.fe-on .favit{position:relative;cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-style:dashed !important}' +
+    '.fe-on .favit:hover{transform:none}' +
+    '.fe-on .favit.fe-ph{background:var(--orTint) !important;border-color:var(--or) !important;box-shadow:none !important}.fe-on .favit.fe-ph>*{visibility:hidden}' +
+    '.fe-dragging,.fe-dragging *{cursor:grabbing !important}' +
+    '.favit.fe-ghost{position:fixed !important;z-index:60;pointer-events:none;margin:0;transform:rotate(1.5deg) scale(1.03);box-shadow:0 28px 60px -20px rgb(0 0 0/.55);background:var(--card)}' +
     '.fe-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.25);z-index:2}' +
     '.fe-x:hover{background:#991B1B;color:#fff}' +
-    '.fe-hint{font-size:12.5px;color:var(--mute);white-space:nowrap}' +
-    '@media(max-width:600px){.favbar:has(.favtog):not(.open) .fe-ctl{display:none}.fe-ctl{justify-content:flex-end}}' +
-    '@media(max-width:700px){.fe-hint{display:none}.fe-ctl{gap:6px}.fe-btn{padding:0 10px;font-size:13px}.fe-edit span{display:none}}' +
-    '@media (prefers-reduced-motion:reduce){.fe-on .favit.fe-drag{transform:none}}';
+    '.fe-hint{font-size:12.5px;color:var(--mute);white-space:nowrap;margin-right:4px}' +
+    '@media(max-width:600px){.favbar:has(.favtog):not(.open) .fe-ctl{display:none}.fe-ctl{justify-content:flex-end;align-self:stretch;margin-left:0;padding-left:0}}' +
+    '@media(max-width:700px){.fe-hint{display:none}}' +
+    '@media (prefers-reduced-motion:reduce){.favit.fe-ghost{transform:none}}';
   function favEdit(bar, opts) {
     if (!bar || !opts || !opts.list) return;
     if (!document.getElementById('mjfe-css')) { var st = document.createElement('style'); st.id = 'mjfe-css'; st.textContent = FE_CSS; document.head.appendChild(st); }
@@ -198,7 +204,7 @@
       var on = !!bar._feOn;
       bar.classList.toggle('fe-on', on);
       ctl.innerHTML = on
-        ? '<span class="fe-hint">Przeciągnij, aby zmienić kolejność</span><button type="button" class="fe-btn warn" data-fe="reset">' + icon('out').replace('class="ic ', 'class="ic fe-i ') + '<span>Wyzeruj</span></button><button type="button" class="fe-btn pri" data-fe="done">' + icon('check') + '<span>Zakończ porządkowanie</span></button>'
+        ? '<span class="fe-hint">Przeciągnij, aby zmienić kolejność</span><button type="button" class="fe-btn warn" data-fe="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Wyzeruj</span></button><button type="button" class="fe-btn pri" data-fe="done" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Zakończ porządkowanie</span></button>'
         : '<button type="button" class="fe-edit" data-fe="edit" title="Porządkuj ulubione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Tryb edycji</span></button>';
     }
     function decorate() {
@@ -243,27 +249,74 @@
         if (e.key === 'Enter') { e.preventDefault(); return; }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault(); var sib = e.key === 'ArrowLeft' ? a.previousElementSibling : a.nextElementSibling;
-          if (sib && sib.classList.contains('favit')) { if (e.key === 'ArrowLeft') list.insertBefore(a, sib); else list.insertBefore(sib, a); opts.save(currentIds()); a.focus(); }
+          if (sib && sib.classList.contains('favit')) { bar._feFlip(function () { if (e.key === 'ArrowLeft') list.insertBefore(a, sib); else list.insertBefore(sib, a); }); opts.save(currentIds()); a.focus(); }
         }
       });
-      /* przeciąganie: mysz i dotyk */
-      var drag = null;
+      /* przeciąganie – tak samo jak kafle na stronie głównej: ikona „unosi się” pod kursorem (lekko obrócona, z cieniem),
+         w pasku zostaje puste miejsce, sąsiednie ikony płynnie się przesuwają. Miejsca mierzone raz na początku.
+         Dotyk: przytrzymaj chwilę (0,3 s), potem przeciągnij. */
+      var dr = null;
       list.addEventListener('pointerdown', function (e) {
         if (!bar._feOn || e.button > 0 || e.target.closest('.fe-x')) return;
         var a = e.target.closest('.favit'); if (!a) return;
-        drag = { el: a, moved: false, x: e.clientX, y: e.clientY, before: currentIds().join() };
-        try { list.setPointerCapture(e.pointerId); } catch (x) {}
+        var touch = e.pointerType === 'touch'; if (!touch) e.preventDefault();
+        dr = { w: a, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch: touch, on: false, t: null, before: currentIds().join() };
+        if (touch) dr.t = setTimeout(function () { if (dr && !dr.on) dStart(); }, 300);
       });
-      list.addEventListener('pointermove', function (e) {
-        if (!drag) return;
-        if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
-        drag.moved = true; drag.el.classList.add('fe-drag');
-        var over = items().filter(function (b) { if (b === drag.el) return false; var r = b.getBoundingClientRect(); return e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4; })[0];
-        if (over) { var r = over.getBoundingClientRect(), col = getComputedStyle(list).flexDirection.indexOf('column') === 0, after = col ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2; list.insertBefore(drag.el, after ? over.nextSibling : over); }
-        var lr = list.getBoundingClientRect(); if (e.clientX > lr.right - 30) list.scrollLeft += 12; else if (e.clientX < lr.left + 30) list.scrollLeft -= 12;
+      function dStart() {
+        var w = dr.w, r = w.getBoundingClientRect();
+        dr.on = true; dr.ox = dr.sx - r.left; dr.oy = dr.sy - r.top; dr.idx = items().indexOf(w); dr.sl = list.scrollLeft; dr.st = list.scrollTop;
+        dr.slots = items().map(function (x) { var b = x.getBoundingClientRect(); return { l: b.left + scrollX, t: b.top + scrollY, r: b.right + scrollX, b: b.bottom + scrollY }; });
+        var g = w.cloneNode(true); g.classList.add('fe-ghost'); g.setAttribute('aria-hidden', 'true'); g.removeAttribute('href');
+        var gx = g.querySelector('.fe-x'); if (gx) gx.remove();
+        Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+        bar.appendChild(g); dr.g = g;
+        w.classList.add('fe-ph'); document.body.classList.add('fe-dragging');
+        if (dr.touch && navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
+        var loop = function () {
+          if (!dr || !dr.on) return;
+          var m = 70, sp = dr.y < m ? -(m - dr.y) / 4 : dr.y > innerHeight - m ? (dr.y - (innerHeight - m)) / 4 : 0;
+          var lr = list.getBoundingClientRect(), hs = list.scrollWidth > list.clientWidth ? (dr.x < lr.left + 40 ? -(lr.left + 40 - dr.x) / 4 : dr.x > lr.right - 40 ? (dr.x - (lr.right - 40)) / 4 : 0) : 0;
+          if (sp) scrollBy(0, sp); if (hs) list.scrollLeft += hs;
+          if (sp || hs) dMove();
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+      function flip(fn) {
+        var ws = items(), r = new Map(ws.map(function (w) { return [w, w.getBoundingClientRect()]; })); fn();
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        ws.forEach(function (w) {
+          if (w.classList.contains('fe-ph')) return;
+          var a = r.get(w), b = w.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+          if (dx || dy) { w.style.transition = 'none'; w.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; requestAnimationFrame(function () { w.style.transition = 'transform .22s ease'; w.style.transform = ''; }); }
+        });
+      }
+      bar._feFlip = flip;
+      function dMove() {
+        dr.g.style.left = (dr.x - dr.ox) + 'px'; dr.g.style.top = (dr.y - dr.oy) + 'px';
+        var px = dr.x + scrollX + (list.scrollLeft - dr.sl), py = dr.y + scrollY + (list.scrollTop - dr.st);
+        var k = -1; dr.slots.forEach(function (s, i) { if (k < 0 && px >= s.l && px <= s.r && py >= s.t && py <= s.b) k = i; });
+        if (k < 0) { var best = 1e12; dr.slots.forEach(function (s, i) { var d = Math.pow((s.l + s.r) / 2 - px, 2) + Math.pow((s.t + s.b) / 2 - py, 2); if (d < best) { best = d; k = i; } }); }
+        if (k === dr.idx) return;
+        var w = dr.w, others = items().filter(function (o) { return o !== w; });
+        flip(function () { list.insertBefore(w, others[k] || null); });
+        dr.idx = k;
+      }
+      window.addEventListener('pointermove', function (e) {
+        if (!dr || e.pointerId !== dr.id) return; dr.x = e.clientX; dr.y = e.clientY;
+        if (!dr.on) { var d = Math.hypot(dr.x - dr.sx, dr.y - dr.sy); if (dr.touch) { if (d > 10) { clearTimeout(dr.t); dr = null; } return; } if (d < 6) return; dStart(); }
+        dMove();
       });
-      function end() { if (!drag) return; drag.el.classList.remove('fe-drag'); var now = currentIds(); if (drag.moved && now.join() !== drag.before) opts.save(now); drag = null; }
-      list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+      var endDrag = function (e) {
+        if (!dr || (e && e.pointerId !== dr.id)) return; clearTimeout(dr.t);
+        if (dr.on) { dr.g.remove(); dr.w.classList.remove('fe-ph'); document.body.classList.remove('fe-dragging'); var now = currentIds(); if (now.join() !== dr.before) opts.save(now); }
+        dr = null;
+      };
+      window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+      document.addEventListener('touchmove', function (e) { if (dr && dr.on) e.preventDefault(); }, { passive: false });
+      list.addEventListener('contextmenu', function (e) { if (bar._feOn) e.preventDefault(); });
+      list.addEventListener('dragstart', function (e) { if (bar._feOn) e.preventDefault(); });
       /* strona główna przerysowuje listę sama – po każdym przerysowaniu dekorujemy ponownie */
       new MutationObserver(function () { if (bar._feOn) decorate(); }).observe(list, { childList: true });
     }
