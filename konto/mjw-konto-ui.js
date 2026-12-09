@@ -1,0 +1,83 @@
+/* MJW Konta – odznaki, ikony i drobne elementy interfejsu (wspólne dla /konto/ i narzędzi) */
+(function (global) {
+  'use strict';
+  /* Ikony liniowe w stylu piktogramów MJW: obrys 2px, zaokrąglone końce */
+  var P = {
+    guest: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M3 3l18 18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    plus: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+    pro: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    business: '<path d="M3 21h18M5 21V5l7-3v19M12 9h7v12"/><path d="M8 8h1M8 12h1M8 16h1M15 13h1M15 17h1"/>',
+    member: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',
+    admin: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>',
+    owner: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/>',
+    trial: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    grant: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',
+    check: '<path d="m5 12 5 5L20 7"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    doc: '<path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  };
+  function icon(name, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.tool) + '</svg>'; }
+
+  /* Kolory ze specyfikacji (pkt 29). Tekst zawsze w kolorze tekstu strony, kolor niesie ramka, tło i ikona. */
+  var BADGE = {
+    GUEST: { c: '#9CA3AF', i: 'guest', t: 'GUEST' },
+    BASIC: { c: '#808080', i: 'user', t: 'BASIC' },
+    PLUS: { c: '#2563EB', i: 'plus', t: 'PLUS' },
+    PRO: { c: '#9333EA', i: 'pro', t: 'PRO' },
+    BUSINESS: { c: '#D97706', i: 'business', t: 'BUSINESS' },
+    'BUSINESS ADMIN': { c: '#D97706', i: 'business', t: 'BUSINESS ADMIN' },
+    'BUSINESS MEMBER': { c: '#D97706', i: 'member', t: 'BUSINESS MEMBER' },
+    ADMIN: { c: '#DC2626', i: 'admin', t: 'ADMIN' },
+    OWNER: { c: '#991B1B', i: 'owner', t: 'OWNER' },
+    /* statusy narzędzi i dostępu */
+    NEW: { c: '#FCBA63', i: 'spark', t: 'NEW' },
+    COMING_SOON: { c: '#808080', i: 'cal', t: 'COMING SOON' },
+    IN_DEVELOPMENT: { c: '#808080', i: 'tool', t: 'IN DEVELOPMENT' },
+    PLANNED: { c: '#9CA3AF', i: 'doc', t: 'PLANNED' },
+    AVAILABLE: { c: '#808080', i: 'check', t: 'AVAILABLE' },
+    FREE_TRIAL: { c: '#9333EA', i: 'trial', t: 'FREE TRIAL' },
+    TRIAL_ACTIVE: { c: '#9333EA', i: 'trial', t: 'TRIAL ACTIVE' },
+    LICENSED: { c: '#2563EB', i: 'key', t: 'LICENSED' },
+    INCLUDED: { c: '#9333EA', i: 'check', t: 'INCLUDED' },
+    ADMIN_GRANT: { c: '#DC2626', i: 'grant', t: 'ADMIN GRANT' },
+    PRO_LOCKED: { c: '#9CA3AF', i: 'lock', t: 'PRO LOCKED' },
+    BETA: { c: '#FCBA63', i: 'flask', t: 'DEMO' }
+  };
+  function badge(key, opts) {
+    var b = BADGE[key] || { c: '#808080', i: 'tool', t: key };
+    opts = opts || {};
+    return '<span class="mjb' + (opts.big ? ' big' : '') + '" style="--bc:' + b.c + '" title="' + (opts.title || b.t) + '">' + icon(b.i) + '<span>' + (opts.text || b.t) + '</span></span>';
+  }
+  /* Odznaki konta: abonament + rola (np. PRO + ADMIN) */
+  function accountBadges(u, opts) {
+    if (!u) return badge('GUEST', opts);
+    var out = [];
+    if (u.orgRole === 'BUSINESS_ADMIN') out.push(badge('BUSINESS ADMIN', opts));
+    else if (u.orgRole === 'BUSINESS_MEMBER') out.push(badge('BUSINESS MEMBER', opts));
+    else out.push(badge(u.plan, opts));
+    if (u.platformRole === 'ADMIN') out.push(badge('ADMIN', opts));
+    if (u.platformRole === 'OWNER') out.push(badge('OWNER', opts));
+    return out.join('');
+  }
+  var CSS = '.mjb{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 9px 2px 7px;border-radius:999px;border:1.5px solid var(--bc);background:color-mix(in srgb,var(--bc) 13%,transparent);color:var(--ink,#111);font:700 11.5px/1 var(--txt,system-ui),sans-serif;letter-spacing:.05em;white-space:nowrap;vertical-align:middle}' +
+    '.mjb .ic{width:14px;height:14px;flex:none;color:var(--bc)}' +
+    ':root[data-theme=dark] .mjb .ic{color:color-mix(in srgb,var(--bc) 70%,#fff)}' +
+    '.mjb.big{min-height:32px;padding:4px 13px 4px 10px;font-size:13px}.mjb.big .ic{width:18px;height:18px}' +
+    '.mjbs{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}';
+  function injectCSS() { if (document.getElementById('mjb-css')) return; var s = document.createElement('style'); s.id = 'mjb-css'; s.textContent = CSS; document.head.appendChild(s); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtDate(ms, time) { if (ms == null) return 'bezterminowo'; var dt = new Date(ms); return dt.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' }) + (time ? ' ' + dt.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : ''); }
+  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectCSS, esc: esc, fmtDate: fmtDate };
+})(window);
