@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var t='light';try{if(localStorage.getItem('mjwtools-motyw')==='dark')t='dark'}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<title>Kod QR – MJW Tools</title>
+<style>
+@font-face{font-family:"Anton";src:url("../fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("../fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams.woff2") format("woff2");font-weight:400}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Bold.woff2") format("woff2");font-weight:700}
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);display:grid;place-items:center;padding:24px 16px}
+.box{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 16px 40px -24px rgb(0 0 0/.35)}
+.box img{height:34px;margin-bottom:12px}
+:root[data-theme=dark] .box img{filter:invert(1)}
+h1{font:400 34px/1.1 var(--disp);letter-spacing:.02em;margin:0 0 8px}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;text-align:left;margin:18px 0}
+dt{color:var(--mute)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+dd a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--or);background:var(--or);color:var(--orInk);font:700 16px var(--txt);text-decoration:none;cursor:pointer;width:100%;margin-top:6px}
+.btn.alt{background:transparent;color:var(--ink)}
+</style>
+<script id="mjw-env">
+/* Środowisko MJW: na mjwtools.pl nic nie robi. Na każdym innym adresie (beta, podgląd): noindex, bez PostHog, oznaczenia BETA */
+(function(){
+  var h=location.hostname,live=(h==='mjwtools.pl'||h==='www.mjwtools.pl');
+  window.MJW_LIVE=live;if(live)return;
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+  var st=document.createElement('style');st.id='mjw-beta-css';
+  st.textContent='#mjw-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-repeat:repeat}'+
+    'html[data-theme=dark] #mjw-wm{filter:invert(1);opacity:.09}'+
+    '.mjw-betatag{display:inline-block;margin-left:8px;padding:3px 7px 2px;border-radius:999px;background:#FCBA63;color:#111;font:700 11px/1 var(--txt,system-ui),sans-serif;letter-spacing:.08em;vertical-align:middle;position:relative;top:-2px}'+
+    '@media print{#mjw-wm{display:none}}';
+  document.head.appendChild(st);
+  function tile(logo){
+    var c=document.createElement('canvas'),W=360,H=260,r=window.devicePixelRatio>1?2:1;c.width=W*r;c.height=H*r;
+    var x=c.getContext('2d');x.scale(r,r);x.translate(W/2,H/2);x.rotate(-18*Math.PI/180);
+    var lh=58,lw=logo?lh*logo.naturalWidth/logo.naturalHeight:0;
+    x.font='400 44px Anton,Impact,"Arial Black",sans-serif';x.textBaseline='middle';x.fillStyle='#111';
+    var tw=x.measureText('BETA').width,gap=14,total=lw+(logo?gap:0)+tw,sx=-total/2;
+    if(logo)x.drawImage(logo,sx,-lh/2,lw,lh);
+    x.fillText('BETA',sx+lw+(logo?gap:0),2);
+    return c.toDataURL('image/png');
+  }
+  function go(){
+    var n=document.querySelector('.brand .name');
+    if(n&&!n.querySelector('.mjw-betatag')){var t=document.createElement('span');t.className='mjw-betatag';t.textContent='BETA';n.appendChild(t)}
+    var wm=document.createElement('div');wm.id='mjw-wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm);
+    var img=document.querySelector('img.logo,.mjwbrand img');
+    function paint(){try{wm.style.backgroundImage='url('+tile(img&&img.complete&&img.naturalWidth?img:null)+')';wm.style.backgroundSize='360px 260px'}catch(e){}}
+    var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    ready.then(function(){if(img&&!img.complete)img.addEventListener('load',paint,{once:true});paint()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script src="../konto/mjw-konto-core.js"></script>
+</head>
+<body>
+<main class="box" id="box" aria-live="polite"><img src="../konto/mw.png" alt="MW"><h1>Kod QR</h1><p class="mute">Sprawdzam kod…</p></main>
+<script>
+{
+/* Strona kodów stałych (dynamicznych). Kod QR zapisany na koncie zawiera adres tej strony z ?k=KOD,
+   a strona prowadzi do aktualnej treści (link albo wizytówka). W prototypie dane są w przeglądarce,
+   więc kod działa tylko na urządzeniu, na którym jest konto demo. W produkcji: przekierowanie po stronie serwera. */
+const box = document.getElementById('box');
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const head = '<img src="../konto/mw.png" alt="MW">';
+const code = (new URLSearchParams(location.search).get('k') || location.hash.slice(1) || '').trim();
+const vesc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,');
+let res = null;
+try { MJWK.load(); res = code ? MJWK.resolveShortCode(code) : null; } catch (e) { res = null; }
+if (!res) box.innerHTML = head + '<h1>Nie znaleziono kodu</h1><p>Ten kod QR nie istnieje albo został usunięty przez właściciela.</p><p class="mute">Wersja demonstracyjna: kody działają tylko na urządzeniu, na którym zapisano je na koncie.</p><a class="btn alt" href="../">MJW Tools</a>';
+else if (res.disabled) box.innerHTML = head + '<h1>Kod nieaktywny</h1><p>Konto właściciela tego kodu jest nieaktywne.</p><a class="btn alt" href="../">MJW Tools</a>';
+else if (res.type === 'url') {
+  let u = (res.vals.url || '').trim(); if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  if (!/^https?:\/\//i.test(u)) box.innerHTML = head + '<h1>Brak adresu</h1><p>Właściciel kodu nie ustawił jeszcze adresu strony.</p>';
+  else { box.innerHTML = head + '<h1>Przekierowuję…</h1><p class="mute">Za chwilę otworzy się:</p><p><b>' + esc(u) + '</b></p><a class="btn" href="' + esc(u) + '" rel="noopener">Przejdź teraz</a>'; setTimeout(() => location.replace(u), 900); }
+} else {
+  const v = res.vals, name = [v.fn, v.ln].filter(Boolean).join(' ') || v.org || 'Kontakt';
+  const rows = [['Firma', v.org], ['Stanowisko', v.title], ['Telefon', v.tel && '<a href="tel:' + esc(v.tel.replace(/\s/g, '')) + '">' + esc(v.tel) + '</a>'], ['E-mail', v.email && '<a href="mailto:' + esc(v.email) + '">' + esc(v.email) + '</a>'], ['Strona', v.web && '<a href="' + esc(/^https?:/i.test(v.web) ? v.web : 'https://' + v.web) + '" rel="noopener">' + esc(v.web) + '</a>']].filter(r => r[1]);
+  box.innerHTML = head + '<h1>' + esc(name) + '</h1><p class="mute">Wizytówka</p><dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + (r[0] === 'Firma' || r[0] === 'Stanowisko' ? esc(r[1]) : r[1]) + '</dd>').join('') + '</dl><button class="btn" id="vcf">Zapisz kontakt</button>';
+  document.getElementById('vcf').onclick = () => {
+    const L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + vesc(v.ln) + ';' + vesc(v.fn) + ';;;', 'FN:' + vesc(name)];
+    if (v.org) L.push('ORG:' + vesc(v.org)); if (v.title) L.push('TITLE:' + vesc(v.title)); if (v.tel) L.push('TEL;TYPE=CELL:' + v.tel); if (v.email) L.push('EMAIL:' + v.email); if (v.web) L.push('URL:' + v.web); L.push('END:VCARD');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/vcard' })); a.download = (name.replace(/[^\p{L}\p{N}]+/gu, '-') || 'kontakt') + '.vcf'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+  };
+}
+}
+</script>
+</body>
+</html>

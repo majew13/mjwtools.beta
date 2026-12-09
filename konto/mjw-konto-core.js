@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var KEY = 'mjw-konto-demo-v2', FAV = 'mjwtools-ulubione', SESSION = 'mjw-konto-sesja', PENDING = 'mjw-konto-oczekujacy', OPEN = 'mjw-konto-otworz';
+  var KEY = 'mjw-konto-demo-v3', FAV = 'mjwtools-ulubione', SESSION = 'mjw-konto-sesja', PENDING = 'mjw-konto-oczekujacy', OPEN = 'mjw-konto-otworz';
   var DAY = 864e5;
 
   /* ---------- CENNIK I PARAMETRY (jedyne miejsce z cenami) ---------- */
@@ -56,7 +56,7 @@
   var S = null;
 
   function blank() {
-    return { v: 2, usage: {}, config: clone(DEFAULT_CONFIG), clockOffset: 0, seq: {}, users: [], orgs: [], memberships: [], subscriptions: [], licenses: [], trials: [],
+    return { v: 3, usage: {}, config: clone(DEFAULT_CONFIG), clockOffset: 0, seq: {}, users: [], orgs: [], memberships: [], subscriptions: [], licenses: [], trials: [],
       results: [], requests: [], notifications: [], transactions: [], audit: [], activity: [], tools: seedTools(), favTools: {}, follows: {}, updates: [] };
   }
   function newPublicId() {
@@ -147,6 +147,7 @@
       { id: 'UPD-0002', at: d('2026-11-25'), title: 'Nowe narzędzie: Paletowanie', body: 'Policz, ile kartonów zmieści się na europalecie, z wagą i ręcznym ułożeniem warstw.', toolId: 'paleta', kind: 'PREMIERA' },
       { id: 'UPD-0003', at: d('2026-12-08'), title: 'Kalkulator marży: waluta zakupu', body: 'Koszt zakupu można podać w walucie obcej, po kursie NBP albo własnym.', toolId: 'marza', kind: 'AKTUALIZACJA' }
     ];
+    S.results.forEach(function (r) { if (r.toolId === 'qr') r.shortCode = newShortCode(); });
     S.users.forEach(function (u) { S.notifications.push({ id: nextId('NOT'), userId: u.id, at: u.createdAt, kind: 'MSG', title: 'Witaj w MJW Tools', body: 'Cieszymy się, że jesteś z nami. Zapisuj efekty pracy w narzędziach, wracaj do nich i edytuj je w dowolnym momencie. O nowych narzędziach dowiesz się tutaj jako pierwszy.', read: u.id !== 'USR-0005' }); });
     S.notifications.push({ id: nextId('NOT'), userId: 'USR-0005', at: now - DAY, title: 'Przydzielono licencję', body: 'Administrator organizacji przydzielił Ci PRO w narzędziu Kalkulator marży.', read: false });
     S.audit = [];
@@ -155,7 +156,7 @@
 
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-    if (!S || S.v !== 2) seed();
+    if (!S || S.v !== 3) seed();
     if (!S.users.some(function (u) { return u.platformRole === ROLE.OWNER && u.status !== 'DELETED'; })) seed(); /* zawsze musi istnieć OWNER */
     tick();
     return S;
@@ -222,7 +223,12 @@
   }
   function announceRelease(t) {
     S.updates.unshift({ id: nextId('UPD'), at: nowMs(), title: 'Premiera: ' + t.name, body: t.desc + ' Wersja BASIC jest dostępna dla wszystkich, a przez ' + S.config.TRIAL_AVAILABILITY_DAYS + ' dni możesz bezpłatnie przetestować PRO.', toolId: t.id, kind: 'PREMIERA' });
-    S.users.forEach(function (u) { if (activeUser(u)) notify(u.id, 'Premiera: ' + t.name, 'Nowe narzędzie jest już dostępne. Możesz je przetestować w wersji PRO przez ' + S.config.TRIAL_DURATION_DAYS + ' dni bez opłat.'); });
+    S.users.forEach(function (u) {
+      if (!activeUser(u)) return;
+      notify(u.id, 'Premiera: ' + t.name, 'Nowe narzędzie jest już dostępne. Możesz je przetestować w wersji PRO przez ' + S.config.TRIAL_DURATION_DAYS + ' dni bez opłat.');
+      var f = S.follows[u.id] || [];
+      if (f.indexOf(t.id) >= 0) notify(u.id, 'E-mail: ' + t.name + ' jest już dostępne', (u.profile && u.profile.marketingEmail) ? 'Wysłaliśmy wiadomość na ' + u.email + ' (w prototypie wysyłka jest symulowana).' : 'Prosiłeś o informację o premierze, ale nie masz zgody na komunikację marketingową e-mailem, więc wiadomość nie została wysłana. Możesz to zmienić w ustawieniach konta.', 'MSG');
+    });
   }
   function toolName(id) { if (id === '*') return 'wszystkie narzędzia'; var t = findTool(id); return t ? t.name : id; }
   function notify(userId, title, body, kind) { S.notifications.push({ id: nextId('NOT'), userId: userId, at: nowMs(), kind: kind || 'INFO', title: title, body: body, read: false }); }
@@ -292,12 +298,9 @@
       /* konto firmowe: organizacja + rola BUSINESS ADMIN + abonament BUSINESS (płatność symulowana) */
       var org = { id: nextId('ORG'), name: company.slice(0, 120), adminId: u.id, status: 'ACTIVE', createdAt: nowMs() };
       S.orgs.push(org);
-      u.plan = PLAN.BUSINESS; u.orgId = org.id; u.orgRole = ORG_ROLE.BUSINESS_ADMIN;
+      u.orgId = org.id; u.orgRole = ORG_ROLE.BUSINESS_ADMIN;   /* konto firmowe jest bezpłatne: BASIC, PRO po ulepszeniu planu */
       S.memberships.push({ id: nextId('MEM'), orgId: org.id, userId: u.id, role: ORG_ROLE.BUSINESS_ADMIN, status: 'ACTIVE', since: nowMs() });
-      var sub = { id: nextId('SUB'), userId: u.id, plan: PLAN.BUSINESS, cycle: 'MONTHLY', status: 'ACTIVE', start: nowMs(), nextBill: nowMs() + 30 * DAY, cancelAtEnd: false, nextCycle: null, orgId: org.id };
-      S.subscriptions.push(sub);
-      addTrx(u.id, org.id, 'ZAKUP', 'Zakup BUSINESS (miesiąc)', orgCost(org.id).total, PLAN.BUSINESS, 'MONTHLY');
-      notify(u.id, 'Konto BUSINESS gotowe', 'Firma „' + org.name + '” została utworzona, a Ty jesteś jej administratorem. Masz pełny dostęp PRO. Subkonta pracowników są bezpłatne.');
+      notify(u.id, 'Konto firmowe gotowe', 'Firma „' + org.name + '” została utworzona. Konto jest bezpłatne i daje dostęp do narzędzi BASIC. Aby korzystać z narzędzi PRO i przydzielać licencje pracownikom, ulepsz plan do BUSINESS w „Mój abonament”.');
       logActivity(u.id, 'Utworzono konto firmowe', org.name);
     } else notify(u.id, 'Twoje konto BASIC jest gotowe', 'Konto jest bezpłatne. Możesz od razu zapisywać efekty pracy w narzędziach.');
     S.notifications.push({ id: nextId('NOT'), userId: u.id, at: nowMs(), kind: 'MSG', title: 'Witaj w MJW Tools', body: 'Cieszymy się, że jesteś z nami. Zapisuj efekty pracy w narzędziach, wracaj do nich i edytuj je w dowolnym momencie. O nowych narzędziach dowiesz się tutaj jako pierwszy.', read: false });
@@ -382,7 +385,9 @@
       if (l.orgId !== orgId || l.source !== SRC.BUSINESS_LICENSE || !licenseActive(l)) return false;
       var u = findUser(l.userId); return activeUser(u) && membershipActive(u);
     });
-    var adminFee = o && o.status === 'ACTIVE' ? c.BUSINESS_ADMIN_MONTHLY_PRICE + c.BUSINESS_BASE_MONTHLY_PRICE : 0;
+    var paidOrg = o && o.status === 'ACTIVE' && S.subscriptions.some(function (s) { return s.orgId === orgId && s.plan === PLAN.BUSINESS && s.status === 'ACTIVE'; });
+    if (!paidOrg) paid = [];   /* bez opłaconego BUSINESS licencje firmowe nie działają i nic nie kosztują */
+    var adminFee = paidOrg ? c.BUSINESS_ADMIN_MONTHLY_PRICE + c.BUSINESS_BASE_MONTHLY_PRICE : 0;
     return { licenses: paid.length, licenseCost: paid.length * c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE, adminFee: adminFee, total: adminFee + paid.length * c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE };
   }
 
@@ -396,7 +401,25 @@
     var name = String(data.name || '').trim() || (t.name + ' – ' + new Date(nowMs()).toLocaleDateString('pl-PL'));
     var r = { id: nextId('RES'), ownerId: u.id, toolId: t.id, name: name.slice(0, 120), input: data.input || {}, output: data.output || {}, settings: data.settings || {}, toolVersion: '2026.12',
       tier: access(u, t.id).level, fav: false, createdAt: nowMs(), modifiedAt: nowMs() };
+    if (t.id === 'qr') r.shortCode = newShortCode();
     S.results.push(r); logActivity(u.id, 'Zapisano wynik', r.name); persist(); return r;
+  }
+  /* Kody dynamiczne: kod QR zapisany na koncie wskazuje stały adres /q/?k=KOD, a ten prowadzi do aktualnej treści.
+     Dzięki temu zmiana linku lub wizytówki nie zmienia wydrukowanego kodu. */
+  function newShortCode() {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s;
+    do { s = ''; for (var i = 0; i < 7; i++) { var n; try { var a = new Uint32Array(1); crypto.getRandomValues(a); n = a[0]; } catch (e) { n = Math.floor(Math.random() * 1e9); } s += A[n % A.length]; } }
+    while (S.results.some(function (r) { return r.shortCode === s; }));
+    return s;
+  }
+  function resolveShortCode(code) {   /* publiczne: zwraca tylko to, co i tak jest zakodowane w kodzie QR */
+    code = String(code || '').trim().toUpperCase();
+    var r = S.results.find(function (x) { return x.toolId === 'qr' && x.shortCode === code; });
+    if (!r) return null;
+    var st = (r.input && r.input.qrgen2) || {}, owner = findUser(r.ownerId);
+    if (!activeUser(owner)) return { disabled: true };
+    r.scans = (r.scans || 0) + 1; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    return { type: st.type, vals: (st.vals || {})[st.type] || {} };
   }
   function updateResult(id, patch) {
     var r = myResult(id), u = currentUser();
@@ -405,7 +428,7 @@
     if (patch.input) r.tier = access(u, r.toolId).level;
     r.modifiedAt = nowMs(); persist(); return r;
   }
-  function duplicateResult(id) { var r = myResult(id); var c = clone(r); c.id = nextId('RES'); c.name = (r.name + ' (kopia)').slice(0, 120); c.fav = false; c.createdAt = c.modifiedAt = nowMs(); S.results.push(c); persist(); return c; }
+  function duplicateResult(id) { var r = myResult(id); var c = clone(r); c.id = nextId('RES'); if (c.shortCode) { c.shortCode = newShortCode(); c.scans = 0; } c.name = (r.name + ' (kopia)').slice(0, 120); c.fav = false; c.createdAt = c.modifiedAt = nowMs(); S.results.push(c); persist(); return c; }
   function deleteResult(id) { var r = myResult(id); S.results = S.results.filter(function (x) { return x !== r; }); persist(); }
 
   /* oczekujący wynik gościa: zapisany po rejestracji */
@@ -424,6 +447,22 @@
     if ('name' in patch) { var n = String(patch.name).trim(); if (n.length < 2) fail('Nazwa użytkownika musi mieć min. 2 znaki.'); u.name = n.slice(0, 80); }
     if ('email' in patch) { var e = String(patch.email).trim().toLowerCase(); if (!validEmail(e)) fail('Podaj poprawny adres e-mail.'); if (S.users.some(function (x) { return x !== u && x.email.toLowerCase() === e; })) fail('Ten adres e-mail jest już zajęty.'); u.email = e; }
     persist(); return u;
+  }
+
+  /* ---------- RODZAJ KONTA DO WYŚWIETLANIA ----------
+     Opłacony plan ma pierwszeństwo. Bez niego licencje administracyjne (ADMIN_GRANT) zmieniają oznaczenie:
+     wszystkie narzędzia -> PRO, wybrane -> PLUS (decyzja właściciela 9.12.2026). Kwota 0 zł, cykl bezpłatny. */
+  function effectivePlan(u) {
+    if (!u) return { label: 'GUEST', plan: 'GUEST', source: 'FREE' };
+    var sub = activeSub(u.id);
+    if (sub) return { label: sub.plan === PLAN.BUSINESS ? 'BUSINESS ADMIN' : sub.plan, plan: sub.plan, source: 'PAID', sub: sub };
+    if (u.orgRole === ORG_ROLE.BUSINESS_MEMBER) return { label: 'BUSINESS MEMBER', plan: 'BUSINESS MEMBER', source: 'ORG' };
+    var grants = S.licenses.filter(function (l) { return l.userId === u.id && l.source === SRC.ADMIN_GRANT && licenseActive(l); });
+    var all = grants.filter(function (l) { return l.toolId === '*'; });
+    var until = function (ls) { return ls.some(function (l) { return l.end == null; }) ? null : Math.max.apply(null, ls.map(function (l) { return l.end; })); };
+    if (all.length) return { label: 'PRO', plan: PLAN.PRO, source: 'GRANT', until: until(all), tools: ['*'], grants: all };
+    if (grants.length) return { label: 'PLUS', plan: PLAN.PLUS, source: 'GRANT', until: until(grants), tools: grants.map(function (l) { return l.toolId; }), grants: grants };
+    return { label: 'BASIC', plan: PLAN.BASIC, source: 'FREE', firm: u.orgRole === ORG_ROLE.BUSINESS_ADMIN };
   }
 
   /* ---------- CENY PLANÓW ---------- */
@@ -534,6 +573,7 @@
     ['firstName', 'lastName', 'company'].forEach(function (k) { if (k in o) p[k] = String(o[k] || '').trim().slice(0, 120); });
     if ('phone' in o) { var ph = String(o.phone || '').trim(); if (ph && !/^[+0-9 ()-]{6,20}$/.test(ph)) fail('Numer telefonu może zawierać cyfry, spacje, „+”, „-” i nawiasy (6–20 znaków).'); p.phone = ph; }
     if ('phoneType' in o) p.phoneType = o.phoneType === 'business' ? 'business' : 'private';
+    if ('marketingEmail' in o) { var was = !!p.marketingEmail; p.marketingEmail = !!o.marketingEmail; if (was !== p.marketingEmail) p.marketingEmailAt = nowMs(); }
     persist(); return u;
   }
   function changeEmail(email) {
@@ -598,7 +638,7 @@
   }
   function publicUser(u) {   /* tylko dane potrzebne do zarządzania kontem – bez wyników, haseł i danych z narzędzi */
     var org = u.orgId ? findOrg(u.orgId) : null;
-    return { id: u.id, publicId: u.publicId, name: u.name, email: u.email, plan: u.plan, accountLabel: u.orgRole === ORG_ROLE.BUSINESS_MEMBER ? 'BUSINESS MEMBER' : u.plan,
+    return { id: u.id, publicId: u.publicId, name: u.name, email: u.email, plan: u.plan, accountLabel: (function (e) { return e.label === 'BUSINESS ADMIN' ? 'BUSINESS' : e.label; })(effectivePlan(u)), accountSource: effectivePlan(u).source,
       platformRole: u.platformRole, orgRole: u.orgRole, orgId: u.orgId, orgName: org ? org.name : '', status: u.status, protected: u.platformRole === ROLE.OWNER,
       roleLabel: u.platformRole !== ROLE.USER ? u.platformRole : u.orgRole === ORG_ROLE.BUSINESS_ADMIN ? 'BUSINESS ADMIN' : u.orgRole === ORG_ROLE.BUSINESS_MEMBER ? 'BUSINESS MEMBER' : 'USER' };
   }
@@ -730,7 +770,7 @@
     myResults: myResults, myResult: myResult, saveResult: saveResult, updateResult: updateResult, duplicateResult: duplicateResult, deleteResult: deleteResult,
     setPending: setPending, getPending: getPending, consumePending: consumePending, requestOpen: requestOpen, OPEN_KEY: OPEN,
     toggleFavTool: favToggle, FAV_KEY: FAV, toggleFollow: toggleFollow, favTools: favGet, follows: function () { var u = currentUser(); return u ? (S.follows[u.id] || []) : []; },
-    myNotifications: myNotifications, purchase: purchase, planPrice: planPrice, setNextCycle: setNextCycle, cancelPlan: cancelPlan, undoCancel: undoCancel, myInvoices: myInvoices, myTransactions: myTransactions, invoiceHtml: invoiceHtml, updateProfileFull: updateProfileFull, changeEmail: changeEmail, changePassword: changePassword, setAvatar: setAvatar, trackUse: trackUse, myUsedTools: myUsedTools, markRead: markRead, updates: function () { return S.updates.slice().sort(function (a, b) { return b.at - a.at; }); },
+    myNotifications: myNotifications, effectivePlan: effectivePlan, resolveShortCode: resolveShortCode, purchase: purchase, planPrice: planPrice, setNextCycle: setNextCycle, cancelPlan: cancelPlan, undoCancel: undoCancel, myInvoices: myInvoices, myTransactions: myTransactions, invoiceHtml: invoiceHtml, updateProfileFull: updateProfileFull, changeEmail: changeEmail, changePassword: changePassword, setAvatar: setAvatar, trackUse: trackUse, myUsedTools: myUsedTools, markRead: markRead, updates: function () { return S.updates.slice().sort(function (a, b) { return b.at - a.at; }); },
     myLicenses: function () { var u = currentUser(); return u ? S.licenses.filter(function (l) { return l.userId === u.id; }).map(clone) : []; },
     myTrials: function () { var u = currentUser(); return u ? S.trials.filter(function (t) { return t.userId === u.id; }).map(clone) : []; },
     myActivity: function () { var u = currentUser(); return u ? S.activity.filter(function (a) { return a.userId === u.id; }).slice(-20).reverse() : []; },

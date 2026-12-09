@@ -68,10 +68,8 @@
   /* Odznaki konta: abonament + rola (np. PRO + ADMIN) */
   function accountBadges(u, opts) {
     if (!u) return badge('GUEST', opts);
-    var out = [];
-    if (u.orgRole === 'BUSINESS_ADMIN') out.push(badge('BUSINESS ADMIN', opts));
-    else if (u.orgRole === 'BUSINESS_MEMBER') out.push(badge('BUSINESS MEMBER', opts));
-    else out.push(badge(u.plan, opts));
+    var out = [], K = global.MJWK, e = K && K.effectivePlan ? K.effectivePlan(u) : { label: u.plan, source: 'PAID' };
+    out.push(badge(e.label, Object.assign({}, opts, e.source === 'GRANT' ? { title: e.label + ' przyznany przez administratora' } : {})));
     if (u.platformRole === 'ADMIN') out.push(badge('ADMIN', opts));
     if (u.platformRole === 'OWNER') out.push(badge('OWNER', opts));
     return out.join('');

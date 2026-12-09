@@ -73,7 +73,7 @@
     var b;
     if (editing) {
       var r; try { r = K.myResult(editing); } catch (e) { editing = null; sessionStorage.removeItem(EDIT); return bar(); }
-      b = el('<div class="mjwk-bar" role="region" aria-label="Edycja zapisanego wyniku"><span class="mjwk-t" title="' + U.esc(r.name) + '">Edytujesz: ' + U.esc(r.name) + '</span><button class="mjwk-b pri" data-a="upd">' + U.icon('save') + 'Zapisz zmiany</button><button class="mjwk-b" data-a="new">Zapisz jako nowy</button><button class="mjwk-x" data-a="stop" aria-label="Zakończ edycję">×</button></div>');
+      b = el('<div class="mjwk-bar" role="region" aria-label="Edycja zapisanego wyniku"><a class="mjwk-b" data-a="back" href="../konto/#efekty">← Wróć</a><span class="mjwk-t" title="' + U.esc(r.name) + '">Edytujesz: ' + U.esc(r.name) + '</span><button class="mjwk-b pri" data-a="upd">' + U.icon('save') + 'Zapisz zmiany</button><button class="mjwk-b" data-a="new">Zapisz jako nowy</button><button class="mjwk-x" data-a="stop" aria-label="Zakończ edycję">×</button></div>');
     } else {
       b = el('<div class="mjwk-bar" role="region" aria-label="Zapisywanie wyniku"><button class="mjwk-b pri" data-a="new">' + U.icon('save') + 'Zapisz wynik</button></div>');
     }
@@ -81,6 +81,7 @@
       var a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'new') save();
       if (a.dataset.a === 'upd') update();
+      if (a.dataset.a === 'back') { try { localStorage.setItem('mjw-konto-efekty-tool', TOOL); } catch (x) {} sessionStorage.removeItem(EDIT); return; }
       if (a.dataset.a === 'stop') { editing = null; sessionStorage.removeItem(EDIT); bar(); }
     });
     document.body.appendChild(b);

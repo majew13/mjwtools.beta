@@ -196,7 +196,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
-.plan{display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.plan{display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.plan>.mjb{align-self:flex-start}
+.plan .pfoot{margin-top:auto;padding-top:8px;display:grid;gap:8px;min-height:52px;align-content:end}
 .plan .price{font:400 42px/1 var(--disp);letter-spacing:.02em}
 .plan .price small{display:block;margin-top:6px;font:700 14px/1.3 var(--txt);color:var(--mute);letter-spacing:0}
 #view:focus{outline:none}
@@ -280,6 +282,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .ptool.dis{opacity:.65;cursor:default}
 .ptool small{display:block;font-size:12px;color:var(--mute)}
 .ptool .tic{width:40px;height:40px}
+.qside{display:grid;gap:8px;align-content:start;width:200px}
+@media(max-width:640px){.qside{width:auto}}
+.qinfo{display:flex;gap:8px;margin:0;font-size:12.5px;line-height:1.35;background:var(--orTint);border-radius:10px;padding:8px 10px}
+.qinfo .ic{width:16px;height:16px;flex:none;margin-top:2px}
+.qlink{margin:0;font-size:12px;overflow-wrap:anywhere}
+.nfy{display:grid;gap:6px;margin-top:8px;justify-items:start}.nfy p{margin:0;max-width:44ch;background:var(--bg);border-radius:10px;padding:8px 10px}
+.infobox .ic{width:16px;height:16px;vertical-align:-3px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="mjw-konto-core.js"></script>
@@ -304,7 +313,7 @@ const fmt = U.fmtDate, money = K.money;
 function toolIcon(id) { const s = (window.MJW_TOOL_ICONS || {})[id]; return '<span class="tic' + (s ? '' : ' ph') + '">' + (s || ic('tool')) + '</span>'; }
 function emptyState(iconName, text, cta) { return '<div class="empty">' + ic(iconName, 'big') + '<p>' + text + '</p>' + (cta || '') + '</div>'; }
 const routesUser = [['pulpit', 'Pulpit', 'user'], ['efekty', 'Efekty', 'save'], ['katalog', 'Katalog', 'tool'], ['powiadomienia', 'Powiadomienia', 'bell'], ['abonament', 'Mój abonament', 'key'], ['cennik', 'Cennik', 'doc']];
-const routesGuest = [['katalog', 'Katalog', 'tool'], ['cennik', 'Cennik', 'doc'], ['rejestracja', 'Załóż konto', 'user'], ['logowanie', 'Zaloguj się', 'out']];
+const routesGuest = [['logowanie', 'Zaloguj się', 'out'], ['rejestracja', 'Załóż konto', 'user'], ['katalog', 'Katalog narzędzi', 'tool'], ['cennik', 'Cennik', 'doc']];
 const ALIAS = { wyniki: 'efekty', nowosci: 'powiadomienia' };
 const ORDER = 'mjw-konto-zamowienie';
 
@@ -324,7 +333,7 @@ function shell(route) {
 function render() {
   K.tick();
   const u = K.currentUser();
-  let route = (location.hash || '').slice(1) || (u ? 'pulpit' : 'katalog');
+  let route = (location.hash || '').slice(1) || (u ? 'pulpit' : 'logowanie');
   route = ALIAS[route] || route;
   const needUser = ['pulpit', 'efekty', 'powiadomienia', 'abonament', 'ustawienia'];
   if (u && (route === 'rejestracja' || route === 'rejestracja-firma' || route === 'logowanie')) route = 'pulpit';
@@ -355,7 +364,10 @@ VIEWS.pulpit = u => {
   const sub = K.activeSub(u.id), org = u.orgId ? K.org(u.orgId) : null, c = K.config();
   const lic = K.myLicenses().filter(l => l.status === 'ACTIVE' && (l.end == null || l.end > K.now()));
   let planBox = '';
-  if (u.orgRole === 'BUSINESS_ADMIN') { const oc = K.orgCost(u.orgId); planBox = '<div class="card"><h2>' + ic('business') + 'Twoja firma</h2><p><b>' + esc(org.name) + '</b></p><div class="kpi"><div><b>' + money(oc.adminFee) + '</b><span>konto firmy / mies.</span></div><div><b>' + oc.licenses + '</b><span>licencji × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '</span></div><div><b>' + money(oc.total) + '</b><span>prognoza / mies.</span></div></div><p class="sm mute">Panel zarządzania firmą (pracownicy, licencje, prośby o dostęp) powstanie w etapie 4 prototypu.</p></div>'; }
+  const ep = K.effectivePlan(u);
+  if (ep.source === 'GRANT') planBox = '<div class="card"><h2>' + ic(ep.plan === 'PRO' ? 'pro' : 'plus') + 'Plan ' + ep.plan + ' przyznany przez administratora</h2><p>' + (ep.plan === 'PRO' ? 'Masz bezpłatny dostęp PRO do wszystkich narzędzi.' : 'Masz bezpłatny dostęp PRO do: ' + ep.tools.map(t => esc(K.toolName(t))).join(', ') + '.') + '</p><p class="sm mute">Kwota: 0 zł / mies. · ' + (ep.until ? 'Uprawnienia ważne do ' + fmt(ep.until) : 'Bezterminowo') + '</p><a class="btn sm" href="#abonament">Mój abonament</a></div>';
+  else if (u.orgRole === 'BUSINESS_ADMIN' && !(sub && sub.plan === 'BUSINESS')) planBox = '<div class="card"><h2>' + ic('business') + 'Twoja firma</h2><p><b>' + esc(org ? org.name : '') + '</b></p><p class="sm">Konto firmowe jest bezpłatne i daje dostęp do narzędzi BASIC. Aby korzystać z PRO i przydzielać licencje pracownikom, ulepsz plan do BUSINESS (' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' / mies. + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' za licencję).</p><div class="acts"><a class="btn sm pri" href="#platnosc-business">ULEPSZ DO BUSINESS</a></div></div>';
+  else if (u.orgRole === 'BUSINESS_ADMIN') { const oc = K.orgCost(u.orgId); planBox = '<div class="card"><h2>' + ic('business') + 'Twoja firma</h2><p><b>' + esc(org.name) + '</b></p><div class="kpi"><div><b>' + money(oc.adminFee) + '</b><span>konto firmy / mies.</span></div><div><b>' + oc.licenses + '</b><span>licencji × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '</span></div><div><b>' + money(oc.total) + '</b><span>prognoza / mies.</span></div></div><p class="sm mute">Panel zarządzania firmą (pracownicy, licencje, prośby o dostęp) powstanie w etapie 4 prototypu.</p></div>'; }
   else if (u.orgRole === 'BUSINESS_MEMBER') { const mine = lic.filter(l => l.source === 'BUSINESS_LICENSE'); planBox = '<div class="card"><h2>' + ic('member') + 'Twoja firma</h2><p><b>' + esc(org ? org.name : '') + '</b></p><p class="sm">Narzędzia PRO od administratora firmy: ' + (mine.length ? mine.map(l => esc(K.toolName(l.toolId))).join(', ') : 'brak') + '.</p><p class="sm mute">Wszystkie narzędzia BASIC masz zawsze za darmo.</p></div>'; }
   else if (sub && sub.plan === 'PLUS') { const n = lic.filter(l => l.source === 'INDIVIDUAL_LICENSE').length; planBox = '<div class="card"><h2>' + ic('plus') + 'Plan PLUS</h2><div class="kpi"><div><b>' + n + '</b><span>narzędzia PRO</span></div><div><b>' + money(K.userMonthlyCost(u)) + '</b><span>miesięcznie</span></div></div><div class="acts"><a class="btn sm" href="#abonament">Mój abonament</a><a class="btn sm" href="#platnosc-plus">Dodaj narzędzia</a></div></div>'; }
   else if (sub && sub.plan === 'PRO') planBox = '<div class="card"><h2>' + ic('pro') + 'Plan PRO</h2><p>Masz pełny dostęp do wszystkich narzędzi PRO, także tych, które dopiero powstaną.</p><p class="sm mute">Automatyczne przedłużenie: ' + fmt(sub.nextBill) + '</p><a class="btn sm" href="#abonament">Mój abonament</a></div>';
@@ -405,16 +417,17 @@ function draftOf(r) {
   if (!qrDraft[r.id]) { const s = JSON.parse(JSON.stringify((r.input && r.input.qrgen2) || { type: 'url', vals: { url: { url: '' } }, fg: '#000000', bg: '#FFFFFF', size: 1000 })); s.vals = s.vals || {}; s.vals.url = s.vals.url || { url: '' }; s.vals.vcard = s.vals.vcard || {}; qrDraft[r.id] = { name: r.name, st: s }; }
   return qrDraft[r.id];
 }
+function qrLink(r) { return (window.MJW_LIVE ? 'https://mjwtools.pl/q/' : new URL('../q/', location.href).href) + '?k=' + encodeURIComponent(r.shortCode || ''); }
 function qrCard(r, u) {
   const d = draftOf(r), st = d.st, v = st.vals[st.type] || {};
-  return '<div class="qrc" data-qr="' + r.id + '"><div class="qprev" data-qp="' + r.id + '"></div><div class="qform">' +
+  return '<div class="qrc" data-qr="' + r.id + '"><div class="qside"><div class="qprev" data-qp="' + r.id + '"></div><p class="qinfo">' + ic('lock') + '<span><b>Kod stały</b> – zmiana linku lub danych wizytówki nie zmienia kodu. Wydrukowany kod będzie prowadził do nowej treści.</span></p><p class="sm mute qlink">Adres w kodzie: <a href="' + esc(qrLink(r)) + '" target="_blank" rel="noopener">…/q/?k=' + esc(r.shortCode) + '</a><br>Zeskanowano: ' + (r.scans || 0) + '</p></div><div class="qform">' +
     '<div class="f"><label for="qn-' + r.id + '">Nazwa kodu</label><input id="qn-' + r.id + '" data-qk="name" maxlength="120" value="' + esc(d.name) + '"></div>' +
     '<div class="seg" role="group" aria-label="Rodzaj kodu" style="margin-bottom:12px">' + Object.entries(QT).map(([k, t]) => '<button type="button" data-qt="' + k + '" aria-pressed="' + (st.type === k) + '">' + t.n + '</button>').join('') + '</div>' +
     '<div class="qf">' + QT[st.type].f.map(([k, l, ty]) => '<div class="f"><label for="qf-' + r.id + '-' + k + '">' + l + '</label><input id="qf-' + r.id + '-' + k + '" type="' + ty + '" data-qv="' + k + '" value="' + esc(v[k] || '') + '"></div>').join('') + '</div>' +
     '<div class="qcol"><label class="chk"><input type="color" data-qc="fg" value="' + esc(st.fg) + '"> Kolor kodu</label><label class="chk"><input type="color" data-qc="bg" value="' + esc(st.bg) + '"> Kolor tła</label></div>' +
     '<div class="meta sm mute">' + bd(r.tier === 'PRO' ? 'PRO' : 'BASIC', { text: r.tier }) + ' Zmieniono ' + fmt(r.modifiedAt, true) + ' · utworzono ' + fmt(r.createdAt) + '</div>' +
     '<div class="acts"><button class="btn pri sm" data-qsave="' + r.id + '">' + ic('save') + 'Zapisz zmiany</button><button class="btn sm" data-qpng="' + r.id + '">' + ic('download') + 'PNG</button><button class="btn sm" data-qsvg="' + r.id + '">' + ic('download') + 'SVG</button>' +
-    '<button class="btn sm" data-open="' + r.id + '">Otwórz w generatorze</button><button class="btn sm" data-dup="' + r.id + '">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button><button class="favb" data-rfav="' + r.id + '" aria-pressed="' + r.fav + '" aria-label="Ulubiony">' + ic('heart') + '</button></div></div></div>';
+    '<button class="btn sm" data-dup="' + r.id + '" title="Kopia dostaje nowy, osobny kod">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button><button class="favb" data-rfav="' + r.id + '" aria-pressed="' + r.fav + '" aria-label="Ulubiony">' + ic('heart') + '</button></div></div></div>';
 }
 function genCard(r, u) {
   const lost = r.tier === 'PRO' && K.access(u, r.toolId).level !== 'PRO', t = K.tool(r.toolId);
@@ -425,6 +438,7 @@ function genCard(r, u) {
     '<div class="ra">' + (RESTORE.includes(r.toolId) ? '<button class="btn sm pri" data-open="' + r.id + '">' + ic('eye') + 'Otwórz i edytuj</button>' : (t && t.url ? '<a class="btn sm" href="' + t.url + '">Otwórz narzędzie</a>' : '')) + '<button class="btn sm" data-ren="' + r.id + '">Zmień nazwę</button><button class="btn sm" data-dup="' + r.id + '">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button></div></div>';
 }
 VIEWS.efekty = u => {
+  try { const pre = localStorage.getItem('mjw-konto-efekty-tool'); if (pre) { ui.eTool = pre; localStorage.removeItem('mjw-konto-efekty-tool'); } } catch (e) {}
   const used = K.myUsedTools(), all = K.myResults();
   if (!used.includes(ui.eTool)) ui.eTool = used[0] || '';
   let rs = all.filter(r => r.toolId === ui.eTool);
@@ -455,17 +469,17 @@ BIND.efekty = u => {
   });
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     const r = K.myResult(b.dataset.del);
-    openModal('<h2 id="mTitle">Usunąć?</h2><p>„<b>' + esc(r.name) + '</b>” zostanie usunięty z Twojego konta. Tego nie da się cofnąć.</p><div class="acts"><button class="btn danger" id="ok">Usuń</button><button class="btn" data-close>Anuluj</button></div>', m => {
+    openModal('<h2 id="mTitle">Usunąć?</h2><p>„<b>' + esc(r.name) + '</b>” zostanie usunięty z Twojego konta. Tego nie da się cofnąć.</p>' + (r.toolId === 'qr' ? '<div class="warnbox">Wydrukowane i udostępnione kopie tego kodu QR przestaną działać.</div>' : '') + '<div class="acts"><button class="btn danger" id="ok">Usuń</button><button class="btn" data-close>Anuluj</button></div>', m => {
       m.querySelector('#ok').onclick = () => { delete qrDraft[r.id]; run(() => K.deleteResult(r.id), 'Usunięto.'); closeModal(); render(); };
     });
   });
   /* edytor kodów QR */
   view.querySelectorAll('[data-qr]').forEach(card => {
     const id = card.dataset.qr, r = K.myResult(id), d = draftOf(r);
-    const paint = () => { const box = card.querySelector('[data-qp]'), q = qrMake(qrPayload(d.st.type, d.st.vals[d.st.type])); box.innerHTML = q ? qrSvg(q, d.st.fg, d.st.bg).replace(/^<\?xml[^>]*>\n/, '').replace('width="1000" height="1000"', 'role="img" aria-label="Podgląd kodu QR"') : '<span class="sm mute">Wpisz treść, a kod pojawi się tutaj.</span>'; card.querySelectorAll('[data-qpng],[data-qsvg]').forEach(b => b.disabled = !q); return q; };
+    const paint = () => { const box = card.querySelector('[data-qp]'), q = qrMake(qrLink(r)); box.innerHTML = q ? qrSvg(q, d.st.fg, d.st.bg).replace(/^<\?xml[^>]*>\n/, '').replace('width="1000" height="1000"', 'role="img" aria-label="Kod QR (stały)"') : '<span class="sm mute">Nie udało się wygenerować kodu.</span>'; card.querySelectorAll('[data-qpng],[data-qsvg]').forEach(b => b.disabled = !q); return q; };
     paint();
     card.querySelector('[data-qk=name]').oninput = e => { d.name = e.target.value; };
-    card.querySelectorAll('[data-qv]').forEach(i => i.oninput = () => { d.st.vals[d.st.type][i.dataset.qv] = i.value; paint(); });
+    card.querySelectorAll('[data-qv]').forEach(i => i.oninput = () => { d.st.vals[d.st.type][i.dataset.qv] = i.value; });
     card.querySelectorAll('[data-qc]').forEach(i => i.oninput = () => { d.st[i.dataset.qc] = i.value.toUpperCase(); paint(); });
     card.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { d.st.type = b.dataset.qt; render(); });
     card.querySelector('[data-qsave]').onclick = () => {
@@ -503,7 +517,7 @@ VIEWS.katalog = u => {
       if (pub && !u && st === 'NEW') btns += '<a class="btn sm" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>';
       if (pub && u && trial === 'AVAILABLE' && a.level !== 'PRO') btns += '<button class="btn sm pri" data-trial="' + t.id + '">' + ic('trial') + 'TESTUJ PRO BEZPŁATNIE PRZEZ 7 DNI</button>';
       if (pub && u && a.level !== 'PRO' && u.orgRole === 'NONE') { const sb = K.activeSub(u.id); btns += '<button class="btn sm" data-buy="' + t.id + '">' + (sb && sb.plan === 'PLUS' ? 'DODAJ DO ABONAMENTU' : 'KUP DOSTĘP PRO') + ' – ' + money(c.PLUS_TOOL_MONTHLY_PRICE).toUpperCase() + '/MSC</button>'; }
-      if (!pub && u) btns += '<button class="btn sm" data-follow="' + t.id + '">' + (follows.includes(t.id) ? 'Obserwujesz ✓' : 'Obserwuj') + '</button>';
+      if (!pub && u) btns += notifyBtn(t, follows);
       return '<div class="card tool"><div class="th">' + toolIcon(t.id) + '<div style="flex:1"><h3>' + esc(t.name) + '</h3><span class="sm mute">' + esc(t.cat) + '</span></div>' + (pub && t.url ? '<button class="favb" data-favtool="' + t.id + '" aria-pressed="' + favs.includes(t.id) + '" aria-label="Ulubione narzędzie" title="Ulubione: pasek na górze strony">' + ic('heart') + '</button>' : '') + '</div>' +
         '<div class="mjbs">' + (st === 'NEW' || !pub ? bd(st) : '') + (pub ? accessBadge(u, t) : '') + (pub && trial === 'AVAILABLE' && a.level !== 'PRO' ? bd('FREE_TRIAL') : '') + '</div>' +
         '<p style="margin:0">' + esc(t.desc) + '</p>' +
@@ -518,14 +532,18 @@ VIEWS.katalog = u => {
 BIND.katalog = () => { bindCommon(); view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { ui.payTools = [b.dataset.buy]; location.hash = '#platnosc-plus'; }); $('#kCat').onchange = e => { ui.kCat = e.target.value; render(); }; };
 
 /* ---------- POWIADOMIENIA + CO NOWEGO ---------- */
+function notifyBtn(t, follows) {
+  const on = follows.includes(t.id);
+  return '<div class="nfy"><button class="btn sm' + (on ? '' : ' pri') + '" data-follow="' + t.id + '" aria-pressed="' + on + '">' + ic(on ? 'check' : 'bell') + (on ? 'Poinformujemy Cię' : 'Poinformuj gdy dostępne') + '</button>' +
+    (on ? '<p class="sm">Gdy narzędzie będzie aktywne otrzymasz wiadomość e-mail. Sprawdź w <a href="#ustawienia">ustawieniach profilu</a>, czy zezwalasz na powiadomienia marketingowe mailowo.</p>' : '') + '</div>';
+}
 VIEWS.powiadomienia = u => {
-  const ns = K.myNotifications(), ups = K.updates(), follows = K.follows();
+  const ns = K.myNotifications(), follows = K.follows();
   const order = { COMING_SOON: 0, IN_DEVELOPMENT: 1, PLANNED: 2 };
   const soon = K.tools().filter(t => !K.isPublished(t)).sort((a, b) => order[K.toolStatus(a)] - order[K.toolStatus(b)]);
-  return '<div class="vhead"><div><h1>Powiadomienia</h1><p>Wiadomości od MJW Tools i nowości na stronie. O każdej premierze dowiesz się tutaj.</p></div>' + (ns.some(n => !n.read) ? '<button class="btn" id="readAll">Oznacz wszystkie jako przeczytane</button>' : '') + '</div>' +
+  return '<div class="vhead"><div><h1>Powiadomienia</h1><p>Wiadomości od MJW Tools i zapowiedzi nowych narzędzi.</p></div>' + (ns.some(n => !n.read) ? '<button class="btn" id="readAll">Oznacz wszystkie jako przeczytane</button>' : '') + '</div>' +
     '<div class="g2"><div class="card"><h2>' + ic('mail') + 'Wiadomości od MJW Tools</h2>' + (ns.length ? '<ul class="list">' + ns.map(n => '<li style="align-items:flex-start">' + (n.read ? '' : '<span class="mjb" style="--bc:#FCBA63">NOWE</span>') + '<span style="flex:1"><b>' + esc(n.title) + '</b><br><span class="sm">' + esc(n.body) + '</span><br><span class="sm mute">' + fmt(n.at, true) + '</span></span>' + (n.read ? '' : '<button class="btn sm" data-read="' + n.id + '">Przeczytane</button>') + '</li>').join('') + '</ul>' : emptyState('mail', 'Brak wiadomości.')) + '</div>' +
-    '<div class="card"><h2>' + ic('spark') + 'Co nowego</h2><ul class="list">' + ups.slice(0, 6).map(x => '<li style="display:block"><span class="sm mute">' + fmt(x.at) + ' · ' + esc(x.kind) + '</span><br><b>' + esc(x.title) + '</b><br><span class="sm">' + esc(x.body) + '</span></li>').join('') + '</ul>' +
-    '<h3 class="sech">' + ic('cal') + 'Nadchodzące narzędzia</h3>' + (soon.length ? '<ul class="list">' + soon.map(t => '<li style="align-items:flex-start">' + toolIcon(t.id) + '<span style="flex:1;min-width:150px"><b>' + esc(t.name) + '</b> ' + bd(K.toolStatus(t)) + '<br><span class="sm">' + esc(t.desc) + '</span><br><span class="sm mute">Przewidywana premiera: ' + (t.release ? fmt(t.release) : 'do ustalenia') + '</span></span><button class="btn sm" data-follow="' + t.id + '">' + (follows.includes(t.id) ? 'Obserwujesz ✓' : 'Obserwuj') + '</button></li>').join('') + '</ul>' : '<p class="sm mute">Brak zapowiedzi.</p>') +
+    '<div class="card"><h2>' + ic('cal') + 'Nadchodzące narzędzia</h2>' + (soon.length ? '<ul class="list">' + soon.map(t => '<li style="align-items:flex-start;flex-wrap:wrap">' + toolIcon(t.id) + '<span style="flex:1;min-width:150px"><b>' + esc(t.name) + '</b> ' + bd(K.toolStatus(t)) + '<br><span class="sm">' + esc(t.desc) + '</span><br><span class="sm mute">Przewidywana premiera: ' + (t.release ? fmt(t.release) : 'do ustalenia') + '</span>' + notifyBtn(t, follows) + '</span></li>').join('') + '</ul>' : emptyState('cal', 'Teraz nie ma zapowiedzi.')) +
     '<p class="sm mute">Zapowiedź nie oznacza dostępu przed premierą. Po premierze wersja BASIC jest dla wszystkich, a PRO możesz testować za darmo przez ' + K.config().TRIAL_DURATION_DAYS + ' dni.</p></div></div>';
 };
 BIND.powiadomienia = () => { bindCommon(); const r = $('#readAll'); if (r) r.onclick = () => run(() => K.markRead()); view.querySelectorAll('[data-read]').forEach(b => b.onclick = () => run(() => K.markRead(b.dataset.read))); };
@@ -533,7 +551,7 @@ BIND.powiadomienia = () => { bindCommon(); const r = $('#readAll'); if (r) r.onc
 /* ---------- MÓJ ABONAMENT ---------- */
 const RANK = { BASIC: 0, PLUS: 1, PRO: 2, BUSINESS: 3 };
 function planTable(u, compact) {
-  const c = K.config(), sub = u ? K.activeSub(u.id) : null, cur = u ? (u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : 'BASIC') : 'GUEST';
+  const c = K.config(), sub = u ? K.activeSub(u.id) : null, epT = u ? K.effectivePlan(u) : null, cur = u ? (u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : epT.source === 'GRANT' ? epT.plan : 'BASIC') : 'GUEST';
   const rows = [['Wszystkie narzędzia BASIC', '✓', '✓', '✓', '✓'], ['Zapisywanie i edycja efektów', '✓', '✓', '✓', '✓'], ['Powiadomienia o nowościach', '✓', '✓', '✓', '✓'], ['Test nowych narzędzi PRO (' + c.TRIAL_DURATION_DAYS + ' dni)', '✓', '✓', 'w cenie', 'w cenie'], ['Narzędzia PRO', '—', 'wybrane', 'wszystkie', 'wszystkie'], ['Nowe narzędzia PRO', '—', 'do dokupienia', 'w cenie', 'w cenie'], ['Subkonta i licencje dla zespołu', '—', '—', '—', '✓'], ['Cena', '0 zł', money(c.PLUS_TOOL_MONTHLY_PRICE) + ' / narz. / mies.', money(c.PRO_MONTHLY_PRICE) + ' / mies.', money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / licencja']];
   const plans = ['BASIC', 'PLUS', 'PRO', 'BUSINESS'];
   const btn = p => {
@@ -549,10 +567,10 @@ function planTable(u, compact) {
 }
 VIEWS.abonament = u => {
   const sub = K.activeSub(u.id), c = K.config(), member = u.orgRole === 'BUSINESS_MEMBER', bizA = u.orgRole === 'BUSINESS_ADMIN';
-  const label = member ? 'BUSINESS MEMBER' : bizA ? 'BUSINESS ADMIN' : u.plan;
+  const ep = K.effectivePlan(u), grant = ep.source === 'GRANT', label = ep.label;
   const nPlus = K.myLicenses().filter(l => l.source === 'INDIVIDUAL_LICENSE' && l.status === 'ACTIVE').length;
   let amount, cycleRow = '', renew = '';
-  if (!sub) amount = member ? '0 zł <span class="sm mute">(płaci firma)</span>' : '0 zł';
+  if (!sub) amount = member ? '0 zł / mies. <span class="sm mute">(płaci firma)</span>' : grant ? '0 zł / mies. <span class="sm mute">(przyznane przez administratora)</span>' : '0 zł / mies.';
   else if (sub.plan === 'BUSINESS') { const oc = K.orgCost(sub.orgId); amount = money(oc.total) + ' / mies. <span class="sm mute">(' + money(oc.adminFee) + ' konto + ' + oc.licenses + ' × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ')</span>'; }
   else amount = sub.cycle === 'YEARLY' ? money(K.subscriptionCost(sub)) + ' / rok <span class="sm mute">(' + money(K.userMonthlyCost(u)) + ' / mies.)</span>' : money(K.userMonthlyCost(u)) + ' / mies.';
   if (sub && (sub.plan === 'PLUS' || sub.plan === 'PRO')) {
@@ -560,13 +578,15 @@ VIEWS.abonament = u => {
     cycleRow = '<div class="cyc"><div class="seg" role="group" aria-label="Rozliczenie"><button data-nc="MONTHLY" aria-pressed="' + (want === 'MONTHLY') + '">Miesięcznie · ' + money(m) + '</button><button data-nc="YEARLY" aria-pressed="' + (want === 'YEARLY') + '">Rocznie · ' + money(y) + ' <span class="disc">−' + c.ANNUAL_DISCOUNT_PERCENT + '%</span></button></div>' +
       (sub.nextCycle ? '<p class="sm">Zmiana na rozliczenie ' + (sub.nextCycle === 'YEARLY' ? 'roczne' : 'miesięczne') + ' od ' + fmt(sub.nextBill) + '.</p>' : '<p class="sm mute">Zmiana cyklu działa od następnego przedłużenia.</p>') + '</div>';
   }
+  if (!sub && grant) renew = (ep.plan === 'PLUS' ? '<dt>Narzędzia PRO</dt><dd>' + ep.tools.map(t => esc(K.toolName(t))).join(', ') + '</dd>' : '') + '<dt>Przedłużenie</dt><dd>' + (ep.until ? 'Uprawnienia ważne do ' + fmt(ep.until) : 'Bezterminowo') + '</dd>';
+  if (!sub && !grant && bizA) renew = '<dt>Firma</dt><dd>' + esc((K.org(u.orgId) || {}).name || '') + ' <span class="sm mute">(konto firmowe bez planu BUSINESS)</span></dd>';
   if (sub) renew = '<dt>Przedłużenie</dt><dd>' + (sub.cancelAtEnd ? '<span style="color:var(--warn)">Wypowiedziany</span> · działa do ' + fmt(sub.nextBill) + ', potem BASIC' : fmt(sub.nextBill) + ' <span class="sm mute">(automatycznie, co ' + (sub.cycle === 'YEARLY' ? '365' : '30') + ' dni od zakupu)</span>') + '</dd>';
   const tip = '<span class="tip" tabindex="0" role="button" aria-label="Informacja: wypowiedzieć plan można w każdym momencie jego trwania">' + ic('info') + '<span class="tipb" role="tooltip">Wypowiedzieć plan można w każdym momencie jego trwania. Plan działa do końca opłaconego okresu, potem wracasz do BASIC.</span></span>';
   const trx = K.myTransactions(), inv = new Set(K.myInvoices().map(t => t.id));
   return '<div class="vhead"><div><h1>Mój abonament</h1><p>Tryb demonstracyjny: płatności są symulowane, nic nie jest pobierane.</p></div></div>' +
     '<div class="abo"><div class="card"><h2>' + ic('key') + 'Twój plan</h2><dl class="dl"><dt>Rodzaj konta</dt><dd><span class="mjbs">' + bd(label, { big: true }) + (u.platformRole !== 'USER' ? bd(u.platformRole) : '') + '</span></dd>' +
     '<dt>Kwota</dt><dd>' + amount + '</dd><dt>Cykl</dt><dd>' + (sub ? 'Płatne · ' + (sub.cycle === 'YEARLY' ? 'rozliczenie roczne' : 'rozliczenie miesięczne') : 'Bezpłatne') + '</dd>' + renew + '</dl>' + cycleRow +
-    (sub ? '<div class="acts">' + (sub.cancelAtEnd ? '<button class="btn" id="undoCancel">Cofnij wypowiedzenie</button>' : '<button class="btn danger" id="cancelPlan">WYPOWIEDZENIE</button>') + tip + '</div>' : member ? '<p class="sm mute">Twoje konto należy do firmy. O dostęp PRO prosisz administratora firmy.</p>' : '<div class="acts"><a class="btn pri" href="#cennik">Zobacz plany</a></div>') + '</div>' +
+    (sub ? '<div class="acts">' + (sub.cancelAtEnd ? '<button class="btn" id="undoCancel">Cofnij wypowiedzenie</button>' : '<button class="btn danger" id="cancelPlan">WYPOWIEDZENIE</button>') + tip + '</div>' : member ? '<p class="sm mute">Twoje konto należy do firmy. O dostęp PRO prosisz administratora firmy.</p>' : grant ? '<p class="sm mute">Uprawnienia przyznał administrator platformy. Nic nie płacisz i nie musisz niczego wypowiadać.</p>' : bizA ? '<div class="acts"><a class="btn pri" href="#platnosc-business">ULEPSZ DO BUSINESS</a></div>' : '<div class="acts"><a class="btn pri" href="#cennik">Zobacz plany</a></div>') + '</div>' +
     '<div class="card"><h2>' + ic('doc') + 'Co daje każdy plan</h2>' + planTable(u) + '</div></div>' +
     '<div class="card" style="margin-top:16px"><h2>' + ic('card') + 'Historia rozliczeń</h2>' + (trx.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Opis</th><th class="num">Kwota</th><th>Numer faktury</th><th>Faktura</th></tr></thead><tbody>' + trx.map(t => '<tr><td data-l="Data">' + fmt(t.at) + '</td><td data-l="Opis">' + esc(t.desc) + '</td><td class="num" data-l="Kwota">' + money(t.amount) + '</td><td data-l="Numer">' + esc(t.invoiceNo || '—') + '</td><td data-l="Faktura">' + (inv.has(t.id) ? '<button class="btn sm" data-inv="' + t.id + '">' + ic('download') + 'Pobierz</button>' : '<span class="sm mute">starsza niż 6 mies.</span>') + '</td></tr>').join('') + '</tbody></table></div><p class="sm mute">Faktury z ostatniego półrocza możesz pobrać w każdej chwili. W prototypie to dokumenty demonstracyjne (HTML do wydruku lub zapisu jako PDF).</p>' : emptyState('card', member ? 'Rozliczeniami zajmuje się administrator Twojej firmy.' : 'Brak rozliczeń. Konto BASIC jest bezpłatne.')) + '</div>';
 };
@@ -587,6 +607,7 @@ VIEWS.ustawienia = u => {
     '<div class="g2" style="gap:12px"><div class="f"><label for="pf">Imię</label><input id="pf" autocomplete="given-name" value="' + esc(p.firstName || '') + '"></div><div class="f"><label for="pl">Nazwisko</label><input id="pl" autocomplete="family-name" value="' + esc(p.lastName || '') + '"></div></div>' +
     '<div class="f"><label for="pc">Nazwa firmy</label><input id="pc" autocomplete="organization" value="' + esc(p.company || '') + '"></div>' +
     '<div class="f"><label for="pt">Numer telefonu</label><input id="pt" type="tel" autocomplete="tel" value="' + esc(p.phone || '') + '" placeholder="+48 600 000 000"></div><div class="seg" role="radiogroup" aria-label="Rodzaj numeru" style="margin:-4px 0 14px"><button type="button" role="radio" data-pt="private" aria-pressed="' + (p.phoneType !== 'business') + '" aria-checked="' + (p.phoneType !== 'business') + '">Prywatny</button><button type="button" role="radio" data-pt="business" aria-pressed="' + (p.phoneType === 'business') + '" aria-checked="' + (p.phoneType === 'business') + '">Służbowy</button></div>' +
+    '<label class="chk" style="align-items:flex-start"><input type="checkbox" id="pmk"' + (p.marketingEmail ? ' checked' : '') + ' style="margin-top:3px">Wyrażam zgodę na komunikację marketingową drogą e-mail.</label><p class="sm mute" style="margin:2px 0 10px 30px">Np. informacje o premierach narzędzi, o które prosisz w powiadomieniach. Zgodę możesz wycofać w każdej chwili.</p>' +
     '<p class="err" id="perr"></p><button class="btn pri" id="psave">Zapisz dane</button></div>' +
     '<div class="card"><h2>' + ic('mail') + 'Adres e-mail</h2><dl class="dl"><dt>Obecny</dt><dd>' + esc(u.email) + '</dd></dl><div class="f"><label for="ne">Nowy adres e-mail</label><input id="ne" type="email" autocomplete="email"></div><p class="err" id="eerr"></p><button class="btn" id="esave">Zmień e-mail</button></div>' +
     '<div class="card"><h2>' + ic('lock') + 'Hasło</h2><div class="f"><label for="po">Obecne hasło</label><input id="po" type="password" autocomplete="current-password"></div><div class="f"><label for="pw1">Nowe hasło</label><input id="pw1" type="password" autocomplete="new-password"><span class="sm mute">Min. 8 znaków.</span></div><div class="f"><label for="pw2">Powtórz nowe hasło</label><input id="pw2" type="password" autocomplete="new-password"></div><p class="err" id="werr"></p><button class="btn" id="wsave">Zmień hasło</button>' + (u.passwordChangedAt ? '<p class="sm mute">Ostatnia zmiana: ' + fmt(u.passwordChangedAt, true) + '</p>' : '') + '</div>' +
@@ -595,7 +616,7 @@ VIEWS.ustawienia = u => {
 BIND.ustawienia = u => {
   let ptype = (u.profile && u.profile.phoneType) || 'private';
   view.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ptype = b.dataset.pt; view.querySelectorAll('[data-pt]').forEach(x => { const on = x.dataset.pt === ptype; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
-  $('#psave').onclick = () => { try { K.updateProfileFull({ name: $('#pn').value, firstName: $('#pf').value, lastName: $('#pl').value, company: $('#pc').value, phone: $('#pt').value, phoneType: ptype }); toast('Zapisano dane.'); } catch (e) { $('#perr').textContent = e.message; } };
+  $('#psave').onclick = () => { try { K.updateProfileFull({ name: $('#pn').value, firstName: $('#pf').value, lastName: $('#pl').value, company: $('#pc').value, phone: $('#pt').value, phoneType: ptype, marketingEmail: $('#pmk').checked }); toast('Zapisano dane.'); } catch (e) { $('#perr').textContent = e.message; } };
   $('#esave').onclick = () => { try { K.changeEmail($('#ne').value); toast('Zmieniono adres e-mail.'); } catch (e) { $('#eerr').textContent = e.message; } };
   $('#wsave').onclick = () => { try { K.changePassword($('#po').value, $('#pw1').value, $('#pw2').value); toast('Zmieniono hasło.'); } catch (e) { $('#werr').textContent = e.message; } };
   $('#logout').onclick = () => { K.logout(); location.hash = '#katalog'; toast('Wylogowano.'); };
@@ -612,17 +633,17 @@ BIND.ustawienia = u => {
 
 /* ---------- CENNIK ---------- */
 VIEWS.cennik = u => {
-  const c = K.config(), y = ui.cycle === 'YEARLY', sub = u ? K.activeSub(u.id) : null, cur = !u ? 'GUEST' : u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : 'BASIC';
+  const c = K.config(), y = ui.cycle === 'YEARLY', sub = u ? K.activeSub(u.id) : null, epc = u ? K.effectivePlan(u) : null, cur = !u ? 'GUEST' : u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : epc.source === 'GRANT' ? epc.plan : 'BASIC';
   const plus = y ? money(K.planPrice('PLUS', 'YEARLY', 1)) + '<small>/ rok za narzędzie <s>' + money(c.PLUS_TOOL_YEARLY_PRICE) + '</s></small>' : money(c.PLUS_TOOL_MONTHLY_PRICE) + '<small>/ mies. za narzędzie</small>';
   const pro = y ? money(K.planPrice('PRO', 'YEARLY')) + '<small>/ rok <s>' + money(c.PRO_YEARLY_PRICE) + '</s></small>' : money(c.PRO_MONTHLY_PRICE) + '<small>/ mies.</small>';
   const mine = p => '<span class="mjbs">' + bd(p, { text: 'TWÓJ PLAN' }) + '</span>';
   const go = (p, cls) => cur === 'MEMBER' ? '<span class="sm mute">Konto należy do firmy – PRO przydziela administrator.</span>' : cur === p ? (p === 'PLUS' ? mine(p) + '<a class="btn" href="#platnosc-plus">DODAJ NARZĘDZIA</a>' : mine(p)) : (cur === 'BUSINESS' && p === 'PRO') ? '<span class="sm">W cenie konta firmowego.</span>' : '<a class="btn ' + cls + '" href="' + (p === 'BUSINESS' && cur === 'GUEST' ? '#rejestracja-firma' : '#platnosc-' + p.toLowerCase()) + '">' + (RANK[p] > (RANK[cur] || 0) ? 'ULEPSZ' : 'ZMIEŃ PLAN') + '</a>';
   return '<div class="vhead"><div><h1>Cennik</h1><p>Nie sprzedajemy dostępu do podstawowych narzędzi. Płacisz tylko za rozszerzone możliwości PRO.</p></div><div class="seg" role="group" aria-label="Rozliczenie"><button data-cy="MONTHLY" aria-pressed="' + !y + '">Miesięcznie</button><button data-cy="YEARLY" aria-pressed="' + y + '">Rocznie <span class="disc">−' + c.ANNUAL_DISCOUNT_PERCENT + '%</span></button></div></div>' +
     '<div class="plans">' +
-    '<div class="card plan">' + bd('BASIC', { big: true }) + '<div class="price">' + money(c.BASIC_PRICE) + '<small>na zawsze</small></div><p class="mute" style="margin:0">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><ul><li>Wszystkie narzędzia BASIC</li><li>Zapisywanie i edycja efektów</li><li>Powiadomienia o nowościach</li><li>Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>' + (cur === 'GUEST' ? '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>' : cur === 'BASIC' ? mine('BASIC') : '') + '</div>' +
-    '<div class="card plan">' + bd('PLUS', { big: true }) + '<div class="price">' + plus + '</div><p class="mute" style="margin:0">Wybieraj, czego potrzebujesz.</p><ul><li>Wszystko z BASIC</li><li>Sam wybierasz narzędzia PRO</li><li>Elastyczny abonament</li></ul>' + go('PLUS', 'pri') + '</div>' +
-    '<div class="card plan pro">' + bd('PRO', { big: true }) + '<div class="price">' + pro + '</div><p style="margin:0;opacity:.75">Pełny dostęp. Pełne możliwości.</p><ul><li>Wszystko z BASIC</li><li>Wszystkie narzędzia PRO</li><li>Także przyszłe narzędzia PRO</li></ul>' + go('PRO', 'shine') + '</div>' +
-    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small>/ mies. konto firmy + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję pracownika</small></div><p class="mute" style="margin:0">Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia (miesięczne)</li></ul>' + go('BUSINESS', 'pri') + '</div>' +
+    '<div class="card plan">' + bd('BASIC', { big: true }) + '<div class="price">' + money(c.BASIC_PRICE) + '<small>na zawsze</small></div><p class="mute" style="margin:0">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><ul><li>Wszystkie narzędzia BASIC</li><li>Zapisywanie i edycja efektów</li><li>Powiadomienia o nowościach</li><li>Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>' + '<div class="pfoot">' + (cur === 'GUEST' ? '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>' : cur === 'BASIC' ? mine('BASIC') : '') + '</div></div>' +
+    '<div class="card plan">' + bd('PLUS', { big: true }) + '<div class="price">' + plus + '</div><p class="mute" style="margin:0">Wybieraj, czego potrzebujesz.</p><ul><li>Wszystko z BASIC</li><li>Sam wybierasz narzędzia PRO</li><li>Elastyczny abonament</li></ul>' + '<div class="pfoot">' + go('PLUS', 'pri') + '</div></div>' +
+    '<div class="card plan pro">' + bd('PRO', { big: true }) + '<div class="price">' + pro + '</div><p style="margin:0;opacity:.75">Pełny dostęp. Pełne możliwości.</p><ul><li>Wszystko z BASIC</li><li>Wszystkie narzędzia PRO</li><li>Także przyszłe narzędzia PRO</li></ul>' + '<div class="pfoot">' + go('PRO', 'shine') + '</div></div>' +
+    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small>/ mies. konto firmy + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję pracownika</small></div><p class="mute" style="margin:0">Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia (miesięczne)</li></ul>' + '<div class="pfoot">' + go('BUSINESS', 'pri') + '</div></div>' +
     '</div><div class="card" style="margin-top:16px"><h2>Porównanie</h2>' + planTable(u) + '<p class="sm mute">Ceny w PLN, przykładowe. Rabat przy rozliczeniu rocznym: ' + c.ANNUAL_DISCOUNT_PERCENT + '% (PLUS i PRO). BUSINESS rozliczany miesięcznie.</p></div>';
 };
 BIND.cennik = () => view.querySelectorAll('[data-cy]').forEach(b => b.onclick = () => { ui.cycle = b.dataset.cy; render(); });
@@ -697,15 +718,15 @@ function checkout(plan) {
 VIEWS.rejestracja = () => {
   const p = K.getPending(), c = K.config(), biz = ui.regKind === 'business';
   const intro = (kind) => kind === 'business'
-    ? '<h1>Załóż konto firmowe</h1><p class="mute">Zarządzaj możliwościami swojego zespołu. Konto firmowe kosztuje ' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' miesięcznie i daje Ci pełny dostęp PRO. Pracownikom zakładasz bezpłatne subkonta, a za każdą przydzieloną im licencję PRO płacisz ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' miesięcznie.</p><ul><li>Pełny dostęp PRO dla Ciebie</li><li>Bezpłatne subkonta dla pracowników</li><li>Licencje PRO tylko dla wybranych osób</li><li>Jedna wspólna faktura</li></ul>'
+    ? '<h1>Załóż konto firmowe</h1><p class="mute">Zarządzaj możliwościami swojego zespołu. Założenie konta firmowego jest bezpłatne.</p><ul><li>Wszystkie narzędzia BASIC od razu</li><li>Zapisywanie i edycja efektów</li><li>Po ulepszeniu do BUSINESS: pełny PRO dla Ciebie, bezpłatne subkonta dla pracowników i licencje PRO dla wybranych osób</li></ul>'
     : '<h1>Załóż bezpłatne konto</h1><p class="mute">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej. Nie podajesz danych karty.</p><ul><li>Zapisywanie i edycja wyników</li><li>Zapowiedzi nowych narzędzi i powiadomienia o premierach</li><li>Bezpłatny test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>';
   return '<div class="g2"><div><div id="regIntro">' + intro(ui.regKind) + '</div>' +
     (p ? '<div class="infobox">' + ic('save') + ' Po założeniu konta zapiszemy wynik z narzędzia <b>' + esc(K.toolName(p.toolId)) + '</b>, który właśnie przygotowałeś.</div>' : '') + '</div>' +
     '<form class="card" id="reg" novalidate><div class="seg" role="group" aria-label="Rodzaj konta" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px"><button type="button" data-kind="individual" aria-pressed="' + !biz + '">' + ic('user') + ' Konto indywidualne</button><button type="button" data-kind="business" aria-pressed="' + biz + '">' + ic('business') + ' Konto firmowe</button></div>' +
     '<div class="f" id="fCo"' + (biz ? '' : ' hidden') + '><label for="rc">Nazwa firmy</label><input id="rc" autocomplete="organization" maxlength="120"></div>' +
     '<div class="f"><label for="rn">Nazwa użytkownika</label><input id="rn" autocomplete="username" maxlength="80" required></div><div class="f"><label for="re">Adres e-mail</label><input id="re" type="email" autocomplete="email" required></div><div class="f"><label for="rp">Hasło</label><input id="rp" type="password" autocomplete="new-password" required><span class="sm mute">Min. 8 znaków. Wersja demo nie zapisuje hasła.</span></div>' +
-    '<div class="infobox sm" id="bizInfo"' + (biz ? '' : ' hidden') + '>Koszt: <b>' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' / mies.</b> + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za każdą licencję pracownika. Tryb demonstracyjny: płatność jest symulowana, nic nie zostanie pobrane.</div>' +
-    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><label class="chk"><input type="checkbox" id="rstay">Nie wylogowuj mnie</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit" id="rgo">' + (biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO') + '</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
+    '<div class="infobox sm" id="bizInfo"' + (biz ? '' : ' hidden') + '>' + ic('info') + ' <b>Założenie konta jest darmowe</b> i daje dostęp do narzędzi BASIC. Aby korzystać z narzędzi w wersji PRO, ulepsz plan z poziomu panelu użytkownika po zalogowaniu się (BUSINESS: ' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' / mies. + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję pracownika).</div>' +
+    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><label class="chk"><input type="checkbox" id="rstay">Nie wylogowuj mnie</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit" id="rgo">' + (biz ? 'ZAŁÓŻ BEZPŁATNE KONTO FIRMOWE' : 'ZAŁÓŻ BEZPŁATNE KONTO') + '</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
 };
 VIEWS['rejestracja-firma'] = () => { ui.regKind = 'business'; return VIEWS.rejestracja(); };
 BIND.rejestracja = () => {
@@ -714,7 +735,7 @@ BIND.rejestracja = () => {
     if (ui.regKind === b.dataset.kind) return;
     ui.regKind = b.dataset.kind; const biz = ui.regKind === 'business';
     view.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kind === ui.regKind)));
-    $('#fCo').hidden = !biz; $('#bizInfo').hidden = !biz; $('#rgo').textContent = biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO';
+    $('#fCo').hidden = !biz; $('#bizInfo').hidden = !biz; $('#rgo').textContent = biz ? 'ZAŁÓŻ BEZPŁATNE KONTO FIRMOWE' : 'ZAŁÓŻ BEZPŁATNE KONTO';
     const tmp = document.createElement('div'); tmp.innerHTML = VIEWS.rejestracja(); $('#regIntro').innerHTML = tmp.querySelector('#regIntro').innerHTML;
     $('#rerr').textContent = '';
   });
@@ -725,7 +746,7 @@ BIND.rejestracja = () => {
       const r = K.register({ kind: biz ? 'business' : 'individual', company: biz ? $('#rc').value : '', name: $('#rn').value, email: $('#re').value, password: $('#rp').value, terms: $('#rt').checked, stay: $('#rstay').checked });
       ui.regKind = 'individual';
       afterLogin(r.savedResult ? 'efekty' : 'pulpit');
-      toast(r.savedResult ? 'Konto gotowe. Zapisaliśmy Twój wynik: „' + r.savedResult.name + '”.' : biz ? 'Konto BUSINESS gotowe. Płatność zasymulowana, jesteś administratorem firmy.' : 'Konto BASIC gotowe. Jesteś zalogowany.');
+      toast(r.savedResult ? 'Konto gotowe. Zapisaliśmy Twój wynik: „' + r.savedResult.name + '”.' : biz ? 'Konto firmowe gotowe (BASIC). Aby korzystać z PRO, ulepsz plan w „Mój abonament”.' : 'Konto BASIC gotowe. Jesteś zalogowany.');
     } catch (x) { $('#rerr').textContent = x.message; btn.disabled = false; }
   };
 };
