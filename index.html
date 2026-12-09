@@ -711,7 +711,7 @@ addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribu
     if (link) link.hidden = true;
     if (!box) { box = document.createElement('span'); box.className = 'mjwum'; (link || document.querySelector('.menu')).insertAdjacentElement(link ? 'afterend' : 'beforeend', box); }
     var unread = K.myNotifications().filter(function (n) { return !n.read; }).length;
-    box.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mjwum-list">' + U.avatar(u, 30) + '<b>' + U.esc(u.name) + '</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+    box.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mjwum-list">' + U.avatarWithStatus(u, 30) + '<b>' + U.esc(u.name) + '</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
       '<ul id="mjwum-list" hidden><li class="hd">ID ' + U.esc(u.publicId) + ' · ' + U.esc(u.email) + '</li>' + ITEMS.map(function (x) { return '<li><a href="konto/#' + x[0] + '">' + U.icon(x[2]) + x[1] + (x[0] === 'powiadomienia' && unread ? ' (' + unread + ')' : '') + '</a></li>'; }).join('') + '<li class="lo"><button type="button" data-logout>' + U.icon('out') + 'Wyloguj się</button></li></ul>';
     var btn = box.querySelector('button'), list = box.querySelector('ul');
     box.querySelector('[data-logout]').onclick = function () { K.logout(); };

@@ -30,9 +30,9 @@
     return { toolId: TOOL, input: input, output: { text: text } };
   }
 
-  var CSS = '.mjwk-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--ink);font:700 14px var(--txt,system-ui);border:2px solid transparent;margin-left:auto}' +
-    '.mjwk-chip:hover{border-color:var(--or)}.mjwk-chip + .mjwback{margin-left:0!important}' +
-    '@media(max-width:700px){.mjwk-chip .mjwk-nm,.mjwk-chip .mjb span{display:none}.mjwk-chip .mjb{padding:2px 5px}}' +
+  var CSS = '' +
+    '.mjwtop .mjwk-chip{margin-left:0}' +
+    
     '.mjwk-bar{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px);padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px -12px rgb(0 0 0/.35)}' +
     '.mjwk-bar .mjwk-t{font:700 13.5px var(--txt,system-ui);padding:0 6px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.mjwk-b{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:var(--card);color:var(--ink);font:700 15px var(--txt,system-ui);cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none}' +
@@ -59,13 +59,11 @@
   }
 
   function chip() {
-    var u = K.currentUser(), a = K.access(u, TOOL), top = document.querySelector('.mjwtop'), back = top && top.querySelector('.mjwback');
+    var u = K.currentUser(), top = document.querySelector('.mjwtop'), back = top && top.querySelector('.mjwback');
     if (!top) return;
     var old = top.querySelector('.mjwk-chip'); if (old) old.remove();
-    var lvl = a.level === 'PRO' ? U.badge(a.sources.some(function (s) { return s.type === 'TRIAL'; }) ? 'TRIAL_ACTIVE' : a.sources.some(function (s) { return s.type === 'ADMIN_GRANT'; }) ? 'ADMIN_GRANT' : 'PRO') : U.badge('BASIC');
-    var c = el('<a class="mjwk-chip" href="../konto/' + (u ? '#pulpit' : '#logowanie') + '" title="' + (u ? 'Przejdź do pulpitu' : 'Zaloguj się') + '">' + lvl + (u ? U.avatar(u, 30) : '') + '<span class="mjwk-nm">' + (u ? U.esc(u.name) : 'Zaloguj') + '</span>' + (u ? '' : U.icon('out')) + '</a>');
-    var lastIc = c.querySelector(':scope > svg.ic'); if (lastIc) lastIc.style.cssText = 'width:20px;height:20px';
-    top.insertBefore(c, back || null);
+    var c = el(U.profileChip(u, '../konto/' + (u ? '#pulpit' : '#logowanie'), 'mjwk-chip'));
+    if (back) back.insertAdjacentElement('afterend', c); else top.appendChild(c);
   }
 
   function bar() {

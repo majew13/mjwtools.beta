@@ -98,6 +98,13 @@
     '.favit:hover{background:var(--orTint)}.favit[aria-current=page]{background:var(--orTint)}.favit .mi{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid #DCDDD8;display:grid;place-items:center;flex:none}.favit .mi svg{width:23px;height:23px;overflow:visible}' +
     '.favit .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}' +
     '@media(max-width:600px){.favbar .lbl{display:none}.favit{width:76px;min-height:64px;font-size:11px}}' +
+'.mjavw{position:relative;display:inline-flex;flex:none}' +
+    '.mjpi{position:absolute;right:-5px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:var(--card,#fff);border:1.5px solid var(--bc);display:grid;place-items:center;box-shadow:0 1px 3px rgb(0 0 0/.18)}' +
+    '.mjpi svg{width:11px;height:11px;color:var(--bc)}:root[data-theme=dark] .mjpi svg{color:color-mix(in srgb,var(--bc) 70%,#fff)}' +
+    '.mjav.mjav-g{background:var(--bg,#F4F4F1);color:var(--mute,#5D635F);border:1.5px solid var(--line,#DCDDD8)}.mjav.mjav-g svg{width:58%;height:58%}' +
+    '.mjpc{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;border:2px solid var(--or);background:var(--card);color:var(--ink);text-decoration:none;font:700 15px var(--txt,system-ui);white-space:nowrap;flex:none}' +
+    '.mjpc:hover{background:var(--orTint)}.mjpc .mjpn{max-width:180px;overflow:hidden;text-overflow:ellipsis}' +
+    '@media(max-width:700px){.mjpc .mjpn{display:none}.mjpc{padding:0 8px 0 6px;gap:0}}' +
     '.mjav{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--or);color:var(--orInk,#1A1206);font-family:var(--disp,Impact);letter-spacing:.02em;object-fit:cover;border:2px solid var(--card)}';
   function favBar(after, opts) {
     opts = opts || {};
@@ -111,6 +118,21 @@
     bar.innerHTML = '<span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg><span>Ulubione</span></span><div class="favlist">' +
       ids.map(function (id) { var t = K.tool(id); return '<a class="favit" href="' + (opts.prefix || '..') + '/' + id + '/"' + (opts.current === id ? ' aria-current="page"' : '') + '><span class="mi" aria-hidden="true">' + (icons[id] || '') + '</span><span class="nm">' + esc(t.name) + '</span></a>'; }).join('') + '</div>';
   }
+
+  /* ---------- profil w headerze: awatar z przypiętą ikonką statusu konta + login ---------- */
+  function statusKey(user) {
+    var K = global.MJWK; if (!user) return 'GUEST';
+    var e = K && K.effectivePlan ? K.effectivePlan(user) : { label: user.plan };
+    return BADGE[e.label] ? e.label : 'BASIC';
+  }
+  function avatarWithStatus(user, size) {
+    var k = statusKey(user), b = BADGE[k], role = user && user.platformRole && user.platformRole !== 'USER' ? ' + ' + user.platformRole : '';
+    var av = user ? avatar(user, size) : '<span class="mjav mjav-g" aria-hidden="true" style="width:' + size + 'px;height:' + size + 'px">' + icon('user') + '</span>';
+    return '<span class="mjavw" title="Konto: ' + b.t + role + '">' + av + '<span class="mjpi" style="--bc:' + b.c + '" aria-label="Konto ' + b.t + role + '" role="img">' + icon(b.i) + '</span></span>';
+  }
+  function profileChip(user, href, cls) {
+    return '<a class="mjpc ' + (cls || '') + '" href="' + href + '" title="' + (user ? 'Przejdź do pulpitu' : 'Zaloguj się') + '">' + avatarWithStatus(user, 32) + '<span class="mjpn">' + esc(user ? user.name : 'Zaloguj się') + '</span></a>';
+  }
   function injectAll() { injectCSS(); if (!document.getElementById('mjfav-css')) { var s = document.createElement('style'); s.id = 'mjfav-css'; s.textContent = FAVCSS; document.head.appendChild(s); } }
-  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar };
+  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar, avatarWithStatus: avatarWithStatus, profileChip: profileChip };
 })(window);
