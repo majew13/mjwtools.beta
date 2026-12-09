@@ -223,6 +223,65 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .sheet{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 
+
+<style>
+.who .whoa{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);min-height:44px;padding:0 6px;border-radius:10px;border:2px solid transparent}
+.who .whoa:hover{border-color:var(--or)}
+.dash{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.upanel{position:relative;display:grid;justify-items:center;text-align:center;align-content:start}
+.upanel .gear{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--or);color:var(--ink)}
+.upanel .gear:hover{background:var(--orTint)}.upanel .gear .ic{width:20px;height:20px}
+.upanel .uav{margin:6px 0 10px}
+.uid{font:400 30px/1 var(--disp);letter-spacing:.08em;margin:0 0 14px;display:flex;align-items:baseline;gap:8px}
+.uid span{font:700 13px var(--txt);letter-spacing:.08em;color:var(--mute)}
+.uidl{font:400 22px/1 var(--disp)!important;letter-spacing:.08em}
+.upanel .dl{text-align:left;width:100%;margin:0}
+.tbtn{display:grid;justify-items:end;gap:4px;max-width:190px;text-align:right}
+.tbtn small{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.sech{font-size:16px;margin:20px 0 6px;display:flex;align-items:center;gap:8px}.sech .ic{width:18px;height:18px}
+.etiles{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.etile{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.etile:hover{border-color:var(--or)}.etile[aria-selected=true]{border-color:var(--or);background:var(--orTint)}
+.etile:focus-visible{outline:3px solid var(--or)}
+.etile small{display:block;font-size:12.5px;color:var(--mute)}
+.qrlist{display:grid;gap:14px}
+.qrc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--line)}
+.qrc:first-child{border-top:0}
+@media(max-width:640px){.qrc{grid-template-columns:minmax(0,1fr)}}
+.qprev{width:200px;height:200px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden;padding:6px;text-align:center}
+.qprev svg{width:100%;height:100%}
+.qf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px}
+.qcol{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
+.qcol input[type=color]{width:44px;height:36px;min-height:0;padding:2px;border-radius:8px}
+.qrc .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qrc .acts{align-items:center}
+.abo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+@media(max-width:960px){.abo{grid-template-columns:minmax(0,1fr)}}
+.cyc{margin:6px 0 4px}.cyc .seg{flex-wrap:wrap}
+.disc{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#9333EA;color:#fff;font-size:11px;letter-spacing:.04em}
+.tip{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;cursor:help;color:var(--mute)}
+.tip .ic{width:22px;height:22px}
+.tip .tipb{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:260px;background:var(--ink);color:var(--bg);font:600 13px/1.4 var(--txt);padding:10px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.tip:hover .tipb,.tip:focus .tipb,.tip:focus-within .tipb{opacity:1}
+.ptab{font-size:13.5px}.ptab th,.ptab td{text-align:center}.ptab td:first-child{text-align:left}
+.ptab .curp{background:var(--orTint)}
+.btn.shine{position:relative;overflow:hidden;isolation:isolate;border-color:#9333EA;color:#fff;background:linear-gradient(135deg,#9333EA 0%,#B57BF2 42%,#9333EA 62%,#7E22CE 100%)}
+.btn.shine::after{content:"";position:absolute;inset:-40% -60%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255/.18) 44%,rgb(255 255 255/.5) 48.5%,rgb(250 245 255/.75) 50%,rgb(255 255 255/.5) 51.5%,rgb(255 255 255/.18) 56%,transparent 62%);transform:translateX(-60%);animation:proShine 5s ease-in-out infinite}
+.btn.shine:hover{filter:brightness(1.06);background:linear-gradient(135deg,#9333EA 0%,#B57BF2 42%,#9333EA 62%,#7E22CE 100%)}
+@keyframes proShine{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+.plan s{opacity:.6;margin-left:6px}
+.pay{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.pay{grid-template-columns:minmax(0,1fr)}}
+.sumc{position:sticky;top:16px}.sumc .tot td{font-weight:700;font-size:18px}
+.ptools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ptool{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.ptool:has(input:checked){border-color:var(--or);background:var(--orTint)}
+.ptool.dis{opacity:.65;cursor:default}
+.ptool small{display:block;font-size:12px;color:var(--mute)}
+.ptool .tic{width:40px;height:40px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="mjw-konto-core.js"></script>
 <script src="mjw-konto-ui.js"></script>
 <script src="mjw-konto-icons.js"></script>
@@ -231,7 +290,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 const K = MJWK, U = MJWUI, $ = s => document.querySelector(s), esc = U.esc, ic = U.icon, bd = U.badge;
 K.load(); U.injectCSS();
 const view = $('#view'), nav = $('#nav');
-const ui = { rq: '', rTool: '', rSort: 'mod', rFav: false, kCat: '', admTab: 'pulpit', aq: '', aPlan: '', aRole: '', aStatus: '', aOrg: '', aSort: 'id', aDir: 1, aPage: 1, cycle: 'MONTHLY', snapUser: '', regKind: 'individual' };
+const ui = { rq: '', rTool: '', rSort: 'mod', rFav: false, kCat: '', admTab: 'pulpit', aq: '', aPlan: '', aRole: '', aStatus: '', aOrg: '', aSort: 'id', aDir: 1, aPage: 1, cycle: 'MONTHLY', snapUser: '', regKind: 'individual', eTool: '', payCycle: 'MONTHLY', payTools: [], payMethod: 'BLIK', payCo: null };
 
 /* ---------- drobne ---------- */
 let tt;
@@ -244,25 +303,30 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden
 const fmt = U.fmtDate, money = K.money;
 function toolIcon(id) { const s = (window.MJW_TOOL_ICONS || {})[id]; return '<span class="tic' + (s ? '' : ' ph') + '">' + (s || ic('tool')) + '</span>'; }
 function emptyState(iconName, text, cta) { return '<div class="empty">' + ic(iconName, 'big') + '<p>' + text + '</p>' + (cta || '') + '</div>'; }
-const routesUser = [['pulpit', 'Pulpit', 'user'], ['wyniki', 'Moje wyniki', 'save'], ['katalog', 'Katalog narzędzi', 'tool'], ['nowosci', 'Co nowego?', 'spark'], ['powiadomienia', 'Powiadomienia', 'bell'], ['abonament', 'Mój abonament', 'key'], ['ustawienia', 'Ustawienia', 'gear'], ['cennik', 'Cennik', 'doc']];
-const routesGuest = [['katalog', 'Katalog narzędzi', 'tool'], ['cennik', 'Cennik', 'doc'], ['nowosci', 'Co nowego?', 'spark'], ['rejestracja', 'Załóż konto', 'user'], ['logowanie', 'Zaloguj się', 'out']];
+const routesUser = [['pulpit', 'Pulpit', 'user'], ['efekty', 'Efekty', 'save'], ['katalog', 'Katalog', 'tool'], ['powiadomienia', 'Powiadomienia', 'bell'], ['abonament', 'Mój abonament', 'key'], ['cennik', 'Cennik', 'doc']];
+const routesGuest = [['katalog', 'Katalog', 'tool'], ['cennik', 'Cennik', 'doc'], ['rejestracja', 'Załóż konto', 'user'], ['logowanie', 'Zaloguj się', 'out']];
+const ALIAS = { wyniki: 'efekty', nowosci: 'powiadomienia' };
+const ORDER = 'mjw-konto-zamowienie';
 
 /* ---------- powłoka ---------- */
 function shell(route) {
   const u = K.currentUser();
   $('#demoDate').textContent = fmt(K.now(), true);
-  $('#who').innerHTML = u ? '<span class="mjbs">' + U.accountBadges(u) + '</span><b>' + esc(u.name) + '</b>' : '<span class="mjbs">' + bd('GUEST') + '</span><a class="btn sm" href="#logowanie">Zaloguj</a><a class="btn sm pri" href="#rejestracja">Załóż konto</a>';
+  $('#who').innerHTML = u ? '<a class="whoa" href="#pulpit" title="Przejdź do pulpitu">' + U.avatar(u, 36) + '<b>' + esc(u.name) + '</b></a><span class="mjbs">' + U.accountBadges(u) + '</span>' : '<span class="mjbs">' + bd('GUEST') + '</span><a class="btn sm" href="#logowanie">Zaloguj</a><a class="btn sm pri" href="#rejestracja">Załóż konto</a>';
   const unread = u ? K.myNotifications().filter(n => !n.read).length : 0;
-  let items = (u ? routesUser : routesGuest).map(([id, label, i]) => '<a href="#' + id + '"' + (route === id || (id === 'rejestracja' && route === 'rejestracja-firma') ? ' aria-current="page"' : '') + '>' + ic(i) + label + (id === 'powiadomienia' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>');
+  const cur = id => route === id || (id === 'rejestracja' && route === 'rejestracja-firma') || (id === 'cennik' && route.indexOf('platnosc') === 0) || (id === 'pulpit' && route === 'ustawienia');
+  let items = (u ? routesUser : routesGuest).map(([id, label, i]) => '<a href="#' + id + '"' + (cur(id) ? ' aria-current="page"' : '') + '>' + ic(i) + label + (id === 'powiadomienia' && unread ? '<span class="cnt">' + unread + '</span>' : '') + '</a>');
   if (u && K.isPlatformAdmin(u)) items.push('<a class="adm" href="#administracja"' + (route === 'administracja' ? ' aria-current="page"' : '') + '>' + ic(u.platformRole === 'OWNER' ? 'owner' : 'admin') + (u.platformRole === 'OWNER' ? 'Zarządzanie platformą' : 'Administracja platformą') + '</a>');
   items.push('<a class="tst" href="#testy"' + (route === 'testy' ? ' aria-current="page"' : '') + '>' + ic('flask') + 'Centrum testowania</a>');
   nav.innerHTML = items.join('');
+  U.favBar($('.demo'), { prefix: '..' });
 }
 function render() {
   K.tick();
   const u = K.currentUser();
   let route = (location.hash || '').slice(1) || (u ? 'pulpit' : 'katalog');
-  const needUser = ['pulpit', 'wyniki', 'powiadomienia', 'abonament', 'ustawienia'];
+  route = ALIAS[route] || route;
+  const needUser = ['pulpit', 'efekty', 'powiadomienia', 'abonament', 'ustawienia'];
   if (u && (route === 'rejestracja' || route === 'rejestracja-firma' || route === 'logowanie')) route = 'pulpit';
   shell(route);
   if (!u && needUser.includes(route)) { view.innerHTML = guestWall(route); return; }
@@ -272,9 +336,13 @@ function render() {
 }
 addEventListener('hashchange', () => { if (location.hash === '#rejestracja') ui.regKind = 'individual'; render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
 K.onChange(() => { if ($('#modal').hidden) render(); });
+function afterLogin(fallback) {
+  let o = null; try { o = sessionStorage.getItem(ORDER); sessionStorage.removeItem(ORDER); } catch (e) {}
+  location.hash = '#' + (o ? 'platnosc-' + o : fallback);
+}
 
 function guestWall(route) {
-  const txt = route === 'wyniki' ? 'Załóż bezpłatne konto BASIC, aby zapisywać swoje wyniki, wracać do nich i edytować je w dowolnym momencie.' : 'Ta część jest dostępna po zalogowaniu.';
+  const txt = route === 'efekty' ? 'Załóż bezpłatne konto BASIC, aby zapisywać swoje wyniki, wracać do nich i edytować je w dowolnym momencie.' : 'Ta część jest dostępna po zalogowaniu.';
   return '<div class="card">' + emptyState('save', txt, '<div class="acts"><a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a><a class="btn" href="#logowanie">Zaloguj się</a></div>') + '</div>';
 }
 
@@ -282,30 +350,31 @@ const VIEWS = {}, BIND = {};
 
 /* ---------- PULPIT ---------- */
 VIEWS.pulpit = u => {
-  const res = K.myResults().sort((a, b) => b.modifiedAt - a.modifiedAt).slice(0, 4);
-  const trials = K.myTrials().filter(t => t.status === 'ACTIVE' && t.end > K.now());
+  const res = K.myResults().sort((a, b) => b.modifiedAt - a.modifiedAt).slice(0, 5);
   const newTools = K.publishedTools().filter(t => K.toolStatus(t) === 'NEW');
-  const favs = K.favTools().map(K.tool).filter(Boolean);
+  const sub = K.activeSub(u.id), org = u.orgId ? K.org(u.orgId) : null, c = K.config();
   const lic = K.myLicenses().filter(l => l.status === 'ACTIVE' && (l.end == null || l.end > K.now()));
-  const sub = K.activeSub(u.id), org = u.orgId ? K.org(u.orgId) : null;
   let planBox = '';
-  if (u.orgRole === 'BUSINESS_ADMIN') { const c = K.orgCost(u.orgId); planBox = '<div class="card"><h2>' + ic('business') + 'Organizacja</h2><p><b>' + esc(org.name) + '</b></p><div class="kpi"><div><b>' + money(c.adminFee) + '</b><span>konto BUSINESS ADMIN / mies.</span></div><div><b>' + c.licenses + '</b><span>płatnych licencji × ' + money(K.config().BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '</span></div><div><b>' + money(c.total) + '</b><span>prognoza faktury / mies.</span></div></div><p class="sm mute">Panel zarządzania organizacją (subkonta, macierz licencji, prośby o dostęp) powstanie w etapie 4 prototypu.</p></div>'; }
-  else if (u.orgRole === 'BUSINESS_MEMBER') { const mine = lic.filter(l => l.source === 'BUSINESS_LICENSE'); planBox = '<div class="card"><h2>' + ic('member') + 'Twoja organizacja</h2><p><b>' + esc(org ? org.name : '') + '</b></p><p class="sm">Narzędzia PRO przydzielone przez administratora: ' + (mine.length ? mine.map(l => esc(K.toolName(l.toolId))).join(', ') : 'brak') + '.</p><p class="sm mute">Wszystkie narzędzia BASIC masz zawsze za darmo. Prośby o licencje powstaną w etapie 4.</p></div>'; }
-  else if (sub && sub.plan === 'PLUS') { const n = lic.filter(l => l.source === 'INDIVIDUAL_LICENSE').length; planBox = '<div class="card"><h2>' + ic('plus') + 'Abonament PLUS</h2><div class="kpi"><div><b>' + n + '</b><span>narzędzia PRO</span></div><div><b>' + money(K.userMonthlyCost(u)) + '</b><span>miesięcznie</span></div></div><p class="sm">' + (n * K.config().PLUS_TOOL_MONTHLY_PRICE >= K.config().PRO_MONTHLY_PRICE ? 'W tej samej cenie albo taniej masz pełny abonament PRO ze wszystkimi narzędziami.' : 'Płacisz tylko za wybrane narzędzia PRO.') + '</p><a class="btn sm" href="#abonament">Szczegóły abonamentu</a></div>'; }
-  else if (sub && sub.plan === 'PRO') planBox = '<div class="card"><h2>' + ic('pro') + 'Abonament PRO</h2><p>Masz pełny dostęp do wszystkich narzędzi PRO, także tych, które dopiero powstaną.</p><p class="sm mute">Następne symulowane rozliczenie: ' + fmt(sub.nextBill) + '</p></div>';
-  else planBox = '<div class="card"><h2>' + ic('user') + 'Konto BASIC</h2><p>Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><p class="sm mute">Wszystkie narzędzia BASIC są darmowe. Rozszerzenie konta (PLUS, PRO, BUSINESS) pojawi się w kolejnym etapie prototypu.</p><a class="btn sm" href="#cennik">Zobacz cennik</a></div>';
-  return '<div class="vhead"><div><h1>Cześć, ' + esc(u.name.split(' ')[0]) + '</h1><p>' + U.accountBadges(u, { big: true }) + '</p></div><a class="btn pri" href="#katalog">' + ic('tool') + 'Otwórz narzędzie</a></div>' +
-    '<div class="grid">' +
-    '<div class="card"><h2>' + ic('save') + 'Ostatnio zapisane wyniki</h2>' + (res.length ? '<ul class="list">' + res.map(r => '<li>' + toolIcon(r.toolId) + '<span style="flex:1"><b>' + esc(r.name) + '</b><br><span class="sm mute">' + esc(K.toolName(r.toolId)) + ' · ' + fmt(r.modifiedAt) + '</span></span><button class="btn sm" data-open="' + r.id + '">Otwórz</button></li>').join('') + '</ul><div class="acts"><a class="btn sm" href="#wyniki">Wszystkie wyniki</a></div>' : emptyState('save', 'Nie masz jeszcze zapisanych wyników. Otwórz narzędzie i kliknij „Zapisz wynik”.')) + '</div>' +
-    planBox +
-    '<div class="card"><h2>' + ic('heart') + 'Ulubione narzędzia</h2>' + (favs.length ? '<ul class="list">' + favs.map(t => '<li>' + toolIcon(t.id) + '<b style="flex:1">' + esc(t.name) + '</b>' + (t.url && K.isPublished(t) ? '<a class="btn sm" href="' + t.url + '">Uruchom</a>' : '') + '</li>').join('') + '</ul>' : emptyState('heart', 'Dodaj narzędzia do ulubionych w katalogu.')) + '</div>' +
-    '<div class="card"><h2>' + ic('trial') + 'Testy PRO i nowe narzędzia</h2>' + (trials.length ? '<ul class="list">' + trials.map(t => '<li>' + bd('TRIAL_ACTIVE') + '<b style="flex:1">' + esc(K.toolName(t.toolId)) + '</b><span class="sm mute">do ' + fmt(t.end, true) + '</span></li>').join('') + '</ul>' : '') +
-      (newTools.length ? '<ul class="list">' + newTools.map(t => { const st = K.trialState(u, t.id); return '<li>' + toolIcon(t.id) + '<span style="flex:1"><b>' + esc(t.name) + '</b> ' + bd('NEW') + '</span>' + (st === 'AVAILABLE' ? '<button class="btn sm pri" data-trial="' + t.id + '">TESTUJ PRO 7 DNI</button>' : st === 'ACTIVE' ? '' : '<span class="sm mute">' + (K.access(u, t.id).level === 'PRO' ? 'Masz PRO' : 'Test wykorzystany') + '</span>') + '</li>'; }).join('') + '</ul>' : (trials.length ? '' : emptyState('spark', 'Brak nowych narzędzi w tej chwili.'))) + '</div>' +
-    '<div class="card"><h2>' + ic('key') + 'Mój dostęp PRO</h2>' + (lic.length || K.hasFullPro(u) ? '<ul class="list">' + (K.hasFullPro(u) ? '<li>' + bd('INCLUDED') + '<b>Wszystkie narzędzia PRO</b></li>' : '') + lic.map(l => '<li>' + bd(l.source === 'ADMIN_GRANT' ? 'ADMIN_GRANT' : 'LICENSED', { text: l.source === 'ADMIN_GRANT' ? 'ADMIN GRANT' : l.source === 'BUSINESS_LICENSE' ? 'BUSINESS' : 'PLUS' }) + '<b style="flex:1">' + esc(K.toolName(l.toolId)) + '</b><span class="sm mute">' + (l.end ? 'do ' + fmt(l.end) : 'bezterminowo') + '</span></li>').join('') + '</ul>' : emptyState('lock', 'Korzystasz z wersji BASIC wszystkich narzędzi.')) + '</div>' +
-    '<div class="card"><h2>' + ic('doc') + 'Ostatnia aktywność</h2>' + (K.myActivity().length ? '<ul class="list">' + K.myActivity().slice(0, 5).map(a => '<li><span style="flex:1">' + esc(a.what) + ': <b>' + esc(a.detail) + '</b></span><span class="sm mute">' + fmt(a.at, true) + '</span></li>').join('') + '</ul>' : emptyState('doc', 'Tu zobaczysz swoje ostatnie działania.')) + '</div>' +
-    '</div>';
+  if (u.orgRole === 'BUSINESS_ADMIN') { const oc = K.orgCost(u.orgId); planBox = '<div class="card"><h2>' + ic('business') + 'Twoja firma</h2><p><b>' + esc(org.name) + '</b></p><div class="kpi"><div><b>' + money(oc.adminFee) + '</b><span>konto firmy / mies.</span></div><div><b>' + oc.licenses + '</b><span>licencji × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '</span></div><div><b>' + money(oc.total) + '</b><span>prognoza / mies.</span></div></div><p class="sm mute">Panel zarządzania firmą (pracownicy, licencje, prośby o dostęp) powstanie w etapie 4 prototypu.</p></div>'; }
+  else if (u.orgRole === 'BUSINESS_MEMBER') { const mine = lic.filter(l => l.source === 'BUSINESS_LICENSE'); planBox = '<div class="card"><h2>' + ic('member') + 'Twoja firma</h2><p><b>' + esc(org ? org.name : '') + '</b></p><p class="sm">Narzędzia PRO od administratora firmy: ' + (mine.length ? mine.map(l => esc(K.toolName(l.toolId))).join(', ') : 'brak') + '.</p><p class="sm mute">Wszystkie narzędzia BASIC masz zawsze za darmo.</p></div>'; }
+  else if (sub && sub.plan === 'PLUS') { const n = lic.filter(l => l.source === 'INDIVIDUAL_LICENSE').length; planBox = '<div class="card"><h2>' + ic('plus') + 'Plan PLUS</h2><div class="kpi"><div><b>' + n + '</b><span>narzędzia PRO</span></div><div><b>' + money(K.userMonthlyCost(u)) + '</b><span>miesięcznie</span></div></div><div class="acts"><a class="btn sm" href="#abonament">Mój abonament</a><a class="btn sm" href="#platnosc-plus">Dodaj narzędzia</a></div></div>'; }
+  else if (sub && sub.plan === 'PRO') planBox = '<div class="card"><h2>' + ic('pro') + 'Plan PRO</h2><p>Masz pełny dostęp do wszystkich narzędzi PRO, także tych, które dopiero powstaną.</p><p class="sm mute">Automatyczne przedłużenie: ' + fmt(sub.nextBill) + '</p><a class="btn sm" href="#abonament">Mój abonament</a></div>';
+  else planBox = '<div class="card"><h2>' + ic('user') + 'Konto BASIC</h2><p>Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><p class="sm mute">Wszystkie narzędzia BASIC są darmowe. Gdy będziesz potrzebować więcej, wybierz PLUS, PRO albo konto firmowe.</p><div class="acts"><a class="btn sm pri" href="#cennik">Zobacz plany</a></div></div>';
+  const userPanel = '<div class="card upanel"><a class="gear" href="#ustawienia" aria-label="Ustawienia konta" title="Ustawienia konta">' + ic('gear') + '</a>' +
+    '<div class="uav">' + U.avatar(u, 104) + '</div><div class="uid" aria-label="Numer konta ' + esc(u.publicId) + '"><span>ID</span>' + esc(u.publicId) + '</div>' +
+    '<dl class="dl"><dt>Login</dt><dd>' + esc(u.name) + '</dd><dt>Rodzaj konta</dt><dd><span class="mjbs">' + U.accountBadges(u) + '</span></dd><dt>E-mail</dt><dd>' + esc(u.email) + '</dd></dl></div>';
+  const resPanel = '<div class="card"><h2>' + ic('save') + 'Ostatnio zapisane wyniki</h2>' + (res.length ? '<ul class="list">' + res.map(r => '<li>' + toolIcon(r.toolId) + '<span style="flex:1"><b>' + esc(r.name) + '</b><br><span class="sm mute">' + esc(K.toolName(r.toolId)) + ' · ' + fmt(r.modifiedAt) + '</span></span><button class="btn sm" data-goeff="' + r.toolId + '">Otwórz</button></li>').join('') + '</ul><div class="acts"><a class="btn sm" href="#efekty">Wszystkie efekty</a></div>' : emptyState('save', 'Nie masz jeszcze zapisanych wyników. Otwórz narzędzie i kliknij „Zapisz wynik”.', '<a class="btn sm" href="#katalog">Katalog narzędzi</a>')) + '</div>';
+  const trialPanel = '<div class="card"><h2>' + ic('trial') + 'Testuj nowe narzędzia w wersji PRO</h2>' + (newTools.length ? '<ul class="list">' + newTools.map(t => {
+    const st = K.trialState(u, t.id), tr = K.myTrials().find(x => x.toolId === t.id && x.status === 'ACTIVE');
+    const right = st === 'AVAILABLE' ? '<div class="tbtn"><button class="btn sm pri" data-trial="' + t.id + '">TESTUJ</button><small>Darmowy dostęp do narzędzia przez 7 dni od momentu aktywowania</small></div>'
+      : st === 'ACTIVE' ? '<div class="tbtn">' + bd('TRIAL_ACTIVE') + '<small>do ' + fmt(tr.end, true) + '</small></div>'
+      : '<span class="sm mute">' + (K.access(u, t.id).level === 'PRO' ? 'Masz już PRO' : 'Test wykorzystany') + '</span>';
+    return '<li>' + toolIcon(t.id) + '<span style="flex:1;min-width:140px"><b>' + esc(t.name) + '</b> ' + bd('NEW') + '<br><span class="sm mute">' + esc(t.desc) + '</span></span>' + right + '</li>';
+  }).join('') + '</ul>' : emptyState('spark', 'Teraz nie ma nowych narzędzi do testowania. Damy znać w powiadomieniach.')) + '</div>';
+  return '<div class="vhead"><div><h1>Cześć, ' + esc(u.name.split(' ')[0]) + '</h1></div><a class="btn pri" href="#katalog">' + ic('tool') + 'Otwórz narzędzie</a></div>' +
+    '<div class="dash">' + userPanel + resPanel + '</div><div class="g2" style="margin-top:16px">' + planBox + trialPanel + '</div>';
 };
-BIND.pulpit = () => bindCommon();
+BIND.pulpit = () => { bindCommon(); view.querySelectorAll('[data-goeff]').forEach(b => b.onclick = () => { ui.eTool = b.dataset.goeff; location.hash = '#efekty'; }); };
 function bindCommon() {
   view.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const url = run(() => K.requestOpen(b.dataset.open)); if (url) location.href = url; });
   view.querySelectorAll('[data-trial]').forEach(b => b.onclick = () => { if (b.disabled) return; b.disabled = true; run(() => K.startTrial(b.dataset.trial), 'Test PRO rozpoczęty: 7 dni, bez opłat.'); });
@@ -313,50 +382,99 @@ function bindCommon() {
   view.querySelectorAll('[data-follow]').forEach(b => b.onclick = () => run(() => K.toggleFollow(b.dataset.follow)));
 }
 
-/* ---------- MOJE WYNIKI ---------- */
-VIEWS.wyniki = u => {
-  let rs = K.myResults();
+/* ---------- EFEKTY ---------- */
+const RESTORE = ['marza', 'qr'];                 /* narzędzia, które umieją otworzyć zapisany stan */
+const QT = { url: { n: 'Link', f: [['url', 'Adres strony', 'url']] }, vcard: { n: 'Wizytówka', f: [['fn', 'Imię', 'text'], ['ln', 'Nazwisko', 'text'], ['org', 'Firma', 'text'], ['title', 'Stanowisko', 'text'], ['tel', 'Telefon', 'tel'], ['email', 'E-mail', 'email'], ['web', 'Strona www', 'url']] } };
+const qrDraft = {};
+const vesc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function qrPayload(type, v) {   /* ta sama treść kodu co w Generatorze QR */
+  v = v || {};
+  if (type === 'url') { let x = (v.url || '').trim(); if (x && !/^[a-z][a-z0-9+.-]*:/i.test(x)) x = 'https://' + x; return x; }
+  if (!v.fn && !v.ln && !v.org) return '';
+  const L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + vesc(v.ln) + ';' + vesc(v.fn) + ';;;', 'FN:' + vesc([v.fn, v.ln].filter(Boolean).join(' ') || v.org)];
+  if (v.org) L.push('ORG:' + vesc(v.org)); if (v.title) L.push('TITLE:' + vesc(v.title));
+  if (v.tel) L.push('TEL;TYPE=CELL:' + v.tel.trim()); if (v.email) L.push('EMAIL:' + v.email.trim()); if (v.web) L.push('URL:' + v.web.trim());
+  L.push('END:VCARD'); return L.join('\r\n');
+}
+function qrMake(data) { if (!data || typeof qrcode === 'undefined') return null; try { qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const q = qrcode(0, 'M'); q.addData(data, 'Byte'); q.make(); return { qr: q, n: q.getModuleCount() }; } catch (e) { return null; } }
+function qrSvg(q, fg, bg) { const { qr, n } = q, N = n + 8; let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + 4) + ' ' + (r + 4) + 'h1v1h-1z'; return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 ' + N + ' ' + N + '" shape-rendering="crispEdges"><rect width="' + N + '" height="' + N + '" fill="' + bg + '"/><path d="' + d + '" fill="' + fg + '"/></svg>'; }
+function qrPng(q, fg, bg, S, cb) { const { qr, n } = q, m = 4, N = n + 2 * m, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), k = S / N; x.fillStyle = bg; x.fillRect(0, 0, S, S); x.fillStyle = fg; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) { const x0 = Math.round((c + m) * k), y0 = Math.round((r + m) * k); x.fillRect(x0, y0, Math.round((c + m + 1) * k) - x0, Math.round((r + m + 1) * k) - y0); } cv.toBlob(cb, 'image/png'); }
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+const slug = s => String(s || 'kod').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'kod';
+function draftOf(r) {
+  if (!qrDraft[r.id]) { const s = JSON.parse(JSON.stringify((r.input && r.input.qrgen2) || { type: 'url', vals: { url: { url: '' } }, fg: '#000000', bg: '#FFFFFF', size: 1000 })); s.vals = s.vals || {}; s.vals.url = s.vals.url || { url: '' }; s.vals.vcard = s.vals.vcard || {}; qrDraft[r.id] = { name: r.name, st: s }; }
+  return qrDraft[r.id];
+}
+function qrCard(r, u) {
+  const d = draftOf(r), st = d.st, v = st.vals[st.type] || {};
+  return '<div class="qrc" data-qr="' + r.id + '"><div class="qprev" data-qp="' + r.id + '"></div><div class="qform">' +
+    '<div class="f"><label for="qn-' + r.id + '">Nazwa kodu</label><input id="qn-' + r.id + '" data-qk="name" maxlength="120" value="' + esc(d.name) + '"></div>' +
+    '<div class="seg" role="group" aria-label="Rodzaj kodu" style="margin-bottom:12px">' + Object.entries(QT).map(([k, t]) => '<button type="button" data-qt="' + k + '" aria-pressed="' + (st.type === k) + '">' + t.n + '</button>').join('') + '</div>' +
+    '<div class="qf">' + QT[st.type].f.map(([k, l, ty]) => '<div class="f"><label for="qf-' + r.id + '-' + k + '">' + l + '</label><input id="qf-' + r.id + '-' + k + '" type="' + ty + '" data-qv="' + k + '" value="' + esc(v[k] || '') + '"></div>').join('') + '</div>' +
+    '<div class="qcol"><label class="chk"><input type="color" data-qc="fg" value="' + esc(st.fg) + '"> Kolor kodu</label><label class="chk"><input type="color" data-qc="bg" value="' + esc(st.bg) + '"> Kolor tła</label></div>' +
+    '<div class="meta sm mute">' + bd(r.tier === 'PRO' ? 'PRO' : 'BASIC', { text: r.tier }) + ' Zmieniono ' + fmt(r.modifiedAt, true) + ' · utworzono ' + fmt(r.createdAt) + '</div>' +
+    '<div class="acts"><button class="btn pri sm" data-qsave="' + r.id + '">' + ic('save') + 'Zapisz zmiany</button><button class="btn sm" data-qpng="' + r.id + '">' + ic('download') + 'PNG</button><button class="btn sm" data-qsvg="' + r.id + '">' + ic('download') + 'SVG</button>' +
+    '<button class="btn sm" data-open="' + r.id + '">Otwórz w generatorze</button><button class="btn sm" data-dup="' + r.id + '">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button><button class="favb" data-rfav="' + r.id + '" aria-pressed="' + r.fav + '" aria-label="Ulubiony">' + ic('heart') + '</button></div></div></div>';
+}
+function genCard(r, u) {
+  const lost = r.tier === 'PRO' && K.access(u, r.toolId).level !== 'PRO', t = K.tool(r.toolId);
+  return '<div class="res">' + toolIcon(r.toolId) + '<div><div class="nm">' + esc(r.name) + '</div><div class="meta">' + bd(r.tier === 'PRO' ? 'PRO' : 'BASIC', { text: r.tier }) + '<span>zmieniono ' + fmt(r.modifiedAt, true) + '</span><span>utworzono ' + fmt(r.createdAt) + '</span></div></div>' +
+    '<button class="favb" data-rfav="' + r.id + '" aria-pressed="' + r.fav + '" aria-label="Ulubiony">' + ic('heart') + '</button>' +
+    (r.output && r.output.text ? '<div class="out">' + esc(r.output.text) + '</div>' : '') +
+    (lost ? '<div class="out sm">Ten wynik powstał w wersji PRO. Możesz go oglądać i porządkować; zmiany zapiszesz jako nowy wynik w wersji BASIC.</div>' : '') +
+    '<div class="ra">' + (RESTORE.includes(r.toolId) ? '<button class="btn sm pri" data-open="' + r.id + '">' + ic('eye') + 'Otwórz i edytuj</button>' : (t && t.url ? '<a class="btn sm" href="' + t.url + '">Otwórz narzędzie</a>' : '')) + '<button class="btn sm" data-ren="' + r.id + '">Zmień nazwę</button><button class="btn sm" data-dup="' + r.id + '">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button></div></div>';
+}
+VIEWS.efekty = u => {
+  const used = K.myUsedTools(), all = K.myResults();
+  if (!used.includes(ui.eTool)) ui.eTool = used[0] || '';
+  let rs = all.filter(r => r.toolId === ui.eTool);
   const q = ui.rq.trim().toLowerCase();
   if (q) rs = rs.filter(r => (r.name + ' ' + (r.output && r.output.text || '')).toLowerCase().includes(q));
-  if (ui.rTool) rs = rs.filter(r => r.toolId === ui.rTool);
   if (ui.rFav) rs = rs.filter(r => r.fav);
   rs.sort(ui.rSort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'pl') : ui.rSort === 'created' ? (a, b) => b.createdAt - a.createdAt : (a, b) => b.modifiedAt - a.modifiedAt);
-  const tools = [...new Set(K.myResults().map(r => r.toolId))];
-  return '<div class="vhead"><div><h1>Moje wyniki</h1><p>Widzisz tylko swoje wyniki. Nikt inny, także administrator platformy, nie ma do nich dostępu.</p></div></div>' +
-    '<div class="card"><div class="filters" style="grid-template-columns:2fr 1fr 1fr auto">' +
-    '<input id="rq" type="search" placeholder="Szukaj w nazwach i wynikach" value="' + esc(ui.rq) + '" aria-label="Szukaj wyników">' +
-    '<select id="rTool" aria-label="Narzędzie"><option value="">Wszystkie narzędzia</option>' + tools.map(t => '<option value="' + t + '"' + (ui.rTool === t ? ' selected' : '') + '>' + esc(K.toolName(t)) + '</option>').join('') + '</select>' +
-    '<select id="rSort" aria-label="Sortowanie"><option value="mod">Ostatnio zmieniane</option><option value="created"' + (ui.rSort === 'created' ? ' selected' : '') + '>Ostatnio utworzone</option><option value="name"' + (ui.rSort === 'name' ? ' selected' : '') + '>Nazwa A–Z</option></select>' +
-    '<label class="chk"><input type="checkbox" id="rFav"' + (ui.rFav ? ' checked' : '') + '>Ulubione</label></div>' +
-    (rs.length ? '<div>' + rs.map(r => {
-      const lost = r.tier === 'PRO' && K.access(u, r.toolId).level !== 'PRO';
-      return '<div class="res">' + toolIcon(r.toolId) + '<div><div class="nm">' + esc(r.name) + '</div><div class="meta"><span>' + esc(K.toolName(r.toolId)) + '</span>' + bd(r.tier === 'PRO' ? 'PRO' : 'BASIC', { text: r.tier }) + '<span>zmieniono ' + fmt(r.modifiedAt, true) + '</span><span>utworzono ' + fmt(r.createdAt) + '</span><span>' + esc(r.id) + '</span></div></div>' +
-        '<button class="favb" data-rfav="' + r.id + '" aria-pressed="' + r.fav + '" aria-label="Ulubiony wynik">' + ic('heart') + '</button>' +
-        (r.output && r.output.text ? '<div class="out">' + esc(r.output.text) + '</div>' : '') +
-        (lost ? '<div class="out sm">Ten wynik powstał w wersji PRO. Możesz go oglądać i porządkować; zmiany zapiszesz jako nowy wynik w wersji BASIC, a oryginał zostanie bez zmian.</div>' : '') +
-        '<div class="ra"><button class="btn sm pri" data-open="' + r.id + '">' + ic('eye') + 'Otwórz i edytuj</button><button class="btn sm" data-ren="' + r.id + '">Zmień nazwę</button><button class="btn sm" data-dup="' + r.id + '">Duplikuj</button><button class="btn sm danger" data-del="' + r.id + '">Usuń</button></div></div>';
-    }).join('') + '</div>' : emptyState('save', K.myResults().length ? 'Brak wyników dla tych filtrów.' : 'Nie masz jeszcze zapisanych wyników. Otwórz narzędzie, policz coś i kliknij „Zapisz wynik”.', '<a class="btn" href="#katalog">Katalog narzędzi</a>')) + '</div>';
+  const head = '<div class="vhead"><div><h1>Efekty</h1><p>Wszystko, co zapisałeś w narzędziach, pogrupowane według narzędzi. Widzisz tylko swoje efekty.</p></div></div>';
+  if (!used.length) return head + '<div class="card">' + emptyState('save', 'Nie korzystałeś jeszcze z narzędzi na tym koncie. Otwórz narzędzie, policz coś i kliknij „Zapisz wynik”.', '<a class="btn" href="#katalog">Katalog narzędzi</a>') + '</div>';
+  const t = K.tool(ui.eTool);
+  return head + '<div class="etiles" role="tablist" aria-label="Narzędzia">' + used.map(id => { const n = all.filter(r => r.toolId === id).length; return '<button class="etile" role="tab" data-et="' + id + '" aria-selected="' + (ui.eTool === id) + '">' + toolIcon(id) + '<span><b>' + esc(K.toolName(id)) + '</b><small>' + (n ? n + ' ' + (n === 1 ? 'zapisany' : n < 5 ? 'zapisane' : 'zapisanych') : 'brak zapisanych') + '</small></span></button>'; }).join('') + '</div>' +
+    '<div class="card"><div class="vhead" style="margin-bottom:12px"><h2 style="margin:0">' + toolIcon(ui.eTool) + ' ' + esc(t.name) + '</h2>' + (t.url ? '<a class="btn sm" href="' + t.url + '">' + ic('tool') + 'Otwórz narzędzie</a>' : '') + '</div>' +
+    '<div class="filters" style="grid-template-columns:2fr 1fr auto"><input id="rq" type="search" placeholder="Szukaj po nazwie" value="' + esc(ui.rq) + '" aria-label="Szukaj"><select id="rSort" aria-label="Sortowanie"><option value="mod">Ostatnio zmieniane</option><option value="created"' + (ui.rSort === 'created' ? ' selected' : '') + '>Ostatnio utworzone</option><option value="name"' + (ui.rSort === 'name' ? ' selected' : '') + '>Nazwa A–Z</option></select><label class="chk"><input type="checkbox" id="rFav"' + (ui.rFav ? ' checked' : '') + '>Ulubione</label></div>' +
+    (rs.length ? (ui.eTool === 'qr' ? '<div class="qrlist">' + rs.map(r => qrCard(r, u)).join('') + '</div>' : '<div>' + rs.map(r => genCard(r, u)).join('') + '</div>') : emptyState('save', 'Brak zapisanych efektów w tym narzędziu' + (q || ui.rFav ? ' dla tych filtrów.' : '. Otwórz narzędzie i kliknij „Zapisz wynik”.'))) + '</div>';
 };
-BIND.wyniki = () => {
+BIND.efekty = u => {
   bindCommon();
-  const rq = $('#rq'); rq.oninput = () => { ui.rq = rq.value; const p = rq.selectionStart; render(); const n = $('#rq'); n.focus(); n.setSelectionRange(p, p); };
-  $('#rTool').onchange = e => { ui.rTool = e.target.value; render(); };
-  $('#rSort').onchange = e => { ui.rSort = e.target.value; render(); };
-  $('#rFav').onchange = e => { ui.rFav = e.target.checked; render(); };
+  view.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { ui.eTool = b.dataset.et; render(); });
+  const rq = $('#rq'); if (rq) { rq.oninput = () => { ui.rq = rq.value; const p = rq.selectionStart; render(); const n = $('#rq'); n.focus(); n.setSelectionRange(p, p); }; $('#rSort').onchange = e => { ui.rSort = e.target.value; render(); }; $('#rFav').onchange = e => { ui.rFav = e.target.checked; render(); }; }
   view.querySelectorAll('[data-rfav]').forEach(b => b.onclick = () => run(() => K.updateResult(b.dataset.rfav, { fav: b.getAttribute('aria-pressed') !== 'true' })));
-  view.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => run(() => K.duplicateResult(b.dataset.dup), 'Utworzono kopię wyniku.'));
+  view.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => run(() => K.duplicateResult(b.dataset.dup), 'Utworzono kopię.'));
   view.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
     const r = K.myResult(b.dataset.ren);
-    openModal('<h2 id="mTitle">Zmień nazwę</h2><div class="f"><label for="nn">Nazwa wyniku</label><input id="nn" maxlength="120" value="' + esc(r.name) + '"></div><div class="acts"><button class="btn pri" id="ok">Zapisz</button><button class="btn" data-close>Anuluj</button></div>', m => {
-      const go = () => { if (run(() => K.updateResult(r.id, { name: m.querySelector('#nn').value }), 'Zmieniono nazwę.')) closeModal(); };
+    openModal('<h2 id="mTitle">Zmień nazwę</h2><div class="f"><label for="nn">Nazwa</label><input id="nn" maxlength="120" value="' + esc(r.name) + '"></div><div class="acts"><button class="btn pri" id="ok">Zapisz</button><button class="btn" data-close>Anuluj</button></div>', m => {
+      const go = () => { if (run(() => K.updateResult(r.id, { name: m.querySelector('#nn').value }), 'Zmieniono nazwę.')) { closeModal(); render(); } };
       m.querySelector('#ok').onclick = go; m.querySelector('#nn').onkeydown = e => { if (e.key === 'Enter') go(); };
     });
   });
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     const r = K.myResult(b.dataset.del);
-    openModal('<h2 id="mTitle">Usunąć wynik?</h2><p>„<b>' + esc(r.name) + '</b>” zostanie usunięty z Twojego konta. Tego nie da się cofnąć.</p><div class="acts"><button class="btn danger" id="ok">Usuń wynik</button><button class="btn" data-close>Anuluj</button></div>', m => {
-      m.querySelector('#ok').onclick = () => { run(() => K.deleteResult(r.id), 'Usunięto wynik.'); closeModal(); render(); };
+    openModal('<h2 id="mTitle">Usunąć?</h2><p>„<b>' + esc(r.name) + '</b>” zostanie usunięty z Twojego konta. Tego nie da się cofnąć.</p><div class="acts"><button class="btn danger" id="ok">Usuń</button><button class="btn" data-close>Anuluj</button></div>', m => {
+      m.querySelector('#ok').onclick = () => { delete qrDraft[r.id]; run(() => K.deleteResult(r.id), 'Usunięto.'); closeModal(); render(); };
     });
+  });
+  /* edytor kodów QR */
+  view.querySelectorAll('[data-qr]').forEach(card => {
+    const id = card.dataset.qr, r = K.myResult(id), d = draftOf(r);
+    const paint = () => { const box = card.querySelector('[data-qp]'), q = qrMake(qrPayload(d.st.type, d.st.vals[d.st.type])); box.innerHTML = q ? qrSvg(q, d.st.fg, d.st.bg).replace(/^<\?xml[^>]*>\n/, '').replace('width="1000" height="1000"', 'role="img" aria-label="Podgląd kodu QR"') : '<span class="sm mute">Wpisz treść, a kod pojawi się tutaj.</span>'; card.querySelectorAll('[data-qpng],[data-qsvg]').forEach(b => b.disabled = !q); return q; };
+    paint();
+    card.querySelector('[data-qk=name]').oninput = e => { d.name = e.target.value; };
+    card.querySelectorAll('[data-qv]').forEach(i => i.oninput = () => { d.st.vals[d.st.type][i.dataset.qv] = i.value; paint(); });
+    card.querySelectorAll('[data-qc]').forEach(i => i.oninput = () => { d.st[i.dataset.qc] = i.value.toUpperCase(); paint(); });
+    card.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { d.st.type = b.dataset.qt; render(); });
+    card.querySelector('[data-qsave]').onclick = () => {
+      const v = d.st.vals[d.st.type], text = d.st.type === 'url' ? 'Kod QR: ' + qrPayload('url', v) : 'Kod QR: wizytówka ' + [v.fn, v.ln].filter(Boolean).join(' ');
+      const st = JSON.parse(JSON.stringify(d.st)); st.vals = { [st.type]: st.vals[st.type] };
+      if (run(() => K.updateResult(id, { name: d.name, input: { qrgen2: st }, output: { text: text } }), 'Zapisano zmiany.')) { delete qrDraft[id]; render(); }
+    };
+    card.querySelector('[data-qsvg]').onclick = () => { const q = paint(); if (q) download(new Blob([qrSvg(q, d.st.fg, d.st.bg)], { type: 'image/svg+xml' }), 'kod-qr-' + slug(d.name) + '-1000px.svg'); };
+    card.querySelector('[data-qpng]').onclick = () => { const q = paint(), S = d.st.size || 1000; if (q) qrPng(q, d.st.fg, d.st.bg, S, b => b && download(b, 'kod-qr-' + slug(d.name) + '-' + S + 'px.png')); };
   });
 };
 
@@ -384,8 +502,9 @@ VIEWS.katalog = u => {
       if (pub && t.url) btns += '<a class="btn sm ' + (a.level === 'PRO' ? 'pri' : '') + '" href="' + t.url + '">' + (a.level === 'PRO' ? 'URUCHOM PRO' : 'URUCHOM BASIC') + '</a>';
       if (pub && !u && st === 'NEW') btns += '<a class="btn sm" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>';
       if (pub && u && trial === 'AVAILABLE' && a.level !== 'PRO') btns += '<button class="btn sm pri" data-trial="' + t.id + '">' + ic('trial') + 'TESTUJ PRO BEZPŁATNIE PRZEZ 7 DNI</button>';
+      if (pub && u && a.level !== 'PRO' && u.orgRole === 'NONE') { const sb = K.activeSub(u.id); btns += '<button class="btn sm" data-buy="' + t.id + '">' + (sb && sb.plan === 'PLUS' ? 'DODAJ DO ABONAMENTU' : 'KUP DOSTĘP PRO') + ' – ' + money(c.PLUS_TOOL_MONTHLY_PRICE).toUpperCase() + '/MSC</button>'; }
       if (!pub && u) btns += '<button class="btn sm" data-follow="' + t.id + '">' + (follows.includes(t.id) ? 'Obserwujesz ✓' : 'Obserwuj') + '</button>';
-      return '<div class="card tool"><div class="th">' + toolIcon(t.id) + '<div style="flex:1"><h3>' + esc(t.name) + '</h3><span class="sm mute">' + esc(t.cat) + '</span></div>' + (u ? '<button class="favb" data-favtool="' + t.id + '" aria-pressed="' + favs.includes(t.id) + '" aria-label="Ulubione narzędzie">' + ic('heart') + '</button>' : '') + '</div>' +
+      return '<div class="card tool"><div class="th">' + toolIcon(t.id) + '<div style="flex:1"><h3>' + esc(t.name) + '</h3><span class="sm mute">' + esc(t.cat) + '</span></div>' + (pub && t.url ? '<button class="favb" data-favtool="' + t.id + '" aria-pressed="' + favs.includes(t.id) + '" aria-label="Ulubione narzędzie" title="Ulubione: pasek na górze strony">' + ic('heart') + '</button>' : '') + '</div>' +
         '<div class="mjbs">' + (st === 'NEW' || !pub ? bd(st) : '') + (pub ? accessBadge(u, t) : '') + (pub && trial === 'AVAILABLE' && a.level !== 'PRO' ? bd('FREE_TRIAL') : '') + '</div>' +
         '<p style="margin:0">' + esc(t.desc) + '</p>' +
         '<dl><dt>BASIC</dt><dd>' + (pub ? 'Pełne obecne narzędzie, za darmo' : 'Po premierze, za darmo') + '</dd><dt>PRO</dt><dd>Zakres do ustalenia</dd>' +
@@ -394,71 +513,185 @@ VIEWS.katalog = u => {
         (tr ? '<dt>Test PRO</dt><dd>do ' + fmt(tr.end, true) + '</dd>' : pub && st === 'NEW' ? '<dt>Test PRO</dt><dd>' + c.TRIAL_DURATION_DAYS + ' dni za ' + money(c.TRIAL_PRICE) + (u ? '' : ', po założeniu konta') + '</dd>' : '') +
         (pub ? '<dt>Cena PRO</dt><dd>PLUS ' + money(c.PLUS_TOOL_MONTHLY_PRICE) + '/mies.' + (u && u.orgId ? ' · w firmie ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '/mies.' : '') + '</dd>' : '') + '</dl>' +
         (btns ? '<div class="acts" style="margin:0">' + btns + '</div>' : '') + '</div>';
-    }).join('') + '</div><p class="sm mute" style="margin-top:14px">Zakup dostępu PRO (PLUS, PRO) i prośby o licencję w firmie dojdą w kolejnych etapach prototypu.</p>';
+    }).join('') + '</div><p class="sm mute" style="margin-top:14px">Serduszko dodaje narzędzie do paska ulubionych na górze każdej strony. Prośby o licencję w firmie dojdą w etapie 4 prototypu.</p>';
 };
-BIND.katalog = () => { bindCommon(); $('#kCat').onchange = e => { ui.kCat = e.target.value; render(); }; };
+BIND.katalog = () => { bindCommon(); view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { ui.payTools = [b.dataset.buy]; location.hash = '#platnosc-plus'; }); $('#kCat').onchange = e => { ui.kCat = e.target.value; render(); }; };
 
-/* ---------- CO NOWEGO ---------- */
-VIEWS.nowosci = u => {
-  const soon = K.tools().filter(t => !K.isPublished(t)), ups = K.updates(), follows = K.follows();
+/* ---------- POWIADOMIENIA + CO NOWEGO ---------- */
+VIEWS.powiadomienia = u => {
+  const ns = K.myNotifications(), ups = K.updates(), follows = K.follows();
   const order = { COMING_SOON: 0, IN_DEVELOPMENT: 1, PLANNED: 2 };
-  soon.sort((a, b) => order[K.toolStatus(a)] - order[K.toolStatus(b)]);
-  if (!u) return '<div class="vhead"><div><h1>Co nowego?</h1><p>Zapowiedzi narzędzi i plany rozwoju dostają zarejestrowani użytkownicy. Dzięki temu nie przegapisz żadnej premiery.</p></div></div><div class="card">' + emptyState('bell', 'Załóż bezpłatne konto, aby dostawać zapowiedzi i powiadomienia o premierach.', '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>') + '</div>';
-  return '<div class="vhead"><div><h1>Co nowego?</h1><p>Spokojnie: o każdej premierze dostaniesz powiadomienie, a nowe narzędzia PRO możesz bezpłatnie testować przez ' + K.config().TRIAL_DURATION_DAYS + ' dni. Zapowiedź nie oznacza dostępu przed premierą.</p></div></div>' +
-    '<div class="g2"><div class="card"><h2>' + ic('cal') + 'Zapowiedzi</h2>' + (soon.length ? '<ul class="list">' + soon.map(t => '<li style="align-items:flex-start">' + toolIcon(t.id) + '<span style="flex:1"><b>' + esc(t.name) + '</b> ' + bd(K.toolStatus(t)) + '<br><span class="sm">' + esc(t.desc) + '</span><br><span class="sm mute">Przewidywana premiera: ' + (t.release ? fmt(t.release) : 'do ustalenia') + '</span></span><button class="btn sm" data-follow="' + t.id + '">' + (follows.includes(t.id) ? 'Obserwujesz ✓' : 'Obserwuj') + '</button></li>').join('') + '</ul>' : emptyState('cal', 'Brak zapowiedzi.')) + '</div>' +
-    '<div class="card"><h2>' + ic('doc') + 'Historia zmian</h2><ul class="list">' + ups.map(x => '<li style="display:block"><span class="sm mute">' + fmt(x.at) + ' · ' + esc(x.kind) + '</span><br><b>' + esc(x.title) + '</b><br><span class="sm">' + esc(x.body) + '</span></li>').join('') + '</ul></div></div>';
+  const soon = K.tools().filter(t => !K.isPublished(t)).sort((a, b) => order[K.toolStatus(a)] - order[K.toolStatus(b)]);
+  return '<div class="vhead"><div><h1>Powiadomienia</h1><p>Wiadomości od MJW Tools i nowości na stronie. O każdej premierze dowiesz się tutaj.</p></div>' + (ns.some(n => !n.read) ? '<button class="btn" id="readAll">Oznacz wszystkie jako przeczytane</button>' : '') + '</div>' +
+    '<div class="g2"><div class="card"><h2>' + ic('mail') + 'Wiadomości od MJW Tools</h2>' + (ns.length ? '<ul class="list">' + ns.map(n => '<li style="align-items:flex-start">' + (n.read ? '' : '<span class="mjb" style="--bc:#FCBA63">NOWE</span>') + '<span style="flex:1"><b>' + esc(n.title) + '</b><br><span class="sm">' + esc(n.body) + '</span><br><span class="sm mute">' + fmt(n.at, true) + '</span></span>' + (n.read ? '' : '<button class="btn sm" data-read="' + n.id + '">Przeczytane</button>') + '</li>').join('') + '</ul>' : emptyState('mail', 'Brak wiadomości.')) + '</div>' +
+    '<div class="card"><h2>' + ic('spark') + 'Co nowego</h2><ul class="list">' + ups.slice(0, 6).map(x => '<li style="display:block"><span class="sm mute">' + fmt(x.at) + ' · ' + esc(x.kind) + '</span><br><b>' + esc(x.title) + '</b><br><span class="sm">' + esc(x.body) + '</span></li>').join('') + '</ul>' +
+    '<h3 class="sech">' + ic('cal') + 'Nadchodzące narzędzia</h3>' + (soon.length ? '<ul class="list">' + soon.map(t => '<li style="align-items:flex-start">' + toolIcon(t.id) + '<span style="flex:1;min-width:150px"><b>' + esc(t.name) + '</b> ' + bd(K.toolStatus(t)) + '<br><span class="sm">' + esc(t.desc) + '</span><br><span class="sm mute">Przewidywana premiera: ' + (t.release ? fmt(t.release) : 'do ustalenia') + '</span></span><button class="btn sm" data-follow="' + t.id + '">' + (follows.includes(t.id) ? 'Obserwujesz ✓' : 'Obserwuj') + '</button></li>').join('') + '</ul>' : '<p class="sm mute">Brak zapowiedzi.</p>') +
+    '<p class="sm mute">Zapowiedź nie oznacza dostępu przed premierą. Po premierze wersja BASIC jest dla wszystkich, a PRO możesz testować za darmo przez ' + K.config().TRIAL_DURATION_DAYS + ' dni.</p></div></div>';
 };
-BIND.nowosci = () => bindCommon();
-
-/* ---------- POWIADOMIENIA ---------- */
-VIEWS.powiadomienia = () => {
-  const ns = K.myNotifications();
-  return '<div class="vhead"><div><h1>Powiadomienia</h1><p>Premiery, testy, licencje i zmiany na koncie.</p></div>' + (ns.some(n => !n.read) ? '<button class="btn" id="readAll">Oznacz wszystkie jako przeczytane</button>' : '') + '</div>' +
-    '<div class="card">' + (ns.length ? '<ul class="list">' + ns.map(n => '<li style="align-items:flex-start">' + (n.read ? '' : '<span class="mjb" style="--bc:#FCBA63">NOWE</span>') + '<span style="flex:1"><b>' + esc(n.title) + '</b><br><span class="sm">' + esc(n.body) + '</span><br><span class="sm mute">' + fmt(n.at, true) + '</span></span>' + (n.read ? '' : '<button class="btn sm" data-read="' + n.id + '">Przeczytane</button>') + '</li>').join('') + '</ul>' : emptyState('bell', 'Brak powiadomień.')) + '</div>';
-};
-BIND.powiadomienia = () => { const r = $('#readAll'); if (r) r.onclick = () => run(() => K.markRead()); view.querySelectorAll('[data-read]').forEach(b => b.onclick = () => run(() => K.markRead(b.dataset.read))); };
+BIND.powiadomienia = () => { bindCommon(); const r = $('#readAll'); if (r) r.onclick = () => run(() => K.markRead()); view.querySelectorAll('[data-read]').forEach(b => b.onclick = () => run(() => K.markRead(b.dataset.read))); };
 
 /* ---------- MÓJ ABONAMENT ---------- */
+const RANK = { BASIC: 0, PLUS: 1, PRO: 2, BUSINESS: 3 };
+function planTable(u, compact) {
+  const c = K.config(), sub = u ? K.activeSub(u.id) : null, cur = u ? (u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : 'BASIC') : 'GUEST';
+  const rows = [['Wszystkie narzędzia BASIC', '✓', '✓', '✓', '✓'], ['Zapisywanie i edycja efektów', '✓', '✓', '✓', '✓'], ['Powiadomienia o nowościach', '✓', '✓', '✓', '✓'], ['Test nowych narzędzi PRO (' + c.TRIAL_DURATION_DAYS + ' dni)', '✓', '✓', 'w cenie', 'w cenie'], ['Narzędzia PRO', '—', 'wybrane', 'wszystkie', 'wszystkie'], ['Nowe narzędzia PRO', '—', 'do dokupienia', 'w cenie', 'w cenie'], ['Subkonta i licencje dla zespołu', '—', '—', '—', '✓'], ['Cena', '0 zł', money(c.PLUS_TOOL_MONTHLY_PRICE) + ' / narz. / mies.', money(c.PRO_MONTHLY_PRICE) + ' / mies.', money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / licencja']];
+  const plans = ['BASIC', 'PLUS', 'PRO', 'BUSINESS'];
+  const btn = p => {
+    if (cur === 'MEMBER') return p === 'BASIC' ? bd('BUSINESS MEMBER', { text: 'TWOJE KONTO' }) : '';
+    if (p === cur || (cur === 'GUEST' && p === 'BASIC' && false)) return p === 'PLUS' ? '<a class="btn sm" href="#platnosc-plus">Dodaj narzędzia</a>' : bd(p, { text: 'TWÓJ PLAN' });
+    if (cur === 'BUSINESS' && p === 'PRO') return '<span class="sm mute">w cenie firmy</span>';
+    if (p === 'BASIC') return cur === 'GUEST' ? '<a class="btn sm" href="#rejestracja">Załóż konto</a>' : '';
+    const up = (RANK[p] > (RANK[cur] || 0));
+    return '<a class="btn sm ' + (p === 'PRO' ? 'shine' : up ? 'pri' : '') + '" href="#platnosc-' + p.toLowerCase() + '">' + (up ? 'ULEPSZ' : 'ZMIEŃ') + '</a>';
+  };
+  return '<div class="scroll"><table class="ptab"><thead><tr><th></th>' + plans.map(p => '<th' + (p === cur ? ' class="curp"' : '') + '>' + bd(p) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((x, i) => i ? '<td' + (plans[i - 1] === cur ? ' class="curp"' : '') + '>' + x + '</td>' : '<td><b>' + x + '</b></td>').join('') + '</tr>').join('') +
+    '<tr><td></td>' + plans.map(p => '<td' + (p === cur ? ' class="curp"' : '') + '>' + btn(p) + '</td>').join('') + '</tr></tbody></table></div>';
+}
 VIEWS.abonament = u => {
-  const sub = K.activeSub(u.id), lic = K.myLicenses(), trials = K.myTrials(), c = K.config();
-  const trx = K.state().transactions.filter(t => t.userId === u.id).slice().reverse();
-  const cur = u.orgRole === 'BUSINESS_MEMBER' ? 'BUSINESS MEMBER' : u.orgRole === 'BUSINESS_ADMIN' ? 'BUSINESS ADMIN' : u.plan;
-  return '<div class="vhead"><div><h1>Mój abonament</h1><p>Zmiana abonamentu, cykl rozliczeń i anulowanie pojawią się w etapie 2 prototypu. Tu widzisz stan konta i wszystkie źródła dostępu PRO.</p></div></div>' +
-    '<div class="g2"><div class="card"><h2>' + ic('key') + 'Stan konta</h2><dl class="dl"><dt>Rodzaj konta</dt><dd>' + bd(cur) + '</dd>' + (u.platformRole !== 'USER' ? '<dt>Rola</dt><dd>' + bd(u.platformRole) + ' <span class="sm mute">niezależna od abonamentu</span></dd>' : '') +
-    '<dt>Koszt</dt><dd>' + (u.orgRole === 'BUSINESS_MEMBER' ? '0 zł (płaci organizacja)' : money(K.userMonthlyCost(u)) + ' / mies.') + '</dd><dt>Cykl</dt><dd>' + (sub ? (sub.cycle === 'YEARLY' ? 'roczny' : 'miesięczny') : 'bezpłatne') + '</dd>' +
-    (sub ? '<dt>Następne rozliczenie</dt><dd>' + fmt(sub.nextBill) + ' (symulowane)</dd>' : '') + '</dl>' +
-    (u.orgRole === 'BUSINESS_ADMIN' ? '<p class="sm">Konto BUSINESS ADMIN: ' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '/mies. z pełnym PRO dla Ciebie + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + '/mies. za każdą licencję przydzieloną pracownikowi. Subkonta są bezpłatne.</p>' : '') + '</div>' +
-    '<div class="card"><h2>' + ic('pro') + 'Źródła dostępu PRO</h2>' + ((lic.length || trials.length || K.hasFullPro(u)) ? '<table class="stack"><thead><tr><th>Narzędzie</th><th>Źródło</th><th>Status</th><th>Do</th></tr></thead><tbody>' +
-      (K.hasFullPro(u) ? '<tr><td data-l="Narzędzie">Wszystkie PRO</td><td data-l="Źródło">Abonament</td><td data-l="Status">ACTIVE</td><td data-l="Do">' + (sub ? fmt(sub.nextBill) : '') + '</td></tr>' : '') +
-      lic.map(l => '<tr><td data-l="Narzędzie">' + esc(K.toolName(l.toolId)) + '</td><td data-l="Źródło">' + esc(K.SRC_LABEL[l.source]) + '</td><td data-l="Status">' + l.status + '</td><td data-l="Do">' + fmt(l.end) + '</td></tr>').join('') +
-      trials.map(t => '<tr><td data-l="Narzędzie">' + esc(K.toolName(t.toolId)) + '</td><td data-l="Źródło">Okres testowy (0 zł)</td><td data-l="Status">' + t.status + '</td><td data-l="Do">' + fmt(t.end, true) + '</td></tr>').join('') + '</tbody></table>' : emptyState('lock', 'Nie masz dostępu PRO. Wszystkie narzędzia BASIC są dla Ciebie bezpłatne.')) + '</div></div>' +
-    '<div class="card" style="margin-top:16px"><h2>' + ic('doc') + 'Historia rozliczeń (symulowana)</h2>' + (trx.length ? '<table class="stack"><thead><tr><th>Data</th><th>Opis</th><th class="num">Kwota</th></tr></thead><tbody>' + trx.map(t => '<tr><td data-l="Data">' + fmt(t.at) + '</td><td data-l="Opis">' + esc(t.desc) + '</td><td class="num" data-l="Kwota">' + money(t.amount) + '</td></tr>').join('') + '</tbody></table>' : emptyState('doc', 'Brak rozliczeń. Przesuń czas w centrum testowania, aby zobaczyć symulowane rozliczenia.')) + '</div>';
+  const sub = K.activeSub(u.id), c = K.config(), member = u.orgRole === 'BUSINESS_MEMBER', bizA = u.orgRole === 'BUSINESS_ADMIN';
+  const label = member ? 'BUSINESS MEMBER' : bizA ? 'BUSINESS ADMIN' : u.plan;
+  const nPlus = K.myLicenses().filter(l => l.source === 'INDIVIDUAL_LICENSE' && l.status === 'ACTIVE').length;
+  let amount, cycleRow = '', renew = '';
+  if (!sub) amount = member ? '0 zł <span class="sm mute">(płaci firma)</span>' : '0 zł';
+  else if (sub.plan === 'BUSINESS') { const oc = K.orgCost(sub.orgId); amount = money(oc.total) + ' / mies. <span class="sm mute">(' + money(oc.adminFee) + ' konto + ' + oc.licenses + ' × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ')</span>'; }
+  else amount = sub.cycle === 'YEARLY' ? money(K.subscriptionCost(sub)) + ' / rok <span class="sm mute">(' + money(K.userMonthlyCost(u)) + ' / mies.)</span>' : money(K.userMonthlyCost(u)) + ' / mies.';
+  if (sub && (sub.plan === 'PLUS' || sub.plan === 'PRO')) {
+    const want = sub.nextCycle || sub.cycle, y = K.planPrice(sub.plan, 'YEARLY', nPlus), m = K.planPrice(sub.plan, 'MONTHLY', nPlus);
+    cycleRow = '<div class="cyc"><div class="seg" role="group" aria-label="Rozliczenie"><button data-nc="MONTHLY" aria-pressed="' + (want === 'MONTHLY') + '">Miesięcznie · ' + money(m) + '</button><button data-nc="YEARLY" aria-pressed="' + (want === 'YEARLY') + '">Rocznie · ' + money(y) + ' <span class="disc">−' + c.ANNUAL_DISCOUNT_PERCENT + '%</span></button></div>' +
+      (sub.nextCycle ? '<p class="sm">Zmiana na rozliczenie ' + (sub.nextCycle === 'YEARLY' ? 'roczne' : 'miesięczne') + ' od ' + fmt(sub.nextBill) + '.</p>' : '<p class="sm mute">Zmiana cyklu działa od następnego przedłużenia.</p>') + '</div>';
+  }
+  if (sub) renew = '<dt>Przedłużenie</dt><dd>' + (sub.cancelAtEnd ? '<span style="color:var(--warn)">Wypowiedziany</span> · działa do ' + fmt(sub.nextBill) + ', potem BASIC' : fmt(sub.nextBill) + ' <span class="sm mute">(automatycznie, co ' + (sub.cycle === 'YEARLY' ? '365' : '30') + ' dni od zakupu)</span>') + '</dd>';
+  const tip = '<span class="tip" tabindex="0" role="button" aria-label="Informacja: wypowiedzieć plan można w każdym momencie jego trwania">' + ic('info') + '<span class="tipb" role="tooltip">Wypowiedzieć plan można w każdym momencie jego trwania. Plan działa do końca opłaconego okresu, potem wracasz do BASIC.</span></span>';
+  const trx = K.myTransactions(), inv = new Set(K.myInvoices().map(t => t.id));
+  return '<div class="vhead"><div><h1>Mój abonament</h1><p>Tryb demonstracyjny: płatności są symulowane, nic nie jest pobierane.</p></div></div>' +
+    '<div class="abo"><div class="card"><h2>' + ic('key') + 'Twój plan</h2><dl class="dl"><dt>Rodzaj konta</dt><dd><span class="mjbs">' + bd(label, { big: true }) + (u.platformRole !== 'USER' ? bd(u.platformRole) : '') + '</span></dd>' +
+    '<dt>Kwota</dt><dd>' + amount + '</dd><dt>Cykl</dt><dd>' + (sub ? 'Płatne · ' + (sub.cycle === 'YEARLY' ? 'rozliczenie roczne' : 'rozliczenie miesięczne') : 'Bezpłatne') + '</dd>' + renew + '</dl>' + cycleRow +
+    (sub ? '<div class="acts">' + (sub.cancelAtEnd ? '<button class="btn" id="undoCancel">Cofnij wypowiedzenie</button>' : '<button class="btn danger" id="cancelPlan">WYPOWIEDZENIE</button>') + tip + '</div>' : member ? '<p class="sm mute">Twoje konto należy do firmy. O dostęp PRO prosisz administratora firmy.</p>' : '<div class="acts"><a class="btn pri" href="#cennik">Zobacz plany</a></div>') + '</div>' +
+    '<div class="card"><h2>' + ic('doc') + 'Co daje każdy plan</h2>' + planTable(u) + '</div></div>' +
+    '<div class="card" style="margin-top:16px"><h2>' + ic('card') + 'Historia rozliczeń</h2>' + (trx.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Opis</th><th class="num">Kwota</th><th>Numer faktury</th><th>Faktura</th></tr></thead><tbody>' + trx.map(t => '<tr><td data-l="Data">' + fmt(t.at) + '</td><td data-l="Opis">' + esc(t.desc) + '</td><td class="num" data-l="Kwota">' + money(t.amount) + '</td><td data-l="Numer">' + esc(t.invoiceNo || '—') + '</td><td data-l="Faktura">' + (inv.has(t.id) ? '<button class="btn sm" data-inv="' + t.id + '">' + ic('download') + 'Pobierz</button>' : '<span class="sm mute">starsza niż 6 mies.</span>') + '</td></tr>').join('') + '</tbody></table></div><p class="sm mute">Faktury z ostatniego półrocza możesz pobrać w każdej chwili. W prototypie to dokumenty demonstracyjne (HTML do wydruku lub zapisu jako PDF).</p>' : emptyState('card', member ? 'Rozliczeniami zajmuje się administrator Twojej firmy.' : 'Brak rozliczeń. Konto BASIC jest bezpłatne.')) + '</div>';
+};
+BIND.abonament = () => {
+  view.querySelectorAll('[data-nc]').forEach(b => b.onclick = () => run(() => K.setNextCycle(b.dataset.nc), b.dataset.nc === 'YEARLY' ? 'Od następnego przedłużenia: rozliczenie roczne.' : 'Od następnego przedłużenia: rozliczenie miesięczne.'));
+  const cp = $('#cancelPlan'); if (cp) cp.onclick = () => openModal('<h2 id="mTitle">Wypowiedzieć plan?</h2><p>Plan działa do końca opłaconego okresu (' + fmt(K.activeSub(K.currentUser().id).nextBill) + '). Potem konto wróci do BASIC. Zapisane efekty zostają. Wypowiedzenie możesz cofnąć do tego dnia.</p><div class="acts"><button class="btn danger" id="ok">Wypowiedz plan</button><button class="btn" data-close>Anuluj</button></div>', m => m.querySelector('#ok').onclick = () => { run(() => K.cancelPlan(), 'Plan wypowiedziany.'); closeModal(); render(); });
+  const uc = $('#undoCancel'); if (uc) uc.onclick = () => run(() => K.undoCancel(), 'Cofnięto wypowiedzenie.');
+  view.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { const html = run(() => K.invoiceHtml(b.dataset.inv)); if (!html) return; const t = K.myInvoices().find(x => x.id === b.dataset.inv); download(new Blob([html], { type: 'text/html' }), 'faktura-' + t.invoiceNo.replace(/\//g, '-') + '.html'); toast('Pobrano fakturę demonstracyjną.'); });
 };
 
-/* ---------- USTAWIENIA ---------- */
-VIEWS.ustawienia = u => '<div class="vhead"><div><h1>Ustawienia</h1><p>Dane profilu. W wersji demonstracyjnej hasło nie jest zapisywane ani sprawdzane.</p></div></div>' +
-  '<div class="g2"><div class="card"><h2>' + ic('user') + 'Profil</h2><div class="f"><label for="pn">Nazwa użytkownika</label><input id="pn" value="' + esc(u.name) + '" maxlength="80"></div><div class="f"><label for="pe">E-mail</label><input id="pe" type="email" value="' + esc(u.email) + '"></div><p class="err" id="perr"></p><div class="acts"><button class="btn pri" id="psave">Zapisz zmiany</button></div></div>' +
-  '<div class="card"><h2>' + ic('out') + 'Sesja</h2><dl class="dl"><dt>ID konta</dt><dd>' + esc(u.id) + '</dd><dt>Konto od</dt><dd>' + fmt(u.createdAt) + '</dd></dl><button class="btn" id="logout">' + ic('out') + 'Wyloguj się</button></div></div>';
-BIND.ustawienia = () => {
-  $('#psave').onclick = () => { try { K.updateProfile({ name: $('#pn').value, email: $('#pe').value }); toast('Zapisano.'); } catch (e) { $('#perr').textContent = e.message; } };
+/* ---------- USTAWIENIA KONTA ---------- */
+VIEWS.ustawienia = u => {
+  const p = u.profile || {};
+  return '<div class="vhead"><div><h1>Ustawienia konta</h1><p>Dane konta, awatar, e-mail i hasło. W wersji demonstracyjnej hasło nie jest zapisywane.</p></div><a class="btn" href="#pulpit">← Pulpit</a></div><div class="g2">' +
+    '<div class="card"><h2>' + ic('camera') + 'Awatar</h2><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">' + U.avatar(u, 96) + '<div><label class="btn" for="avf">' + ic('camera') + 'Wgraj własny awatar</label><input type="file" id="avf" accept="image/png,image/jpeg,image/webp" hidden>' + (u.avatar ? '<button class="btn sm danger" id="avdel" style="margin-left:6px">Usuń</button>' : '') + '<p class="sm mute" style="margin:8px 0 0">PNG, JPG lub WEBP. Obrazek przytniemy do kwadratu.</p></div></div>' +
+    '<dl class="dl" style="margin-top:18px"><dt>Numer konta (ID)</dt><dd class="uidl">' + esc(u.publicId) + '</dd><dt></dt><dd class="sm mute" style="font-weight:400">Nadany przy zakładaniu konta. Nie zmienia się.</dd><dt>Konto od</dt><dd>' + fmt(u.createdAt) + '</dd></dl></div>' +
+    '<div class="card"><h2>' + ic('user') + 'Dane</h2><div class="f"><label for="pn">Nazwa użytkownika (login)</label><input id="pn" value="' + esc(u.name) + '" maxlength="80"></div>' +
+    '<div class="g2" style="gap:12px"><div class="f"><label for="pf">Imię</label><input id="pf" autocomplete="given-name" value="' + esc(p.firstName || '') + '"></div><div class="f"><label for="pl">Nazwisko</label><input id="pl" autocomplete="family-name" value="' + esc(p.lastName || '') + '"></div></div>' +
+    '<div class="f"><label for="pc">Nazwa firmy</label><input id="pc" autocomplete="organization" value="' + esc(p.company || '') + '"></div>' +
+    '<div class="f"><label for="pt">Numer telefonu</label><input id="pt" type="tel" autocomplete="tel" value="' + esc(p.phone || '') + '" placeholder="+48 600 000 000"></div><div class="seg" role="radiogroup" aria-label="Rodzaj numeru" style="margin:-4px 0 14px"><button type="button" role="radio" data-pt="private" aria-pressed="' + (p.phoneType !== 'business') + '" aria-checked="' + (p.phoneType !== 'business') + '">Prywatny</button><button type="button" role="radio" data-pt="business" aria-pressed="' + (p.phoneType === 'business') + '" aria-checked="' + (p.phoneType === 'business') + '">Służbowy</button></div>' +
+    '<p class="err" id="perr"></p><button class="btn pri" id="psave">Zapisz dane</button></div>' +
+    '<div class="card"><h2>' + ic('mail') + 'Adres e-mail</h2><dl class="dl"><dt>Obecny</dt><dd>' + esc(u.email) + '</dd></dl><div class="f"><label for="ne">Nowy adres e-mail</label><input id="ne" type="email" autocomplete="email"></div><p class="err" id="eerr"></p><button class="btn" id="esave">Zmień e-mail</button></div>' +
+    '<div class="card"><h2>' + ic('lock') + 'Hasło</h2><div class="f"><label for="po">Obecne hasło</label><input id="po" type="password" autocomplete="current-password"></div><div class="f"><label for="pw1">Nowe hasło</label><input id="pw1" type="password" autocomplete="new-password"><span class="sm mute">Min. 8 znaków.</span></div><div class="f"><label for="pw2">Powtórz nowe hasło</label><input id="pw2" type="password" autocomplete="new-password"></div><p class="err" id="werr"></p><button class="btn" id="wsave">Zmień hasło</button>' + (u.passwordChangedAt ? '<p class="sm mute">Ostatnia zmiana: ' + fmt(u.passwordChangedAt, true) + '</p>' : '') + '</div>' +
+    '<div class="card"><h2>' + ic('out') + 'Sesja</h2>' + (() => { const si = K.sessionInfo(); return si ? '<p class="sm">' + (si.persist ? 'Nie wylogowujemy Cię automatycznie na tym urządzeniu.' : 'Wylogujemy Cię po ' + si.idleMinutes + ' minutach bezczynności.') + '</p>' : ''; })() + '<button class="btn" id="logout" style="color:#991B1B;border-color:#991B1B">' + ic('out') + 'Wyloguj się</button></div></div>';
+};
+BIND.ustawienia = u => {
+  let ptype = (u.profile && u.profile.phoneType) || 'private';
+  view.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ptype = b.dataset.pt; view.querySelectorAll('[data-pt]').forEach(x => { const on = x.dataset.pt === ptype; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); });
+  $('#psave').onclick = () => { try { K.updateProfileFull({ name: $('#pn').value, firstName: $('#pf').value, lastName: $('#pl').value, company: $('#pc').value, phone: $('#pt').value, phoneType: ptype }); toast('Zapisano dane.'); } catch (e) { $('#perr').textContent = e.message; } };
+  $('#esave').onclick = () => { try { K.changeEmail($('#ne').value); toast('Zmieniono adres e-mail.'); } catch (e) { $('#eerr').textContent = e.message; } };
+  $('#wsave').onclick = () => { try { K.changePassword($('#po').value, $('#pw1').value, $('#pw2').value); toast('Zmieniono hasło.'); } catch (e) { $('#werr').textContent = e.message; } };
   $('#logout').onclick = () => { K.logout(); location.hash = '#katalog'; toast('Wylogowano.'); };
+  const del = $('#avdel'); if (del) del.onclick = () => run(() => K.setAvatar(null), 'Usunięto awatar.');
+  $('#avf').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast('Wybierz plik PNG, JPG lub WEBP.', true); return; }
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const S = 160, cv = document.createElement('canvas'); cv.width = cv.height = S; const s = Math.min(img.width, img.height), x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, S, S); URL.revokeObjectURL(url); run(() => K.setAvatar(cv.toDataURL('image/jpeg', .86)), 'Zmieniono awatar.'); };
+    img.onerror = () => toast('Nie udało się odczytać obrazka.', true);
+    img.src = url;
+  };
 };
 
 /* ---------- CENNIK ---------- */
 VIEWS.cennik = u => {
-  const c = K.config(), y = ui.cycle === 'YEARLY', disc = 1 - c.ANNUAL_DISCOUNT_PERCENT / 100;
-  const plus = y ? money(c.PLUS_TOOL_YEARLY_PRICE * disc) + '<small> / rok za narzędzie</small>' : money(c.PLUS_TOOL_MONTHLY_PRICE) + '<small> / mies. za narzędzie</small>';
-  const pro = y ? money(c.PRO_YEARLY_PRICE * disc) + '<small> / rok</small>' : money(c.PRO_MONTHLY_PRICE) + '<small> / mies.</small>';
-  const rows = [['Wszystkie narzędzia BASIC', '✓', '✓', '✓', '✓'], ['Zapisywanie i edycja wyników', '✓', '✓', '✓', '✓'], ['Zapowiedzi i powiadomienia o premierach', '✓', '✓', '✓', '✓'], ['Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni', '✓', '✓', 'pełny dostęp', 'pełny dostęp'], ['Narzędzia PRO', '—', 'wybrane', 'wszystkie', 'wszystkie + licencje dla zespołu'], ['Nowe narzędzia PRO po premierze', '—', 'do dokupienia', 'w cenie', 'w cenie'], ['Subkonta dla pracowników', '—', '—', '—', 'bezpłatne'], ['Rozliczenie', '—', 'miesięczne lub roczne', 'miesięczne lub roczne', 'miesięczne']];
-  return '<div class="vhead"><div><h1>Cennik</h1><p>Nie sprzedajemy dostępu do podstawowych narzędzi. Płacisz tylko za rozszerzone możliwości PRO.</p></div><div class="seg" role="group" aria-label="Rozliczenie"><button data-cy="MONTHLY" aria-pressed="' + !y + '">Miesięcznie</button><button data-cy="YEARLY" aria-pressed="' + y + '">Rocznie</button></div></div>' +
+  const c = K.config(), y = ui.cycle === 'YEARLY', sub = u ? K.activeSub(u.id) : null, cur = !u ? 'GUEST' : u.orgRole === 'BUSINESS_MEMBER' ? 'MEMBER' : sub ? sub.plan : 'BASIC';
+  const plus = y ? money(K.planPrice('PLUS', 'YEARLY', 1)) + '<small>/ rok za narzędzie <s>' + money(c.PLUS_TOOL_YEARLY_PRICE) + '</s></small>' : money(c.PLUS_TOOL_MONTHLY_PRICE) + '<small>/ mies. za narzędzie</small>';
+  const pro = y ? money(K.planPrice('PRO', 'YEARLY')) + '<small>/ rok <s>' + money(c.PRO_YEARLY_PRICE) + '</s></small>' : money(c.PRO_MONTHLY_PRICE) + '<small>/ mies.</small>';
+  const mine = p => '<span class="mjbs">' + bd(p, { text: 'TWÓJ PLAN' }) + '</span>';
+  const go = (p, cls) => cur === 'MEMBER' ? '<span class="sm mute">Konto należy do firmy – PRO przydziela administrator.</span>' : cur === p ? (p === 'PLUS' ? mine(p) + '<a class="btn" href="#platnosc-plus">DODAJ NARZĘDZIA</a>' : mine(p)) : (cur === 'BUSINESS' && p === 'PRO') ? '<span class="sm">W cenie konta firmowego.</span>' : '<a class="btn ' + cls + '" href="' + (p === 'BUSINESS' && cur === 'GUEST' ? '#rejestracja-firma' : '#platnosc-' + p.toLowerCase()) + '">' + (RANK[p] > (RANK[cur] || 0) ? 'ULEPSZ' : 'ZMIEŃ PLAN') + '</a>';
+  return '<div class="vhead"><div><h1>Cennik</h1><p>Nie sprzedajemy dostępu do podstawowych narzędzi. Płacisz tylko za rozszerzone możliwości PRO.</p></div><div class="seg" role="group" aria-label="Rozliczenie"><button data-cy="MONTHLY" aria-pressed="' + !y + '">Miesięcznie</button><button data-cy="YEARLY" aria-pressed="' + y + '">Rocznie <span class="disc">−' + c.ANNUAL_DISCOUNT_PERCENT + '%</span></button></div></div>' +
     '<div class="plans">' +
-    '<div class="card plan">' + bd('BASIC', { big: true }) + '<div class="price">' + money(c.BASIC_PRICE) + '</div><p class="mute" style="margin:0">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><ul><li>Wszystkie narzędzia BASIC</li><li>Zapisywanie i edycja wyników</li><li>Zapowiedzi nowości</li><li>Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>' + (u ? '<span class="sm mute">Masz już konto.</span>' : '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>') + '</div>' +
-    '<div class="card plan">' + bd('PLUS', { big: true }) + '<div class="price">' + plus + '</div><p class="mute" style="margin:0">Wybieraj, czego potrzebujesz.</p><ul><li>Wszystko z BASIC</li><li>Sam wybierasz narzędzia PRO</li><li>Elastyczny abonament</li></ul><span class="sm mute">Konfigurator i zakup: etap 2 prototypu.</span></div>' +
-    '<div class="card plan pro">' + bd('PRO', { big: true }) + '<div class="price">' + pro + '</div><p style="margin:0;opacity:.75">Pełny dostęp. Pełne możliwości.</p><ul><li>Wszystko z BASIC</li><li>Wszystkie narzędzia PRO</li><li>Także przyszłe narzędzia PRO</li></ul><span class="sm" style="opacity:.75">Zakup: etap 2 prototypu.</span></div>' +
-    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small> / mies. konto firmy</small></div><p class="mute" style="margin:0">+ ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję PRO przydzieloną pracownikowi. Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia</li></ul>' + (u ? '<span class="sm mute">Firma z istniejącego konta: etap 4 prototypu.</span>' : '<a class="btn pri" href="#rejestracja-firma">UTWÓRZ KONTO BUSINESS</a>') + '</div>' +
-    '</div><div class="card" style="margin-top:16px"><h2>Porównanie</h2><div class="scroll"><table><thead><tr><th>Funkcja</th><th>BASIC</th><th>PLUS</th><th>PRO</th><th>BUSINESS</th></tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((x, i) => i ? '<td>' + x + '</td>' : '<td><b>' + x + '</b></td>').join('') + '</tr>').join('') + '</tbody></table></div><p class="sm mute">Ceny w PLN. Rabat roczny: ' + c.ANNUAL_DISCOUNT_PERCENT + '%. Ceny są przykładowe i można je zmienić w jednym miejscu konfiguracji.</p></div>';
+    '<div class="card plan">' + bd('BASIC', { big: true }) + '<div class="price">' + money(c.BASIC_PRICE) + '<small>na zawsze</small></div><p class="mute" style="margin:0">Zacznij bezpłatnie. Zapisuj, rozwijaj i odkrywaj więcej.</p><ul><li>Wszystkie narzędzia BASIC</li><li>Zapisywanie i edycja efektów</li><li>Powiadomienia o nowościach</li><li>Test nowych narzędzi PRO przez ' + c.TRIAL_DURATION_DAYS + ' dni</li></ul>' + (cur === 'GUEST' ? '<a class="btn pri" href="#rejestracja">ZAŁÓŻ BEZPŁATNE KONTO</a>' : cur === 'BASIC' ? mine('BASIC') : '') + '</div>' +
+    '<div class="card plan">' + bd('PLUS', { big: true }) + '<div class="price">' + plus + '</div><p class="mute" style="margin:0">Wybieraj, czego potrzebujesz.</p><ul><li>Wszystko z BASIC</li><li>Sam wybierasz narzędzia PRO</li><li>Elastyczny abonament</li></ul>' + go('PLUS', 'pri') + '</div>' +
+    '<div class="card plan pro">' + bd('PRO', { big: true }) + '<div class="price">' + pro + '</div><p style="margin:0;opacity:.75">Pełny dostęp. Pełne możliwości.</p><ul><li>Wszystko z BASIC</li><li>Wszystkie narzędzia PRO</li><li>Także przyszłe narzędzia PRO</li></ul>' + go('PRO', 'shine') + '</div>' +
+    '<div class="card plan biz">' + bd('BUSINESS', { big: true }) + '<div class="price">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + '<small>/ mies. konto firmy + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za licencję pracownika</small></div><p class="mute" style="margin:0">Zarządzaj możliwościami swojego zespołu.</p><ul><li>Pełny PRO dla administratora</li><li>Bezpłatne subkonta</li><li>Licencje dla wybranych osób</li><li>Centralne rozliczenia (miesięczne)</li></ul>' + go('BUSINESS', 'pri') + '</div>' +
+    '</div><div class="card" style="margin-top:16px"><h2>Porównanie</h2>' + planTable(u) + '<p class="sm mute">Ceny w PLN, przykładowe. Rabat przy rozliczeniu rocznym: ' + c.ANNUAL_DISCOUNT_PERCENT + '% (PLUS i PRO). BUSINESS rozliczany miesięcznie.</p></div>';
 };
 BIND.cennik = () => view.querySelectorAll('[data-cy]').forEach(b => b.onclick = () => { ui.cycle = b.dataset.cy; render(); });
+
+/* ---------- PŁATNOŚĆ (prototyp) ---------- */
+function checkout(plan) {
+  return u => {
+    const c = K.config();
+    if (!u) { try { sessionStorage.setItem(ORDER, plan.toLowerCase()); } catch (e) {} return '<div class="card">' + emptyState('user', 'Aby kupić plan ' + plan + ', najpierw załóż bezpłatne konto albo zaloguj się. Zapamiętamy Twój wybór.', '<div class="acts"><a class="btn pri" href="#' + (plan === 'BUSINESS' ? 'rejestracja-firma' : 'rejestracja') + '">ZAŁÓŻ KONTO</a><a class="btn" href="#logowanie">Zaloguj się</a></div>') + '</div>'; }
+    if (u.orgRole === 'BUSINESS_MEMBER') return '<div class="card">' + emptyState('member', 'Twoje konto należy do firmy. O dostęp PRO poproś administratora firmy.', '<a class="btn" href="#abonament">Mój abonament</a>') + '</div>';
+    const sub = K.activeSub(u.id), addMode = plan === 'PLUS' && sub && sub.plan === 'PLUS';
+    if (sub && sub.plan === plan && !addMode) return '<div class="card">' + emptyState('check', 'Masz już plan ' + plan + '.', '<a class="btn" href="#abonament">Mój abonament</a>') + '</div>';
+    if (plan === 'PRO' && sub && sub.plan === 'BUSINESS') return '<div class="card">' + emptyState('business', 'Jako administrator firmy masz już pełny dostęp PRO.', '<a class="btn" href="#abonament">Mój abonament</a>') + '</div>';
+    const cycle = plan === 'BUSINESS' ? 'MONTHLY' : addMode ? sub.cycle : ui.payCycle;
+    const owned = K.myLicenses().filter(l => l.source === 'INDIVIDUAL_LICENSE' && l.status === 'ACTIVE').map(l => l.toolId);
+    const tools = K.publishedTools();
+    if (!ui.payTools) ui.payTools = [];
+    ui.payTools = ui.payTools.filter(id => tools.some(t => t.id === id) && !owned.includes(id));
+    const n = ui.payTools.length;
+    let left = '', lines = [], total = 0, msg = '';
+    if (plan === 'PLUS') {
+      left = '<h2>' + ic('plus') + (addMode ? 'Dodaj narzędzia do planu PLUS' : 'Wybierz narzędzia PRO') + '</h2><p class="sm mute">' + money(c.PLUS_TOOL_MONTHLY_PRICE) + ' miesięcznie za każde narzędzie. Pozostałe zostają w wersji BASIC.</p><div class="ptools">' + tools.map(t => {
+        const has = owned.includes(t.id), grant = K.access(u, t.id).sources.some(s => s.type === 'ADMIN_GRANT');
+        return '<label class="ptool' + (has ? ' dis' : '') + '"><input type="checkbox" data-pt="' + t.id + '"' + (has || ui.payTools.includes(t.id) ? ' checked' : '') + (has ? ' disabled' : '') + '>' + toolIcon(t.id) + '<span><b>' + esc(t.name) + '</b><small>' + (has ? 'masz już w PLUS' : grant ? 'masz bezpłatny dostęp ADMIN GRANT – nie musisz kupować' : money(c.PLUS_TOOL_MONTHLY_PRICE) + ' / mies.') + '</small></span></label>';
+      }).join('') + '</div>';
+      total = K.planPrice('PLUS', cycle, n);
+      lines.push(['Narzędzia PRO × ' + n, money(total)]);
+      const all = addMode ? owned.length + n : n;
+      if (!n) msg = addMode ? 'Zaznacz narzędzie, które chcesz dodać.' : 'Nie wybrałeś żadnego narzędzia. Wszystkie narzędzia BASIC masz za darmo na koncie BASIC.';
+      else if (all * c.PLUS_TOOL_MONTHLY_PRICE === c.PRO_MONTHLY_PRICE) msg = 'Twój pakiet PLUS kosztuje ' + money(c.PRO_MONTHLY_PRICE) + ' miesięcznie. W tej samej cenie możesz uzyskać dostęp do wszystkich narzędzi PRO.';
+      else if (all * c.PLUS_TOOL_MONTHLY_PRICE > c.PRO_MONTHLY_PRICE) { const d = all * c.PLUS_TOOL_MONTHLY_PRICE - c.PRO_MONTHLY_PRICE; msg = all + ' narzędzi w PLUS = ' + money(all * c.PLUS_TOOL_MONTHLY_PRICE) + ' miesięcznie, PRO = ' + money(c.PRO_MONTHLY_PRICE) + '. Różnica: ' + money(d) + ' miesięcznie, czyli ' + money(d * 12) + ' rocznie przy niezmienionych cenach.'; }
+    } else if (plan === 'PRO') {
+      left = '<h2>' + ic('pro') + 'Plan PRO</h2><ul><li>Wszystkie narzędzia PRO</li><li>Nowe narzędzia PRO od dnia premiery</li><li>Jedna opłata, bez licencji na pojedyncze narzędzia</li></ul>' + (sub && sub.plan === 'PLUS' ? '<div class="infobox sm">Plan PLUS zostanie zastąpiony planem PRO od razu. Nie płacisz za oba plany jednocześnie.</div>' : '');
+      total = K.planPrice('PRO', cycle); lines.push(['Plan PRO', money(total)]);
+    } else {
+      const org = u.orgId ? K.org(u.orgId) : null;
+      left = '<h2>' + ic('business') + 'Konto firmowe BUSINESS</h2><p class="sm">' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' miesięcznie za konto firmy z pełnym PRO dla Ciebie. Pracownikom zakładasz bezpłatne subkonta i przydzielasz licencje PRO po ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' miesięcznie (panel firmy: etap 4).</p>' +
+        (org ? '<dl class="dl"><dt>Firma</dt><dd>' + esc(org.name) + '</dd></dl>' : '<div class="f"><label for="payco">Nazwa firmy</label><input id="payco" autocomplete="organization" value="' + esc(ui.payCo != null ? ui.payCo : (u.profile && u.profile.company) || '') + '"></div>') +
+        (sub && sub.plan !== 'BUSINESS' ? '<div class="infobox sm">Twój obecny plan ' + sub.plan + ' zostanie zastąpiony. Nie płacisz za oba.</div>' : '');
+      total = c.BUSINESS_ADMIN_MONTHLY_PRICE + c.BUSINESS_BASE_MONTHLY_PRICE; lines.push(['Konto firmy', money(total)], ['Licencje pracowników', '0 × ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE)]);
+    }
+    const per = cycle === 'YEARLY' ? ' / rok' : ' / mies.';
+    return '<div class="vhead"><div><h1>Płatność</h1><p>Tryb demonstracyjny: płatność zostanie zasymulowana, nic nie zostanie pobrane i nie podajesz danych karty.</p></div><a class="btn" href="#cennik">← Cennik</a></div>' +
+      '<div class="pay"><div class="card">' + left + (plan !== 'BUSINESS' && !addMode ? '<h3 class="sech">Rozliczenie</h3><div class="seg" role="group" aria-label="Rozliczenie"><button data-pc="MONTHLY" aria-pressed="' + (cycle === 'MONTHLY') + '">Miesięcznie</button><button data-pc="YEARLY" aria-pressed="' + (cycle === 'YEARLY') + '">Rocznie <span class="disc">−' + c.ANNUAL_DISCOUNT_PERCENT + '%</span></button></div>' : '') + '</div>' +
+      '<div class="card sumc"><h2>' + ic('card') + 'Podsumowanie</h2><table><tbody>' + lines.map(l => '<tr><td>' + l[0] + '</td><td class="num">' + l[1] + '</td></tr>').join('') + '<tr class="tot"><td>Razem</td><td class="num">' + money(total) + per + '</td></tr></tbody></table>' +
+      (msg ? '<div class="infobox sm">' + esc(msg) + '</div>' : '') +
+      '<p class="sm mute">Przedłużenie automatycznie co ' + (cycle === 'YEARLY' ? '365' : '30') + ' dni od zakupu. Wypowiedzieć możesz w każdej chwili.</p>' +
+      '<div class="f"><span class="lab">Metoda płatności (symulacja)</span><div class="seg" role="radiogroup" aria-label="Metoda płatności">' + ['BLIK', 'Karta', 'Przelew'].map((x, i) => '<button type="button" role="radio" data-pm="' + x + '" aria-pressed="' + ((ui.payMethod || 'BLIK') === x) + '" aria-checked="' + ((ui.payMethod || 'BLIK') === x) + '">' + x + '</button>').join('') + '</div></div>' +
+      '<p class="err" id="payerr"></p><button class="btn pri" id="payGo" style="width:100%"' + (plan === 'PLUS' && !n ? ' disabled' : '') + '>ZAPŁAĆ ' + money(total) + '</button>' +
+      (plan === 'PLUS' && (addMode ? owned.length + n : n) >= 3 ? '<a class="btn shine" href="#platnosc-pro" style="width:100%;margin-top:8px">WYBIERZ PEŁNY ABONAMENT PRO – ' + money(c.PRO_MONTHLY_PRICE).toUpperCase() + '/MSC</a>' : '') + '</div></div>';
+  };
+}
+['plus', 'pro', 'business'].forEach(p => {
+  VIEWS['platnosc-' + p] = checkout(p.toUpperCase());
+  BIND['platnosc-' + p] = u => {
+    if (!u) return;
+    view.querySelectorAll('[data-pt]').forEach(i => i.onchange = () => { const id = i.dataset.pt; ui.payTools = i.checked ? [...new Set([...(ui.payTools || []), id])] : (ui.payTools || []).filter(x => x !== id); render(); });
+    view.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { ui.payCycle = b.dataset.pc; render(); });
+    view.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { ui.payMethod = b.dataset.pm; view.querySelectorAll('[data-pm]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.setAttribute('aria-checked', x === b); }); });
+    const co = $('#payco'); if (co) co.oninput = () => { ui.payCo = co.value; };
+    const go = $('#payGo'); if (go) go.onclick = () => {
+      if (go.disabled) return; go.disabled = true; go.textContent = 'Przetwarzanie płatności…';
+      setTimeout(() => {
+        try { K.purchase({ plan: p.toUpperCase(), tools: ui.payTools, cycle: ui.payCycle, company: co ? co.value : '' }); ui.payTools = []; ui.payCo = null; location.hash = '#abonament'; toast('Płatność zasymulowana. Plan ' + p.toUpperCase() + ' jest aktywny.'); }
+        catch (e) { $('#payerr').textContent = e.message; go.disabled = false; go.textContent = 'ZAPŁAĆ'; }
+      }, 700);
+    };
+  };
+});
 
 /* ---------- REJESTRACJA I LOGOWANIE ---------- */
 VIEWS.rejestracja = () => {
@@ -472,7 +705,7 @@ VIEWS.rejestracja = () => {
     '<div class="f" id="fCo"' + (biz ? '' : ' hidden') + '><label for="rc">Nazwa firmy</label><input id="rc" autocomplete="organization" maxlength="120"></div>' +
     '<div class="f"><label for="rn">Nazwa użytkownika</label><input id="rn" autocomplete="username" maxlength="80" required></div><div class="f"><label for="re">Adres e-mail</label><input id="re" type="email" autocomplete="email" required></div><div class="f"><label for="rp">Hasło</label><input id="rp" type="password" autocomplete="new-password" required><span class="sm mute">Min. 8 znaków. Wersja demo nie zapisuje hasła.</span></div>' +
     '<div class="infobox sm" id="bizInfo"' + (biz ? '' : ' hidden') + '>Koszt: <b>' + money(c.BUSINESS_ADMIN_MONTHLY_PRICE) + ' / mies.</b> + ' + money(c.BUSINESS_TOOL_LICENSE_MONTHLY_PRICE) + ' / mies. za każdą licencję pracownika. Tryb demonstracyjny: płatność jest symulowana, nic nie zostanie pobrane.</div>' +
-    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit" id="rgo">' + (biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO') + '</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
+    '<label class="chk"><input type="checkbox" id="rt">Akceptuję regulamin (przykładowy)</label><label class="chk"><input type="checkbox" id="rstay">Nie wylogowuj mnie</label><p class="err" id="rerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit" id="rgo">' + (biz ? 'UTWÓRZ KONTO BUSINESS' : 'ZAŁÓŻ BEZPŁATNE KONTO') + '</button><a class="btn" href="#logowanie">Mam już konto</a></div></form></div>';
 };
 VIEWS['rejestracja-firma'] = () => { ui.regKind = 'business'; return VIEWS.rejestracja(); };
 BIND.rejestracja = () => {
@@ -489,17 +722,26 @@ BIND.rejestracja = () => {
     e.preventDefault(); const btn = $('#rgo'); if (btn.disabled) return; btn.disabled = true;
     try {
       const biz = ui.regKind === 'business';
-      const r = K.register({ kind: biz ? 'business' : 'individual', company: biz ? $('#rc').value : '', name: $('#rn').value, email: $('#re').value, password: $('#rp').value, terms: $('#rt').checked });
+      const r = K.register({ kind: biz ? 'business' : 'individual', company: biz ? $('#rc').value : '', name: $('#rn').value, email: $('#re').value, password: $('#rp').value, terms: $('#rt').checked, stay: $('#rstay').checked });
       ui.regKind = 'individual';
-      location.hash = '#' + (r.savedResult ? 'wyniki' : 'pulpit');
+      afterLogin(r.savedResult ? 'efekty' : 'pulpit');
       toast(r.savedResult ? 'Konto gotowe. Zapisaliśmy Twój wynik: „' + r.savedResult.name + '”.' : biz ? 'Konto BUSINESS gotowe. Płatność zasymulowana, jesteś administratorem firmy.' : 'Konto BASIC gotowe. Jesteś zalogowany.');
     } catch (x) { $('#rerr').textContent = x.message; btn.disabled = false; }
   };
 };
 BIND['rejestracja-firma'] = BIND.rejestracja;
-VIEWS.logowanie = () => '<div class="g2"><div><h1>Zaloguj się</h1><p class="mute">Wersja demonstracyjna: logujesz się samym adresem e-mail. Gotowe konta przykładowe znajdziesz w centrum testowania.</p></div>' +
-  '<form class="card" id="log" novalidate><div class="f"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email" placeholder="np. jan@example.com"></div><div class="f"><label for="lp">Hasło</label><input id="lp" type="password" autocomplete="current-password"><span class="sm mute">Nie jest sprawdzane w wersji demo.</span></div><p class="err" id="lerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit">Zaloguj</button><a class="btn" href="#rejestracja">Załóż konto</a></div></form></div>';
-BIND.logowanie = () => { $('#log').onsubmit = e => { e.preventDefault(); try { const u = K.login($('#le').value); const p = K.consumePending(); location.hash = p ? '#wyniki' : '#pulpit'; toast('Witaj, ' + u.name + (p ? '. Zapisaliśmy Twój wynik.' : '.')); } catch (x) { $('#lerr').textContent = x.message; } }; };
+VIEWS.logowanie = () => {
+  const rem = K.rememberedLogin(), exp = K.wasExpired(), mins = K.config().SESSION_IDLE_MINUTES;
+  return '<div class="g2"><div><h1>Zaloguj się</h1><p class="mute">Zaloguj się loginem (nazwą użytkownika) albo adresem e-mail. Gotowe konta przykładowe znajdziesz w centrum testowania.</p>' +
+    (exp ? '<div class="infobox">' + ic('info') + ' Wylogowaliśmy Cię po ' + mins + ' minutach bezczynności. Zaznacz „Nie wylogowuj mnie”, jeśli to Twój komputer.</div>' : '') + '</div>' +
+    '<form class="card" id="log" novalidate><div class="f"><label for="le">Login lub e-mail</label><input id="le" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="np. Jan Kowalski albo jan@example.com" value="' + esc(rem) + '"></div>' +
+    '<div class="f"><label for="lp">Hasło</label><input id="lp" name="password" type="password" autocomplete="current-password"><span class="sm mute">Wersja demo nie sprawdza hasła.</span></div>' +
+    '<label class="chk"><input type="checkbox" id="lrem"' + (rem ? ' checked' : '') + '>Zapamiętaj login i hasło</label>' +
+    '<label class="chk"><input type="checkbox" id="lstay">Nie wylogowuj mnie</label>' +
+    '<p class="sm mute" style="margin:4px 0 0">Login zapamiętamy na tym urządzeniu, a hasło zapisze menedżer haseł Twojej przeglądarki (zapytaj ją o to po zalogowaniu). Bez „Nie wylogowuj mnie” wylogujemy Cię po ' + mins + ' minutach bezczynności.</p>' +
+    '<p class="err" id="lerr" role="alert"></p><div class="acts"><button class="btn pri" type="submit">Zaloguj</button><a class="btn" href="#rejestracja">Załóż konto</a></div></form></div>';
+};
+BIND.logowanie = () => { const le = $('#le'); if (le.value) $('#lp').focus(); $('#log').onsubmit = e => { e.preventDefault(); try { const u = K.login(le.value, { remember: $('#lrem').checked, persist: $('#lstay').checked }); const p = K.consumePending(); afterLogin(p ? 'efekty' : 'pulpit'); toast('Witaj, ' + u.name + (p ? '. Zapisaliśmy Twój wynik.' : '.')); } catch (x) { $('#lerr').textContent = x.message; } }; };
 
 /* ---------- ADMINISTRACJA PLATFORMĄ ---------- */
 VIEWS.administracja = u => {
@@ -533,7 +775,7 @@ ADM.uzytkownicy = u => {
     '<select id="aStatus" aria-label="Status">' + opt([['', 'Status'], ['ACTIVE', 'Aktywne'], ['INACTIVE', 'Nieaktywne']], ui.aStatus) + '</select>' +
     '<select id="aOrg" aria-label="Organizacja">' + opt([['', 'Organizacja']].concat(orgs), ui.aOrg) + '</select></div>' +
     '<div class="scroll"><table class="stack"><thead><tr>' + th('id', 'ID konta') + th('name', 'Nazwa') + th('email', 'E-mail') + th('plan', 'Rodzaj konta') + th('role', 'Rola') + th('status', 'Status') + '<th>Operacje</th></tr></thead><tbody>' +
-    (page.length ? page.map(x => '<tr><td data-l="ID">' + esc(x.id) + '</td><td data-l="Nazwa"><b>' + esc(x.name) + '</b>' + (x.orgName ? '<br><span class="sm mute">' + esc(x.orgName) + '</span>' : '') + '</td><td data-l="E-mail">' + esc(x.email) + '</td><td data-l="Rodzaj">' + bd(x.accountLabel) + '</td><td data-l="Rola">' + (x.roleLabel === 'USER' ? 'USER' : bd(x.roleLabel)) + '</td><td data-l="Status">' + (x.status === 'ACTIVE' ? 'Aktywne' : 'Nieaktywne') + '</td><td data-l="Operacje">' + (x.protected ? '<span class="mjb" style="--bc:#991B1B">' + ic('lock') + '<span>CHRONIONE</span></span>' : x.id === u.id ? '<span class="sm mute">Twoje konto</span>' : '<button class="btn sm" data-manage="' + x.id + '">Zarządzaj</button>') + '</td></tr>').join('') : '<tr><td colspan="7">Brak kont dla tych filtrów.</td></tr>') +
+    (page.length ? page.map(x => '<tr><td data-l="ID">' + esc(x.id) + '<br><span class="sm mute">nr ' + esc(x.publicId || '—') + '</span></td><td data-l="Nazwa"><b>' + esc(x.name) + '</b>' + (x.orgName ? '<br><span class="sm mute">' + esc(x.orgName) + '</span>' : '') + '</td><td data-l="E-mail">' + esc(x.email) + '</td><td data-l="Rodzaj">' + bd(x.accountLabel) + '</td><td data-l="Rola">' + (x.roleLabel === 'USER' ? 'USER' : bd(x.roleLabel)) + '</td><td data-l="Status">' + (x.status === 'ACTIVE' ? 'Aktywne' : 'Nieaktywne') + '</td><td data-l="Operacje">' + (x.protected ? '<span class="mjb" style="--bc:#991B1B">' + ic('lock') + '<span>CHRONIONE</span></span>' : x.id === u.id ? '<span class="sm mute">Twoje konto</span>' : '<button class="btn sm" data-manage="' + x.id + '">Zarządzaj</button>') + '</td></tr>').join('') : '<tr><td colspan="7">Brak kont dla tych filtrów.</td></tr>') +
     '</tbody></table></div><div class="pager"><span class="sm mute">' + us.length + ' kont · strona ' + ui.aPage + ' z ' + pages + '</span><button class="btn sm" data-pg="-1"' + (ui.aPage <= 1 ? ' disabled' : '') + '>← Poprzednia</button><button class="btn sm" data-pg="1"' + (ui.aPage >= pages ? ' disabled' : '') + '>Następna →</button></div><p class="sm mute">Goście (GUEST) nie mają kont, więc nie ma ich na liście. „BUSINESS MEMBER” w kolumnie rodzaju konta to etykieta: technicznie to bezpłatne BASIC z członkostwem w organizacji.</p></div>';
 };
 ADM.usuniete = u => {

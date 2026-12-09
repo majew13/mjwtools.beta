@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var KEY = 'mjw-konto-demo-v1', SESSION = 'mjw-konto-sesja', PENDING = 'mjw-konto-oczekujacy', OPEN = 'mjw-konto-otworz';
+  var KEY = 'mjw-konto-demo-v2', FAV = 'mjwtools-ulubione', SESSION = 'mjw-konto-sesja', PENDING = 'mjw-konto-oczekujacy', OPEN = 'mjw-konto-otworz';
   var DAY = 864e5;
 
   /* ---------- CENNIK I PARAMETRY (jedyne miejsce z cenami) ---------- */
@@ -19,12 +19,13 @@
     BUSINESS_ADMIN_MONTHLY_PRICE: 15,        /* decyzja właściciela 9.12.2026: administrator BUSINESS płaci jak PRO */
     BUSINESS_MEMBER_MONTHLY_PRICE: 0,
     BUSINESS_TOOL_LICENSE_MONTHLY_PRICE: 2,
-    ANNUAL_DISCOUNT_PERCENT: 0,
+    ANNUAL_DISCOUNT_PERCENT: 10,          /* decyzja właściciela 9.12.2026: 10% rabatu przy rozliczeniu rocznym */
     TRIAL_PRICE: 0,
     TRIAL_DURATION_DAYS: 7,
     TRIAL_AVAILABILITY_DAYS: 30,
     NEW_BADGE_DAYS: 30,
-    ADMIN_GRANT_PRICE: 0
+    ADMIN_GRANT_PRICE: 0,
+    SESSION_IDLE_MINUTES: 30              /* bez „Nie wylogowuj mnie”: wylogowanie po 30 min bezczynności */
   };
 
   /* ---------- SŁOWNIKI ---------- */
@@ -55,17 +56,28 @@
   var S = null;
 
   function blank() {
-    return { v: 1, config: clone(DEFAULT_CONFIG), clockOffset: 0, seq: {}, users: [], orgs: [], memberships: [], subscriptions: [], licenses: [], trials: [],
+    return { v: 2, usage: {}, config: clone(DEFAULT_CONFIG), clockOffset: 0, seq: {}, users: [], orgs: [], memberships: [], subscriptions: [], licenses: [], trials: [],
       results: [], requests: [], notifications: [], transactions: [], audit: [], activity: [], tools: seedTools(), favTools: {}, follows: {}, updates: [] };
+  }
+  function newPublicId() {
+    /* stały, losowy, 6-cyfrowy numer konta; nie zmienia się nigdy */
+    for (var i = 0; i < 200; i++) {
+      var n;
+      try { var a = new Uint32Array(1); crypto.getRandomValues(a); n = a[0]; } catch (e) { n = Math.floor(Math.random() * 4294967295); }
+      var id = String(100000 + (n % 900000));
+      if (!S.users.some(function (u) { return u.publicId === id; })) return id;
+    }
+    fail('Nie udało się nadać numeru konta.');
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function nextId(prefix, pad) { S.seq[prefix] = (S.seq[prefix] || 0) + 1; return prefix + '-' + String(S.seq[prefix]).padStart(pad || 4, '0'); }
 
+  var DEMO_PID = ['520731', '184602', '739215', '406388', '961047', '275819', '843160', '317492', '658024', '129573', '594836'];
   function seed() {
     S = blank();
     var t0 = d('2026-12-01');
     function user(id, name, email, plan, role, extra) {
-      var u = Object.assign({ id: id, name: name, email: email, plan: plan, platformRole: role || ROLE.USER, status: 'ACTIVE', createdAt: t0, orgId: null, orgRole: ORG_ROLE.NONE, demo: true }, extra || {});
+      var u = Object.assign({ id: id, publicId: DEMO_PID[S.users.length], name: name, email: email, plan: plan, platformRole: role || ROLE.USER, status: 'ACTIVE', createdAt: t0, orgId: null, orgRole: ORG_ROLE.NONE, demo: true, profile: { firstName: '', lastName: '', company: '', phone: '', phoneType: 'private' }, avatar: null }, extra || {});
       S.users.push(u); return u;
     }
     user('OWNER-0001', 'Właściciel platformy', 'owner@example.com', PLAN.BASIC, ROLE.OWNER, { protected: true });
@@ -88,9 +100,16 @@
     });
 
     var now = nowMs();
-    S.subscriptions.push({ id: nextId('SUB'), userId: 'USR-0002', plan: PLAN.PLUS, cycle: 'MONTHLY', status: 'ACTIVE', start: t0, nextBill: now + 22 * DAY, cancelAtEnd: false });
-    S.subscriptions.push({ id: nextId('SUB'), userId: 'USR-0003', plan: PLAN.PRO, cycle: 'YEARLY', status: 'ACTIVE', start: t0, nextBill: now + 357 * DAY, cancelAtEnd: false });
-    S.subscriptions.push({ id: nextId('SUB'), userId: 'USR-0004', plan: PLAN.BUSINESS, cycle: 'MONTHLY', status: 'ACTIVE', start: t0, nextBill: now + 22 * DAY, cancelAtEnd: false, orgId: 'ORG-0001' });
+    /* abonamenty z historią: rozliczenia co 30 dni (rok = 365 dni) od daty zakupu */
+    function sub(userId, plan, cycle, daysAgo, orgId) {
+      var s = { id: nextId('SUB'), userId: userId, plan: plan, cycle: cycle, status: 'ACTIVE', start: now - daysAgo * DAY, cancelAtEnd: false, nextCycle: null, orgId: orgId || null };
+      var step = (cycle === 'YEARLY' ? 365 : 30) * DAY, t = s.start;
+      while (t <= now) { S.transactions.push({ id: nextId('TRX'), userId: userId, orgId: s.orgId, at: t, kind: t === s.start ? 'ZAKUP' : 'ROZLICZENIE', desc: (t === s.start ? 'Zakup ' : 'Odnowienie ') + plan + ' (' + (cycle === 'YEARLY' ? 'rok' : 'miesiąc') + ')', amount: 0, plan: plan, cycle: cycle, status: 'COMPLETED', demo: true, pending: true }); t += step; }
+      s.nextBill = t; S.subscriptions.push(s); return s;
+    }
+    sub('USR-0002', PLAN.PLUS, 'MONTHLY', 178);
+    sub('USR-0003', PLAN.PRO, 'YEARLY', 142);
+    sub('USR-0004', PLAN.BUSINESS, 'MONTHLY', 157, 'ORG-0001');
 
     function lic(userId, toolId, source, extra) {
       var p = S.config;
@@ -105,12 +124,21 @@
     lic('USR-0009', 'paleta', SRC.BUSINESS_LICENSE);
     lic('OWNER-0001', '*', SRC.ADMIN_GRANT, { grantedBy: 'SYSTEM', reason: 'Uprawnienie demonstracyjne konta właściciela (pełny dostęp PRO do testów)' });
 
+    S.transactions.forEach(function (t) { if (t.pending) { var s = S.subscriptions.find(function (x) { return x.userId === t.userId; }); t.amount = subscriptionCost(s); delete t.pending; } });
+    S.transactions.forEach(function (t) { t.invoiceNo = invoiceNo(t); });
+
     /* przykładowe wyniki: każdy użytkownik ma własne, niewidoczne dla innych */
     function res(owner, tool, name, input, text, days) {
       S.results.push({ id: nextId('RES'), ownerId: owner, toolId: tool, name: name, input: input, output: { text: text }, settings: {}, toolVersion: '2026.12', tier: 'BASIC', fav: false, createdAt: now - days * DAY, modifiedAt: now - days * DAY });
     }
     res('USR-0001', 'marza', 'Kubek ceramiczny – cena półkowa', { 'mjw-kalkulator-marzy': { mode: 'cena', typ: 'netto', wal: 'PLN', kt: 'nbp', kw: '', koszt: '12,50', dod: '1,20', cena: '24,99', proc: '', vat: '23', ilosc: '100' } }, 'Marża 45,2% · zysk 11,29 zł/szt.', 3);
     res('USR-0001', 'marza', 'Świeca sojowa', { 'mjw-kalkulator-marzy': { mode: 'marza', typ: 'netto', wal: 'PLN', kt: 'nbp', kw: '', koszt: '18', dod: '2', cena: '', proc: '40', vat: '23', ilosc: '50' } }, 'Cena netto 33,33 zł przy marży 40%', 1);
+    res('USR-0001', 'qr', 'Strona sklepu – naklejka na kartony', { qrgen2: { type: 'url', vals: { url: { url: 'https://example.com/sklep' } }, fg: '#000000', bg: '#FFFFFF', size: 1000 } }, 'Kod QR: link do strony sklepu', 5);
+    res('USR-0001', 'qr', 'Wizytówka – Jan Kowalski', { qrgen2: { type: 'vcard', vals: { vcard: { fn: 'Jan', ln: 'Kowalski', org: 'Przykładowy Sklep', title: 'Właściciel', tel: '+48 600 000 000', email: 'jan@example.com', web: 'https://example.com' } }, fg: '#1A1A1A', bg: '#FFFFFF', size: 1000 } }, 'Kod QR: wizytówka', 2);
+    res('USR-0001', 'ean', 'Kubek ceramiczny – EAN', { 'mjw-ean': { code: '590123412345' } }, 'EAN-13: 5901234123457', 6);
+    S.usage['USR-0001'] = { marza: now - DAY, qr: now - 2 * DAY, ean: now - 6 * DAY, waluty: now - 3 * DAY };
+    S.usage['USR-0002'] = { qr: now - 2 * DAY, marza: now - 5 * DAY };
+    S.usage['USR-0005'] = { marza: now - 4 * DAY };
     res('USR-0002', 'qr', 'QR na ulotkę sklepu', { qrgen2: { type: 'url', vals: { url: { url: 'https://example.com/sklep' } }, fg: '#000000', bg: '#FFFFFF', size: 1000 } }, 'Kod QR: link', 2);
     res('USR-0005', 'marza', 'Oferta dla hurtowni', { 'mjw-kalkulator-marzy': { mode: 'narzut', typ: 'netto', wal: 'PLN', kt: 'nbp', kw: '', koszt: '100', dod: '', cena: '', proc: '30', vat: '23', ilosc: '20' } }, 'Cena netto 130,00 zł przy narzucie 30%', 4);
 
@@ -119,6 +147,7 @@
       { id: 'UPD-0002', at: d('2026-11-25'), title: 'Nowe narzędzie: Paletowanie', body: 'Policz, ile kartonów zmieści się na europalecie, z wagą i ręcznym ułożeniem warstw.', toolId: 'paleta', kind: 'PREMIERA' },
       { id: 'UPD-0003', at: d('2026-12-08'), title: 'Kalkulator marży: waluta zakupu', body: 'Koszt zakupu można podać w walucie obcej, po kursie NBP albo własnym.', toolId: 'marza', kind: 'AKTUALIZACJA' }
     ];
+    S.users.forEach(function (u) { S.notifications.push({ id: nextId('NOT'), userId: u.id, at: u.createdAt, kind: 'MSG', title: 'Witaj w MJW Tools', body: 'Cieszymy się, że jesteś z nami. Zapisuj efekty pracy w narzędziach, wracaj do nich i edytuj je w dowolnym momencie. O nowych narzędziach dowiesz się tutaj jako pierwszy.', read: u.id !== 'USR-0005' }); });
     S.notifications.push({ id: nextId('NOT'), userId: 'USR-0005', at: now - DAY, title: 'Przydzielono licencję', body: 'Administrator organizacji przydzielił Ci PRO w narzędziu Kalkulator marży.', read: false });
     S.audit = [];
     persist();
@@ -126,7 +155,7 @@
 
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-    if (!S || S.v !== 1) seed();
+    if (!S || S.v !== 2) seed();
     if (!S.users.some(function (u) { return u.platformRole === ROLE.OWNER && u.status !== 'DELETED'; })) seed(); /* zawsze musi istnieć OWNER */
     tick();
     return S;
@@ -135,7 +164,7 @@
   var listeners = [];
   function onChange(fn) { listeners.push(fn); }
   function emit() { listeners.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } }); }
-  if (global.addEventListener) global.addEventListener('storage', function (e) { if (e.key === KEY || e.key === SESSION) { try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (x) {} emit(); } });
+  if (global.addEventListener) global.addEventListener('storage', function (e) { if (e.key === FAV) { emit(); return; } if (e.key === KEY || e.key === SESSION) { try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (x) {} emit(); } });
 
   /* ---------- ZEGAR DEMONSTRACYJNY ---------- */
   function nowMs() { return Date.now() + ((S && S.clockOffset) || 0); }
@@ -176,8 +205,9 @@
       while (s.status === 'ACTIVE' && s.nextBill <= now && guard++ < 60) {
         changed = true;
         if (s.cancelAtEnd) { endSubscription(s, 'Abonament wygasł'); break; }
+        if (s.nextCycle) { s.cycle = s.nextCycle; s.nextCycle = null; }
         var amount = subscriptionCost(s);
-        S.transactions.push({ id: nextId('TRX'), userId: s.userId, orgId: s.orgId || null, at: s.nextBill, kind: 'ROZLICZENIE', desc: 'Symulowane rozliczenie ' + s.plan + ' (' + (s.cycle === 'YEARLY' ? 'rok' : 'miesiąc') + ')', amount: amount, status: 'COMPLETED', demo: true });
+        addTrx(s.userId, s.orgId || null, 'ROZLICZENIE', 'Odnowienie ' + s.plan + ' (' + (s.cycle === 'YEARLY' ? 'rok' : 'miesiąc') + ')', amount, s.plan, s.cycle, s.nextBill);
         s.nextBill += (s.cycle === 'YEARLY' ? 365 : 30) * DAY;
       }
     });
@@ -195,26 +225,54 @@
     S.users.forEach(function (u) { if (activeUser(u)) notify(u.id, 'Premiera: ' + t.name, 'Nowe narzędzie jest już dostępne. Możesz je przetestować w wersji PRO przez ' + S.config.TRIAL_DURATION_DAYS + ' dni bez opłat.'); });
   }
   function toolName(id) { if (id === '*') return 'wszystkie narzędzia'; var t = findTool(id); return t ? t.name : id; }
-  function notify(userId, title, body) { S.notifications.push({ id: nextId('NOT'), userId: userId, at: nowMs(), title: title, body: body, read: false }); }
+  function notify(userId, title, body, kind) { S.notifications.push({ id: nextId('NOT'), userId: userId, at: nowMs(), kind: kind || 'INFO', title: title, body: body, read: false }); }
+  function invoiceNo(t) { var dt = new Date(t.at); return 'FV/DEMO/' + dt.getFullYear() + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + t.id.replace('TRX-', ''); }
+  function addTrx(userId, orgId, kind, desc, amount, plan, cycle, at) {
+    var t = { id: nextId('TRX'), userId: userId, orgId: orgId || null, at: at || nowMs(), kind: kind, desc: desc, amount: Math.round(amount * 100) / 100, plan: plan || null, cycle: cycle || null, status: 'COMPLETED', demo: true };
+    t.invoiceNo = invoiceNo(t); S.transactions.push(t); return t;
+  }
 
   /* ---------- SESJA (demo: bez haseł) ---------- */
-  function sessionId() { try { return localStorage.getItem(SESSION) || null; } catch (e) { return null; } }
+  /* Sesja demo: { id, persist, last }. persist = „Nie wylogowuj mnie”. Bez tego: wylogowanie po SESSION_IDLE_MINUTES bezczynności.
+     W produkcji: bezpieczne ciasteczka sesyjne / tokeny odświeżania po stronie serwera. */
+  var REMEMBER = 'mjw-konto-login', EXPIRED = 'mjw-konto-wygaslo';
+  function readSession() {
+    try { var raw = localStorage.getItem(SESSION); if (!raw) return null; if (raw.charAt(0) !== '{') return { id: raw, persist: true, last: Date.now() }; return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function writeSession(s) { try { if (s) localStorage.setItem(SESSION, JSON.stringify(s)); else localStorage.removeItem(SESSION); } catch (e) {} }
+  function sessionId() { var s = readSession(); return s ? s.id : null; }
   function currentUser() {
-    var id = sessionId(); if (!id) return null;
-    var u = findUser(id);
-    if (!activeUser(u)) { try { localStorage.removeItem(SESSION); } catch (e) {} return null; }
+    var s = readSession(); if (!s) return null;
+    var idle = ((S && S.config.SESSION_IDLE_MINUTES) || 30) * 60e3, now = Date.now();
+    if (!s.persist && now - (s.last || 0) > idle) { writeSession(null); try { localStorage.setItem(EXPIRED, '1'); } catch (e) {} return null; }
+    var u = findUser(s.id);
+    if (!activeUser(u)) { writeSession(null); return null; }
+    if (now - (s.last || 0) > 30e3) { s.last = now; writeSession(s); }
     return u;
   }
-  function setSession(id) { try { if (id) localStorage.setItem(SESSION, id); else localStorage.removeItem(SESSION); } catch (e) {} emit(); }
-  function login(email) {
-    email = String(email || '').trim().toLowerCase();
-    var u = S.users.find(function (x) { return x.email.toLowerCase() === email; });
-    if (!u) fail('Nie ma konta z takim adresem e-mail.');
+  function touch() { var s = readSession(); if (s && !s.persist && Date.now() - (s.last || 0) > 30e3 && currentUser()) { /* currentUser odświeżył czas */ } }
+  if (global.addEventListener) ['pointerdown', 'keydown'].forEach(function (ev) { global.addEventListener(ev, touch, { passive: true, capture: true }); });
+  function setSession(id, persist) { writeSession(id ? { id: id, persist: !!persist, last: Date.now() } : null); if (id) try { localStorage.removeItem(EXPIRED); } catch (e) {} emit(); }
+  function sessionInfo() { var s = readSession(); return s ? { persist: !!s.persist, idleMinutes: (S.config.SESSION_IDLE_MINUTES || 30), last: s.last } : null; }
+  function wasExpired() { try { var v = localStorage.getItem(EXPIRED) === '1'; localStorage.removeItem(EXPIRED); return v; } catch (e) { return false; } }
+  function rememberedLogin() { try { return localStorage.getItem(REMEMBER) || ''; } catch (e) { return ''; } }
+  function findByLogin(ident) {
+    ident = String(ident || '').trim().toLowerCase(); if (!ident) return null;
+    if (ident.indexOf('@') > 0) return S.users.find(function (x) { return x.email.toLowerCase() === ident; }) || null;
+    return S.users.find(function (x) { return x.name.trim().toLowerCase() === ident; }) || null;
+  }
+  function login(ident, opts) {
+    opts = opts || {};
+    if (!String(ident || '').trim()) fail('Podaj login albo adres e-mail.');
+    var u = findByLogin(ident);
+    if (!u) fail('Nie ma konta z takim loginem ani adresem e-mail.');
     if (u.status === 'DELETED') fail('To konto zostało usunięte. Nie można się na nie zalogować.');
     if (u.status !== 'ACTIVE') fail('To konto jest nieaktywne. Skontaktuj się z administratorem.');
-    setSession(u.id); return u;
+    try { if (opts.remember) localStorage.setItem(REMEMBER, String(ident).trim()); else if (opts.remember === false) localStorage.removeItem(REMEMBER); } catch (e) {}
+    setSession(u.id, opts.persist); return u;
   }
   function logout() { setSession(null); }
+  function nameTaken(name, except) { var n = String(name).trim().toLowerCase(); return S.users.some(function (x) { return x !== except && x.status !== 'DELETED' && x.name.trim().toLowerCase() === n; }); }
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
   function register(data) {
     var name = String(data.name || '').trim(), email = String(data.email || '').trim().toLowerCase();
@@ -223,10 +281,12 @@
     if (String(data.password || '').length < 8) fail('Hasło musi mieć co najmniej 8 znaków.');
     if (!data.terms) fail('Zaakceptuj regulamin, aby założyć konto.');
     if (S.users.some(function (u) { return u.email.toLowerCase() === email; })) fail('Konto z tym adresem e-mail już istnieje. Zaloguj się.');
+    if (name.indexOf('@') >= 0) fail('Nazwa użytkownika nie może zawierać znaku @.');
+    if (nameTaken(name)) fail('Ta nazwa użytkownika jest już zajęta. Wybierz inną.');
     /* hasło NIE jest zapisywane – to wersja demonstracyjna */
     var biz = data.kind === 'business', company = String(data.company || '').trim();
     if (biz && company.length < 2) fail('Podaj nazwę firmy (min. 2 znaki).');
-    var u = { id: nextId('USR'), name: name, email: email, plan: PLAN.BASIC, platformRole: ROLE.USER, status: 'ACTIVE', createdAt: nowMs(), orgId: null, orgRole: ORG_ROLE.NONE };
+    var u = { id: nextId('USR'), publicId: newPublicId(), name: name, email: email, plan: PLAN.BASIC, platformRole: ROLE.USER, status: 'ACTIVE', createdAt: nowMs(), orgId: null, orgRole: ORG_ROLE.NONE, profile: { firstName: '', lastName: '', company: biz ? company.slice(0, 120) : '', phone: '', phoneType: biz ? 'business' : 'private' }, avatar: null };
     S.users.push(u);
     if (biz) {
       /* konto firmowe: organizacja + rola BUSINESS ADMIN + abonament BUSINESS (płatność symulowana) */
@@ -234,13 +294,14 @@
       S.orgs.push(org);
       u.plan = PLAN.BUSINESS; u.orgId = org.id; u.orgRole = ORG_ROLE.BUSINESS_ADMIN;
       S.memberships.push({ id: nextId('MEM'), orgId: org.id, userId: u.id, role: ORG_ROLE.BUSINESS_ADMIN, status: 'ACTIVE', since: nowMs() });
-      var sub = { id: nextId('SUB'), userId: u.id, plan: PLAN.BUSINESS, cycle: 'MONTHLY', status: 'ACTIVE', start: nowMs(), nextBill: nowMs() + 30 * DAY, cancelAtEnd: false, orgId: org.id };
+      var sub = { id: nextId('SUB'), userId: u.id, plan: PLAN.BUSINESS, cycle: 'MONTHLY', status: 'ACTIVE', start: nowMs(), nextBill: nowMs() + 30 * DAY, cancelAtEnd: false, nextCycle: null, orgId: org.id };
       S.subscriptions.push(sub);
-      S.transactions.push({ id: nextId('TRX'), userId: u.id, orgId: org.id, at: nowMs(), kind: 'ZAKUP', desc: 'Aktywacja konta BUSINESS (płatność symulowana)', amount: orgCost(org.id).total, status: 'COMPLETED', demo: true });
+      addTrx(u.id, org.id, 'ZAKUP', 'Zakup BUSINESS (miesiąc)', orgCost(org.id).total, PLAN.BUSINESS, 'MONTHLY');
       notify(u.id, 'Konto BUSINESS gotowe', 'Firma „' + org.name + '” została utworzona, a Ty jesteś jej administratorem. Masz pełny dostęp PRO. Subkonta pracowników są bezpłatne.');
       logActivity(u.id, 'Utworzono konto firmowe', org.name);
-    } else notify(u.id, 'Witaj w MJW Tools', 'Twoje bezpłatne konto BASIC jest gotowe. Zapisuj wyniki, wracaj do nich i edytuj je w dowolnym momencie.');
-    persist(); setSession(u.id);
+    } else notify(u.id, 'Twoje konto BASIC jest gotowe', 'Konto jest bezpłatne. Możesz od razu zapisywać efekty pracy w narzędziach.');
+    S.notifications.push({ id: nextId('NOT'), userId: u.id, at: nowMs(), kind: 'MSG', title: 'Witaj w MJW Tools', body: 'Cieszymy się, że jesteś z nami. Zapisuj efekty pracy w narzędziach, wracaj do nich i edytuj je w dowolnym momencie. O nowych narzędziach dowiesz się tutaj jako pierwszy.', read: false });
+    persist(); setSession(u.id, !!data.stay);
     var saved = consumePending();
     return { user: u, savedResult: saved };
   }
@@ -302,11 +363,10 @@
 
   /* ---------- KOSZTY ---------- */
   function subscriptionCost(s) {
-    var c = S.config, disc = 1 - (c.ANNUAL_DISCOUNT_PERCENT || 0) / 100;
-    if (s.plan === PLAN.PRO) return s.cycle === 'YEARLY' ? c.PRO_YEARLY_PRICE * disc : c.PRO_MONTHLY_PRICE;
+    if (s.plan === PLAN.PRO) return planPrice(PLAN.PRO, s.cycle);
     if (s.plan === PLAN.PLUS) {
       var n = S.licenses.filter(function (l) { return l.userId === s.userId && l.source === SRC.INDIVIDUAL_LICENSE && licenseActive(l); }).length;
-      return s.cycle === 'YEARLY' ? n * c.PLUS_TOOL_YEARLY_PRICE * disc : n * c.PLUS_TOOL_MONTHLY_PRICE;
+      return planPrice(PLAN.PLUS, s.cycle, n);
     }
     if (s.plan === PLAN.BUSINESS) return orgCost(s.orgId).total;
     return 0;
@@ -355,7 +415,6 @@
   function requestOpen(resultId, mode) { var r = myResult(resultId); try { localStorage.setItem(OPEN, JSON.stringify({ id: r.id, toolId: r.toolId, mode: mode || 'edit', at: Date.now() })); } catch (e) {} return findTool(r.toolId).url; }
 
   /* ---------- ULUBIONE, OBSERWOWANIE, POWIADOMIENIA ---------- */
-  function toggleFavTool(toolId) { var u = requireUser(); var a = S.favTools[u.id] = S.favTools[u.id] || []; var i = a.indexOf(toolId); if (i < 0) a.push(toolId); else a.splice(i, 1); persist(); }
   function toggleFollow(toolId) { var u = requireUser(); var a = S.follows[u.id] = S.follows[u.id] || []; var i = a.indexOf(toolId); if (i < 0) a.push(toolId); else a.splice(i, 1); persist(); }
   function myNotifications() { var u = currentUser(); return u ? S.notifications.filter(function (n) { return n.userId === u.id; }).sort(function (a, b) { return b.at - a.at; }) : []; }
   function markRead(id) { var u = requireUser(); S.notifications.forEach(function (n) { if (n.userId === u.id && (id == null || n.id === id)) n.read = true; }); persist(); }
@@ -366,6 +425,145 @@
     if ('email' in patch) { var e = String(patch.email).trim().toLowerCase(); if (!validEmail(e)) fail('Podaj poprawny adres e-mail.'); if (S.users.some(function (x) { return x !== u && x.email.toLowerCase() === e; })) fail('Ten adres e-mail jest już zajęty.'); u.email = e; }
     persist(); return u;
   }
+
+  /* ---------- CENY PLANÓW ---------- */
+  function planPrice(plan, cycle, nTools) {
+    var c = S.config, disc = 1 - (c.ANNUAL_DISCOUNT_PERCENT || 0) / 100, n = nTools || 0;
+    if (plan === PLAN.PRO) return cycle === 'YEARLY' ? Math.round(c.PRO_YEARLY_PRICE * disc * 100) / 100 : c.PRO_MONTHLY_PRICE;
+    if (plan === PLAN.PLUS) return cycle === 'YEARLY' ? Math.round(n * c.PLUS_TOOL_YEARLY_PRICE * disc * 100) / 100 : n * c.PLUS_TOOL_MONTHLY_PRICE;
+    if (plan === PLAN.BUSINESS) return c.BUSINESS_ADMIN_MONTHLY_PRICE + c.BUSINESS_BASE_MONTHLY_PRICE;
+    return 0;
+  }
+
+  /* ---------- ZAKUP, ZMIANA CYKLU, WYPOWIEDZENIE (płatności symulowane) ---------- */
+  var busy = false;
+  function purchase(o) {
+    if (busy) fail('Trwa poprzednia operacja.');   /* ochrona przed podwójnym wykonaniem */
+    busy = true;
+    try {
+      var u = requireUser(), plan = o.plan, cycle = o.cycle === 'YEARLY' && plan !== PLAN.BUSINESS ? 'YEARLY' : 'MONTHLY', cur = activeSub(u.id);
+      if ([PLAN.PLUS, PLAN.PRO, PLAN.BUSINESS].indexOf(plan) < 0) fail('Nieznany plan.');
+      if (u.orgRole === ORG_ROLE.BUSINESS_MEMBER) fail('Twoje konto należy do firmy. O dostęp PRO poproś administratora firmy.');
+      if (cur && cur.plan === plan && plan !== PLAN.PLUS) fail('Masz już plan ' + plan + '.');
+      if (plan === PLAN.PRO && u.orgRole === ORG_ROLE.BUSINESS_ADMIN && cur && cur.plan === PLAN.BUSINESS) fail('Jako administrator firmy masz już pełny dostęp PRO.');
+      var tools = [];
+      if (plan === PLAN.PLUS) {
+        tools = (o.tools || []).filter(function (id, i, a) { return a.indexOf(id) === i && isPublished(findTool(id)); });
+        var owned = S.licenses.filter(function (l) { return l.userId === u.id && l.source === SRC.INDIVIDUAL_LICENSE && licenseActive(l); }).map(function (l) { return l.toolId; });
+        if (cur && cur.plan === PLAN.PLUS) tools = tools.filter(function (t) { return owned.indexOf(t) < 0; });
+        if (!tools.length) fail(cur && cur.plan === PLAN.PLUS ? 'Wybierz narzędzie, którego jeszcze nie masz w planie PLUS.' : 'Wybierz co najmniej jedno narzędzie PRO.');
+      }
+      var company = String(o.company || '').trim();
+      if (plan === PLAN.BUSINESS && !u.orgId && company.length < 2) fail('Podaj nazwę firmy (min. 2 znaki).');
+      /* dodanie narzędzi do istniejącego PLUS */
+      if (plan === PLAN.PLUS && cur && cur.plan === PLAN.PLUS) {
+        tools.forEach(function (t) { addPlusLicense(u.id, t); });
+        var add = cur.cycle === 'YEARLY' ? planPrice(PLAN.PLUS, 'YEARLY', tools.length) : planPrice(PLAN.PLUS, 'MONTHLY', tools.length);
+        var tx = addTrx(u.id, null, 'ZAKUP', 'Dodanie do PLUS: ' + tools.map(toolName).join(', '), add, PLAN.PLUS, cur.cycle);
+        notify(u.id, 'Dodano narzędzia do PLUS', 'Masz teraz PRO w: ' + tools.map(toolName).join(', ') + '. Płatność zasymulowana.');
+        persist(); return { sub: cur, transaction: tx };
+      }
+      /* zmiana planu: stary kończy się od razu, bez podwójnej opłaty */
+      if (cur) { cur.status = 'REPLACED'; cur.end = nowMs(); if (cur.plan === PLAN.PLUS) S.licenses.forEach(function (l) { if (l.userId === u.id && l.source === SRC.INDIVIDUAL_LICENSE && l.status === 'ACTIVE') { l.status = 'INACTIVE'; l.end = nowMs(); } }); }
+      var orgId = u.orgId;
+      if (plan === PLAN.BUSINESS && !orgId) {
+        var org = { id: nextId('ORG'), name: company.slice(0, 120), adminId: u.id, status: 'ACTIVE', createdAt: nowMs() };
+        S.orgs.push(org); orgId = org.id; u.orgId = org.id; u.orgRole = ORG_ROLE.BUSINESS_ADMIN;
+        S.memberships.push({ id: nextId('MEM'), orgId: org.id, userId: u.id, role: ORG_ROLE.BUSINESS_ADMIN, status: 'ACTIVE', since: nowMs() });
+        if (!u.profile.company) u.profile.company = org.name;
+      }
+      var s = { id: nextId('SUB'), userId: u.id, plan: plan, cycle: cycle, status: 'ACTIVE', start: nowMs(), nextBill: nowMs() + (cycle === 'YEARLY' ? 365 : 30) * DAY, cancelAtEnd: false, nextCycle: null, orgId: plan === PLAN.BUSINESS ? orgId : null };
+      S.subscriptions.push(s);
+      u.plan = plan;
+      if (plan === PLAN.PLUS) tools.forEach(function (t) { addPlusLicense(u.id, t); });
+      var amount = plan === PLAN.BUSINESS ? orgCost(orgId).total : planPrice(plan, cycle, tools.length);
+      var tx2 = addTrx(u.id, s.orgId, 'ZAKUP', 'Zakup ' + plan + ' (' + (cycle === 'YEARLY' ? 'rok' : 'miesiąc') + ')' + (tools.length ? ': ' + tools.map(toolName).join(', ') : ''), amount, plan, cycle);
+      notify(u.id, 'Plan ' + plan + ' aktywny', 'Płatność zasymulowana, nic nie zostało pobrane. Plan odnowi się automatycznie ' + new Date(s.nextBill).toLocaleDateString('pl-PL') + '.');
+      logActivity(u.id, 'Zakup planu', plan);
+      persist(); return { sub: s, transaction: tx2 };
+    } finally { busy = false; }
+  }
+  function addPlusLicense(userId, toolId) {
+    var dup = S.licenses.find(function (l) { return l.userId === userId && l.toolId === toolId && l.source === SRC.INDIVIDUAL_LICENSE && licenseActive(l); });
+    if (dup) return dup;
+    var l = { id: nextId('LIC'), userId: userId, toolId: toolId, source: SRC.INDIVIDUAL_LICENSE, payerId: userId, orgId: null, price: S.config.PLUS_TOOL_MONTHLY_PRICE, status: 'ACTIVE', start: nowMs(), end: null, grantedBy: null, reason: '' };
+    S.licenses.push(l); return l;
+  }
+  function setNextCycle(cycle) {
+    var u = requireUser(), s = activeSub(u.id);
+    if (!s || (s.plan !== PLAN.PLUS && s.plan !== PLAN.PRO)) fail('Rozliczenie roczne jest dostępne dla planów PLUS i PRO.');
+    if (cycle !== 'YEARLY' && cycle !== 'MONTHLY') fail('Nieznany cykl.');
+    s.nextCycle = cycle === s.cycle ? null : cycle;
+    notify(u.id, 'Zmiana rozliczenia', s.nextCycle ? 'Od ' + new Date(s.nextBill).toLocaleDateString('pl-PL') + ' plan będzie rozliczany ' + (cycle === 'YEARLY' ? 'rocznie (z rabatem ' + S.config.ANNUAL_DISCOUNT_PERCENT + '%)' : 'miesięcznie') + '.' : 'Rozliczenie zostaje bez zmian.');
+    persist(); return s;
+  }
+  function cancelPlan() {
+    var u = requireUser(), s = activeSub(u.id);
+    if (!s) fail('Nie masz płatnego planu.');
+    if (s.cancelAtEnd) fail('Plan jest już wypowiedziany.');
+    s.cancelAtEnd = true;
+    notify(u.id, 'Plan wypowiedziany', 'Plan ' + s.plan + ' działa do ' + new Date(s.nextBill).toLocaleDateString('pl-PL') + '. Potem wrócisz do BASIC. Zapisane efekty zostają.');
+    persist(); return s;
+  }
+  function undoCancel() { var u = requireUser(), s = activeSub(u.id); if (!s || !s.cancelAtEnd) fail('Plan nie jest wypowiedziany.'); s.cancelAtEnd = false; persist(); return s; }
+  function myInvoices() {
+    var u = currentUser(); if (!u) return [];
+    var from = nowMs() - 183 * DAY;
+    return S.transactions.filter(function (t) { return (t.userId === u.id || (u.orgRole === ORG_ROLE.BUSINESS_ADMIN && t.orgId && t.orgId === u.orgId)) && t.amount > 0 && t.at >= from && t.at <= nowMs(); }).sort(function (a, b) { return b.at - a.at; });
+  }
+  function myTransactions() { var u = currentUser(); if (!u) return []; return S.transactions.filter(function (t) { return t.userId === u.id || (u.orgRole === ORG_ROLE.BUSINESS_ADMIN && t.orgId && t.orgId === u.orgId); }).sort(function (a, b) { return b.at - a.at; }); }
+  function invoiceHtml(txId) {
+    var u = requireUser(), t = myInvoices().find(function (x) { return x.id === txId; });
+    if (!t) fail('Nie masz dostępu do tej faktury.');
+    var p = u.profile || {}, org = u.orgId ? findOrg(u.orgId) : null, net = t.amount / 1.23, vat = t.amount - net;
+    function e(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+    function m(n) { return n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł'; }
+    var buyer = [org ? org.name : (p.company || ''), [p.firstName, p.lastName].filter(Boolean).join(' ') || u.name, u.email, p.phone ? p.phone + ' (' + (p.phoneType === 'business' ? 'służbowy' : 'prywatny') + ')' : ''].filter(Boolean);
+    return '<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>' + e(t.invoiceNo) + '</title><style>body{font:15px/1.5 "Century Gothic","Avenir Next",system-ui,sans-serif;color:#111;max-width:760px;margin:40px auto;padding:0 24px}h1{font:400 34px/1.1 Impact,"Arial Black",sans-serif;letter-spacing:.02em;margin:0 0 4px}.demo{border:2px solid #FCBA63;background:#FFF4E6;border-radius:10px;padding:10px 14px;margin:18px 0;font-weight:700}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:10px 8px;border-bottom:1px solid #DCDDD8;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}.g{display:grid;grid-template-columns:1fr 1fr;gap:24px}.s{color:#5D635F;font-size:13px}</style></head><body>' +
+      '<h1>FAKTURA ' + e(t.invoiceNo) + '</h1><div class="s">Data wystawienia: ' + new Date(t.at).toLocaleDateString('pl-PL') + ' · Numer konta klienta: ' + e(u.publicId) + '</div>' +
+      '<div class="demo">DOKUMENT DEMONSTRACYJNY – prototyp MJW Tools. To nie jest faktura VAT i nie dokumentuje żadnej płatności.</div>' +
+      '<div class="g"><div><b>Sprzedawca</b><br>MJW Tools (dane przykładowe)<br>mjwtools.pl</div><div><b>Nabywca</b><br>' + buyer.map(e).join('<br>') + '</div></div>' +
+      '<table><thead><tr><th>Usługa</th><th class="n">Netto</th><th class="n">VAT 23%</th><th class="n">Brutto</th></tr></thead><tbody><tr><td>' + e(t.desc) + '</td><td class="n">' + m(net) + '</td><td class="n">' + m(vat) + '</td><td class="n">' + m(t.amount) + '</td></tr></tbody></table>' +
+      '<p><b>Do zapłaty: ' + m(t.amount) + '</b> · Status: opłacono (symulacja)</p><p class="s">Ceny w prototypie są przykładowe. Sposób prezentacji cen netto i brutto zostanie ustalony w wersji produkcyjnej.</p></body></html>';
+  }
+
+  /* ---------- PROFIL ---------- */
+  function updateProfileFull(o) {
+    var u = requireUser(), p = u.profile = u.profile || {};
+    if ('name' in o) { var n = String(o.name).trim(); if (n.length < 2) fail('Nazwa użytkownika musi mieć min. 2 znaki.'); if (n.indexOf('@') >= 0) fail('Nazwa użytkownika nie może zawierać znaku @.'); if (nameTaken(n, u)) fail('Ta nazwa użytkownika jest już zajęta.'); u.name = n.slice(0, 80); }
+    ['firstName', 'lastName', 'company'].forEach(function (k) { if (k in o) p[k] = String(o[k] || '').trim().slice(0, 120); });
+    if ('phone' in o) { var ph = String(o.phone || '').trim(); if (ph && !/^[+0-9 ()-]{6,20}$/.test(ph)) fail('Numer telefonu może zawierać cyfry, spacje, „+”, „-” i nawiasy (6–20 znaków).'); p.phone = ph; }
+    if ('phoneType' in o) p.phoneType = o.phoneType === 'business' ? 'business' : 'private';
+    persist(); return u;
+  }
+  function changeEmail(email) {
+    var u = requireUser(), e = String(email || '').trim().toLowerCase();
+    if (!validEmail(e)) fail('Podaj poprawny adres e-mail.');
+    if (S.users.some(function (x) { return x !== u && x.email.toLowerCase() === e; })) fail('Ten adres e-mail jest już zajęty.');
+    if (e === u.email) fail('To jest Twój obecny adres.');
+    u.email = e; notify(u.id, 'Zmieniono adres e-mail', 'Nowy adres: ' + e + '. W wersji produkcyjnej wyślemy link potwierdzający.'); persist(); return u;
+  }
+  function changePassword(oldP, newP, rep) {
+    var u = requireUser();
+    if (!String(oldP || '').length) fail('Podaj obecne hasło.');
+    if (String(newP || '').length < 8) fail('Nowe hasło musi mieć co najmniej 8 znaków.');
+    if (newP !== rep) fail('Nowe hasła nie są takie same.');
+    if (newP === oldP) fail('Nowe hasło musi być inne niż obecne.');
+    u.passwordChangedAt = nowMs();   /* demo: hasło nie jest zapisywane */
+    notify(u.id, 'Zmieniono hasło', 'Hasło do konta zostało zmienione.'); persist(); return true;
+  }
+  function setAvatar(dataUrl) {
+    var u = requireUser();
+    if (dataUrl != null && !/^data:image\/(png|jpeg|webp);base64,/.test(dataUrl)) fail('Nieobsługiwany format obrazka.');
+    if (dataUrl && dataUrl.length > 120000) fail('Obrazek jest za duży.');
+    u.avatar = dataUrl || null; persist(); return u;
+  }
+  function trackUse(toolId) { var u = currentUser(); if (!u || !findTool(toolId)) return; var m = S.usage[u.id] = S.usage[u.id] || {}; var first = !m[toolId]; m[toolId] = nowMs(); if (first) persist(); else try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function myUsedTools() { var u = currentUser(); if (!u) return []; var m = S.usage[u.id] || {}, ids = Object.keys(m); myResults().forEach(function (r) { if (ids.indexOf(r.toolId) < 0) ids.push(r.toolId); }); return ids.filter(findTool).sort(function (a, b) { return (m[b] || 0) - (m[a] || 0); }); }
+
+  /* ---------- ULUBIONE (wspólne z paskiem na stronie głównej) ---------- */
+  function favGet() { try { var v = JSON.parse(localStorage.getItem(FAV)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function favToggle(id) { var a = favGet(), i = a.indexOf(id); if (i < 0) a.push(id); else a.splice(i, 1); try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} emit(); }
 
   /* ---------- ADMINISTRACJA PLATFORMĄ ---------- */
   function isPlatformAdmin(u) { return activeUser(u) && (u.platformRole === ROLE.ADMIN || u.platformRole === ROLE.OWNER); }
@@ -400,7 +598,7 @@
   }
   function publicUser(u) {   /* tylko dane potrzebne do zarządzania kontem – bez wyników, haseł i danych z narzędzi */
     var org = u.orgId ? findOrg(u.orgId) : null;
-    return { id: u.id, name: u.name, email: u.email, plan: u.plan, accountLabel: u.orgRole === ORG_ROLE.BUSINESS_MEMBER ? 'BUSINESS MEMBER' : u.plan,
+    return { id: u.id, publicId: u.publicId, name: u.name, email: u.email, plan: u.plan, accountLabel: u.orgRole === ORG_ROLE.BUSINESS_MEMBER ? 'BUSINESS MEMBER' : u.plan,
       platformRole: u.platformRole, orgRole: u.orgRole, orgId: u.orgId, orgName: org ? org.name : '', status: u.status, protected: u.platformRole === ROLE.OWNER,
       roleLabel: u.platformRole !== ROLE.USER ? u.platformRole : u.orgRole === ORG_ROLE.BUSINESS_ADMIN ? 'BUSINESS ADMIN' : u.orgRole === ORG_ROLE.BUSINESS_MEMBER ? 'BUSINESS MEMBER' : 'USER' };
   }
@@ -508,7 +706,7 @@
 
   /* ---------- CENTRUM TESTOWANIA (tylko dane demonstracyjne, poza uprawnieniami ADMIN) ---------- */
   var demo = {
-    switchTo: function (id) { var u = findUser(id); if (!u) fail('Brak konta.'); if (u.status === 'DELETED') fail('Konto usunięte – nie można się zalogować.'); if (u.status !== 'ACTIVE') fail('Konto nieaktywne – nie można się zalogować.'); setSession(id); },
+    switchTo: function (id) { var u = findUser(id); if (!u) fail('Brak konta.'); if (u.status === 'DELETED') fail('Konto usunięte – nie można się zalogować.'); if (u.status !== 'ACTIVE') fail('Konto nieaktywne – nie można się zalogować.'); setSession(id, true); },
     guest: function () { setSession(null); },
     users: function () { return S.users.map(publicUser); },
     reset: function () { var sid = sessionId(); seed(); if (sid && !findUser(sid)) setSession(null); emit(); },
@@ -525,14 +723,14 @@
     DAY: DAY, PLAN: PLAN, ROLE: ROLE, ORG_ROLE: ORG_ROLE, SRC: SRC, SRC_LABEL: SRC_LABEL, DEFAULT_CONFIG: DEFAULT_CONFIG,
     load: load, onChange: onChange, state: function () { return S; }, config: function () { return S.config; },
     now: nowMs, addDays: addDays, setDemoDate: setDemoDate, resetClock: resetClock, tick: tick,
-    currentUser: currentUser, login: login, logout: logout, register: register, updateProfile: updateProfile,
+    currentUser: currentUser, login: login, sessionInfo: sessionInfo, wasExpired: wasExpired, rememberedLogin: rememberedLogin, logout: logout, register: register, updateProfile: updateProfile,
     tools: function () { return S.tools.slice(); }, tool: findTool, toolStatus: toolStatus, isPublished: isPublished, publishedTools: publishedTools,
     access: access, trialState: trialState, startTrial: startTrial, hasFullPro: hasFullPro, activeSub: activeSub,
     userMonthlyCost: userMonthlyCost, orgCost: orgCost, subscriptionCost: subscriptionCost, org: findOrg,
     myResults: myResults, myResult: myResult, saveResult: saveResult, updateResult: updateResult, duplicateResult: duplicateResult, deleteResult: deleteResult,
     setPending: setPending, getPending: getPending, consumePending: consumePending, requestOpen: requestOpen, OPEN_KEY: OPEN,
-    toggleFavTool: toggleFavTool, toggleFollow: toggleFollow, favTools: function () { var u = currentUser(); return u ? (S.favTools[u.id] || []) : []; }, follows: function () { var u = currentUser(); return u ? (S.follows[u.id] || []) : []; },
-    myNotifications: myNotifications, markRead: markRead, updates: function () { return S.updates.slice().sort(function (a, b) { return b.at - a.at; }); },
+    toggleFavTool: favToggle, FAV_KEY: FAV, toggleFollow: toggleFollow, favTools: favGet, follows: function () { var u = currentUser(); return u ? (S.follows[u.id] || []) : []; },
+    myNotifications: myNotifications, purchase: purchase, planPrice: planPrice, setNextCycle: setNextCycle, cancelPlan: cancelPlan, undoCancel: undoCancel, myInvoices: myInvoices, myTransactions: myTransactions, invoiceHtml: invoiceHtml, updateProfileFull: updateProfileFull, changeEmail: changeEmail, changePassword: changePassword, setAvatar: setAvatar, trackUse: trackUse, myUsedTools: myUsedTools, markRead: markRead, updates: function () { return S.updates.slice().sort(function (a, b) { return b.at - a.at; }); },
     myLicenses: function () { var u = currentUser(); return u ? S.licenses.filter(function (l) { return l.userId === u.id; }).map(clone) : []; },
     myTrials: function () { var u = currentUser(); return u ? S.trials.filter(function (t) { return t.userId === u.id; }).map(clone) : []; },
     myActivity: function () { var u = currentUser(); return u ? S.activity.filter(function (a) { return a.userId === u.id; }).slice(-20).reverse() : []; },

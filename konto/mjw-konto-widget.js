@@ -44,7 +44,7 @@
     '.mjwk-m input{width:100%;font:16px var(--txt,system-ui);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;margin:4px 0 12px}' +
     '.mjwk-m .acts{display:flex;flex-wrap:wrap;gap:8px}.mjwk-m .err{color:var(--warn,#B42318);font-weight:700;font-size:14px}' +
     '.mjwk-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font:700 15px var(--txt,system-ui);max-width:min(92vw,520px)}' +
-    'body{padding-bottom:84px}@media print{.mjwk-bar,.mjwk-chip{display:none}body{padding-bottom:0}}';
+    (KEYS.length ? 'body{padding-bottom:84px}' : '') + '@media print{.mjwk-bar,.mjwk-chip{display:none}body{padding-bottom:0}}';
 
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
   function toast(msg) { var t = el('<div class="mjwk-toast" role="status"></div>'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200); }
@@ -63,8 +63,8 @@
     if (!top) return;
     var old = top.querySelector('.mjwk-chip'); if (old) old.remove();
     var lvl = a.level === 'PRO' ? U.badge(a.sources.some(function (s) { return s.type === 'TRIAL'; }) ? 'TRIAL_ACTIVE' : a.sources.some(function (s) { return s.type === 'ADMIN_GRANT'; }) ? 'ADMIN_GRANT' : 'PRO') : U.badge('BASIC');
-    var c = el('<a class="mjwk-chip" href="../konto/' + (u ? '#pulpit' : '#logowanie') + '" title="' + (u ? 'Twoje konto' : 'Zaloguj się') + '">' + lvl + '<span class="mjwk-nm">' + (u ? U.esc(u.name.split(' ')[0]) : 'Zaloguj') + '</span>' + U.icon(u ? 'user' : 'out') + '</a>');
-    c.querySelector('svg.ic:last-child').style.cssText = 'width:20px;height:20px';
+    var c = el('<a class="mjwk-chip" href="../konto/' + (u ? '#pulpit' : '#logowanie') + '" title="' + (u ? 'Przejdź do pulpitu' : 'Zaloguj się') + '">' + lvl + (u ? U.avatar(u, 30) : '') + '<span class="mjwk-nm">' + (u ? U.esc(u.name) : 'Zaloguj') + '</span>' + (u ? '' : U.icon('out')) + '</a>');
+    var lastIc = c.querySelector(':scope > svg.ic'); if (lastIc) lastIc.style.cssText = 'width:20px;height:20px';
     top.insertBefore(c, back || null);
   }
 
@@ -113,8 +113,11 @@
 
   function init() {
     var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
-    U.injectCSS(); chip(); bar();
-    K.onChange(function () { chip(); if (!document.querySelector('.mjwk-m')) bar(); });
+    U.injectCSS(); chip(); if (KEYS.length) bar();
+    var top = document.querySelector('.mjwtop'); if (top) U.favBar(top, { prefix: '..', current: TOOL });
+    function used() { K.trackUse(TOOL); document.removeEventListener('input', used, true); document.removeEventListener('change', used, true); }
+    document.addEventListener('input', used, true); document.addEventListener('change', used, true);
+    K.onChange(function () { chip(); if (top) U.favBar(top, { prefix: '..', current: TOOL }); if (KEYS.length && !document.querySelector('.mjwk-m')) bar(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
