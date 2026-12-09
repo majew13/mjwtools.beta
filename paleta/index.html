@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var t='light';try{if(localStorage.getItem('mjwtools-motyw')==='dark')t='dark'}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<style id="mjw-theme">
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#1F2221;--card:#2A2E2C;--line:#3D4340;--orTint:#3D311F;--mute:#ABB2AD}
+.thsw{position:relative;flex:none;display:block;width:30px;height:54px;padding:0;border:2px solid var(--or);border-radius:999px;background:var(--bg);cursor:pointer;transition:background .2s}
+.thsw:hover{background:var(--orTint)}
+.thsw:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.thsw .knob{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--or);transition:transform .25s ease}
+:root[data-theme=dark] .thsw .knob{transform:translateY(24px)}
+.thsw svg{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;z-index:1;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.thsw .sun{top:6px}.thsw .moon{bottom:6px}
+:root:not([data-theme=dark]) .thsw .sun,:root[data-theme=dark] .thsw .moon{stroke:var(--orInk)}
+.mjwtop .mjwback{margin-left:auto}
+#probe,.stage{color-scheme:light}
+.stage{color:var(--ink)}
+</style>
+<title>Kalkulator paletowania – ile kartonów na europalecie? | MJW Tools</title>
+<meta name="description" content="Sprawdź, ile kartonów zmieści się na europalecie 1200×800 mm lub palecie o własnych wymiarach. Układ warstw w 3D, wysokość ładunku i podsumowanie do skopiowania.">
+<link rel="canonical" href="https://mjwtools.pl/paleta/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="MJW Tools">
+<meta property="og:title" content="Kalkulator paletowania – ile kartonów na europalecie? | MJW Tools">
+<meta property="og:description" content="Sprawdź, ile kartonów zmieści się na europalecie 1200×800 mm lub palecie o własnych wymiarach. Układ warstw w 3D, wysokość ładunku i podsumowanie do skopiowania.">
+<meta property="og:url" content="https://mjwtools.pl/paleta/">
+<meta property="og:image" content="https://mjwtools.pl/og/paleta.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MJW Tools – Paletowanie: zaplanuj ułożenie kartonów na palecie">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mjwtools.pl/og/paleta.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Kalkulator paletowania", "url": "https://mjwtools.pl/paleta/", "description": "Sprawdź, ile kartonów zmieści się na europalecie 1200×800 mm lub palecie o własnych wymiarach. Układ warstw w 3D, wysokość ładunku i podsumowanie do skopiowania.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": "pl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN"}, "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MJW Tools", "item": "https://mjwtools.pl/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator paletowania", "item": "https://mjwtools.pl/paleta/"}]}</script>
+<style>
+/* VOICE: rzeczowe narzędzie magazynowe marki MJW, spokojne, dużo powietrza.
+   IDEA: karta załadunkowa palety: po lewej specyfikacja, po prawej rysunek techniczny.
+   PICTURE: liniowy rzut 3D palety z kartonami, obracany o 360°.
+   COLOUR and TYPE: czerń, biel, szarości MJW; pomarańcz #FCBA63 tylko na klikalnych i na palecie (życzenie klienta). Anton + Caviar Dreams.
+   LAYOUT: pasek z logo, dwie kolumny (formularz | wizualizacja przyklejona), na telefonie wizualizacja nad formularzem. */
+@font-face{font-family:"Anton";src:url("../fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("../fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Italic.woff2") format("woff2"),url("../fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("../fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--boxA:light-dark(#FFFFFF,#2B302E);--boxB:light-dark(#E6E7E2,#3A403D);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+h1{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+h2,label,b{font-weight:700}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script id="mjw-env">
+/* Środowisko MJW: na mjwtools.pl nic nie robi. Na każdym innym adresie (beta, podgląd): noindex, bez PostHog, oznaczenia BETA */
+(function(){
+  var h=location.hostname,live=(h==='mjwtools.pl'||h==='www.mjwtools.pl');
+  window.MJW_LIVE=live;if(live)return;
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+  var st=document.createElement('style');st.id='mjw-beta-css';
+  st.textContent='#mjw-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-repeat:repeat}'+
+    'html[data-theme=dark] #mjw-wm{filter:invert(1);opacity:.09}'+
+    '.mjw-betatag{display:inline-block;margin-left:8px;padding:3px 7px 2px;border-radius:999px;background:#FCBA63;color:#111;font:700 11px/1 var(--txt,system-ui),sans-serif;letter-spacing:.08em;vertical-align:middle;position:relative;top:-2px}'+
+    '@media print{#mjw-wm{display:none}}';
+  document.head.appendChild(st);
+  function tile(logo){
+    var c=document.createElement('canvas'),W=360,H=260,r=window.devicePixelRatio>1?2:1;c.width=W*r;c.height=H*r;
+    var x=c.getContext('2d');x.scale(r,r);x.translate(W/2,H/2);x.rotate(-18*Math.PI/180);
+    var lh=58,lw=logo?lh*logo.naturalWidth/logo.naturalHeight:0;
+    x.font='400 44px Anton,Impact,"Arial Black",sans-serif';x.textBaseline='middle';x.fillStyle='#111';
+    var tw=x.measureText('BETA').width,gap=14,total=lw+(logo?gap:0)+tw,sx=-total/2;
+    if(logo)x.drawImage(logo,sx,-lh/2,lw,lh);
+    x.fillText('BETA',sx+lw+(logo?gap:0),2);
+    return c.toDataURL('image/png');
+  }
+  function go(){
+    var n=document.querySelector('.brand .name');
+    if(n&&!n.querySelector('.mjw-betatag')){var t=document.createElement('span');t.className='mjw-betatag';t.textContent='BETA';n.appendChild(t)}
+    var wm=document.createElement('div');wm.id='mjw-wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm);
+    var img=document.querySelector('img.logo,.mjwbrand img');
+    function paint(){try{wm.style.backgroundImage='url('+tile(img&&img.complete&&img.naturalWidth?img:null)+')';wm.style.backgroundSize='360px 260px'}catch(e){}}
+    var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    ready.then(function(){if(img&&!img.complete)img.addEventListener('load',paint,{once:true});paint()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="sd od ld ad dd pd init Jd Qd qd zd Xd Gc Gd tv Dd ov lv av uv hv dv capture cu getExtension Zd zr Wd Vd calculateEventProperties gv mv register register_once register_for_session unregister unregister_for_session Nd bv getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync jd Hd wv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset Sv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty fv nv createPersonProfile setInternalOrTestUser pv bd md opt_in_capturing opt_out_capturing yd has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing ev debug Jc Ls getPageViewId captureTraceFeedback captureTraceMetric Od".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    if(window.MJW_LIVE)posthog.init('phc_psk4DefmY4iVRrQpZovBX69BL8VJ6osLHDN2srqzZ72t', {
+        api_host: 'https://eu.i.posthog.com',
+        defaults: '2026-08-30',
+        person_profiles: 'identified_only',
+        cookieless_mode: 'always',
+        disable_session_recording: true,
+    })
+</script>
+</head>
+<body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:901px){
+body .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .wrap>.form{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .wrap>.viz{position:static;align-self:start}
+body .wrap>.form{padding-right:6px}
+}
+</style>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.logo{height:34px;width:auto;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:0 0 0 auto;color:var(--mute);font-size:14px;max-width:34ch;text-align:right}
+
+
+</style>
+<style>
+.mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.mjwbrand{display:flex;align-items:center;gap:12px;min-width:0}
+.mjwbrand img{height:34px;width:auto;display:block;flex:none}
+:root[data-theme=dark] .mjwbrand img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mjwbrand img{filter:invert(1)}}
+.mjwbrand span{font:400 24px/1 var(--disp);letter-spacing:.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjwright{display:flex;align-items:center;gap:8px;flex:none}
+.mjwback{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:2px solid var(--or);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px var(--txt);transition:background .15s}
+.mjwback:hover{background:var(--orTint)}
+.mjwback svg{width:20px;height:20px;transition:transform .15s}
+.mjwback:hover svg{transform:translateX(-3px)}
+@media(max-width:520px){.mjwback{padding:0}.mjwback span{display:none}.mjwbrand span{font-size:20px}}
+.hero{text-align:center;padding:clamp(24px,4vw,44px) max(4vw,16px) 0;margin-bottom:clamp(4px,1vw,8px)}
+.hero h1{font-size:clamp(38px,6vw,60px)}
+.hero p{margin:10px auto 0;color:var(--mute);font-size:17px;max-width:84ch}
+</style>
+<header class="mjwtop">
+  <div class="mjwbrand"><img alt="MW" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAO0AAAB6CAYAAABTLtR0AAARoElEQVR42u2de7BkVXXGf+d03zsP5sEMj2EIzAwoCAEReYiJvBWMqQqowUSIJpkqy2iMJmVZkbyMEmKhVtQQKyIaJEaCCk4BsUAxwTiAAgNiUMCIgUECGShghhnG++o+J3/stevuOdPv3n1vn77fV3Wq+/btPr16n/Xt9dhr7ZMweCTB0Qx58JgvEFkEoWcljn2+1B5zoN7nObI+yFM8T9bDOdKA5L2eQxCGkrReuRuRdDWwX/C4JFD+FPgF8Cyw3R53NDhHtUPSeKLSRJYDC/KMBRNCArwYyPA0sLvB+St2blnhuJO+xnOOBr0SWEOAceCVwKuBk4FjgLXAAQGZmqEGPAM8CfwI2ALcDjxY+L68AXk9WUOiLgdOAF4DnAi8DDjICNsO08A24Angh8A9wB3Aox3IUhai5NLlgY5LGuh8Vjhv6I1m3X5n0gdZQ4L8KnAR8HrgpS0GI28TaxaRGWluAr4GPNyAMKEsY8A5wIXAGcChEWWZAO4GbgCuA55qMnEtFIwVPJV+yFYHpkZkXHqZzLvSoaTHONGT5DeB9wGnFwhRb5D0STqY4cLDu6IeU8C/AZ8Evl+YPJYCbwf+EDiujSxJh7NtK1l2AF8FPg38pMlEFlsR6sDfAefa80qP5/KfvQn4C7ue3ShY1byiDwB/ZM+rfcpyL3BBYH26sWYZcDlwVqRx+Trw4R6uZ2hVAQ43w3EScKR5mxULwX5u3uRmMwRTg9Kh0L09y1zXPJhVZoJYL9aR2TlnCq99GdhgsvyWudB5QNLagGSp2eFf221EWhkM+iDgSXFTxN9zbY8ye1kuiyjLPT0aES/7LRFl+efC7+xGDoBfA2403ejk+x4GPgisKrjOUWZ6gMVmXfwXFpV4kIcnjXcjngJuDv4/iEmjnSz+7/+20MCPVTIg0n41cCXrPR7+s1f3Sdq/iSDLtD3e3idpN0Uclyu7JK2X4TCz0qGeTFlY5X+n15tJO0Idegz4nU684GoXrtlLgGuAUwrx5FwmGiqBK7PWjqyHmTGWLN6yHwl8E7gY+FjglcSOc9PC0c85kkjLe/3IkkeSZb7GxXPjDTYJHhgQs2qJ2WKOplLgzYw9bjAP8nQLO2aahQvVDuOXE801OzgQaC4J2yrYr8xzxrIaTByXAeuA9yzgBNVCgSfsm8wDGjNuJAFZv2fe4A+BrWZxDwCOAM4272wNs6snCfBOM0YX2GtdTf6eDMfj1i7zOXSFy3hkQez9j5Gtvz/PdUEo0KucM4XYrVf3+NIIsnh9uqNP9/iGiOPy+Q6uXRrkdqYbhG634pYa2+FA4K+AXcF4TNvzf212fdIWQtWBQyyo3q/PzBwLZM27ahf/3ZaZrc2x2y4MHp4zB1m4OFZYofggLsN/J66QaBmwD26FY2nBZX7GcgOnAg8Zv1LToQuBP2nEu7TFOmUF+Bdz92oibNdLIpea+6OxG73JObNQaG0Qe6bARuDjuKKibbhinJ8CjwA/s+NHwFUWcvrk7n8BrwV+HBA3A/4Wt3SUhVxNW1jZi4EzZS16TtB4V2t1sNYrlN/K1nFVf28PyFQBLrFkVGp8WWPWeG3hONLI/X2LXyfN+m4DzgOeCwpOlgJ/XtSftMli9RHm3mWyEn1d3ENxC/VZH1lNYfhKJd9j19N7UT8w0o4FNfJZi8qoaSP253AVfNPAItyyz8VBJjsHftvC1LrXobRJGv5S88dlIei7LvudwNEi7kgQto4rpPmNgtG7JIhrw/f7Ja27gc8A/wQ8YJbVVz59NIhjK8AXzYWu2GvLgDeG35c2sLLH4soTpWRxYp9FwPs1AY5MAupEXNa3btbyZ7iKrEZdbt7KXgu8F3gH8CrgtmCp8HjzbMM6+i8WymnPCc+XNjD97wqshJQsznryWyzGqWtMS+8anxAsEWEEnA7c2UZYZtZ1pX3us8wWVlQbNLbcZvwbs+89xj6fAUlaMP0rgDe3WQ4Sure2K4NxVY6gnMiDcsWw8eSBDtaYJ43YL5g+vKKgCy8WLPNjuMSU5+ABwP7+e6qFxMlpzJYGphF/bNbGPcz7LEGLJUveoBcy1veebzOsdr8oN/YvkPSJFlVL/j2HAkeZxT0L1yGVmZV9ltmWU68bu43gB9try3D94RAs5fiTnxsodgylDVPinb6/0/Y5emy9qnTx/lh1sQluU4D9mE3pq7xx9JvtfXj0xxbTpgX9ApdBfiEISdt+b7VwgpMjkiYL/Py7cOtSj+C2cfFbyuwL/JL57KfikmAMIGnjg/xJXKXKFksgPGOuSYpbT10PvBzXB7k+sou8Gtfr+50Gu2wI5cH2gmU9uJAtbuVa1wvG40lcRVTxs4txVVR+0t8VuNBUgw+swnXyxIhnPWG/C/wps/2StKkkOg+XGl8bkbhelmuAj9jE0Q7Lgd/DVbcsjrCdiZfh5UZaJaPKa2G3FnY+ObaLXUApdIetAd6GWwoKO8PWmTHzevO8eWgAeUjatQ389V4VNAHux7UsTRRixLzJYNRxfZFPM5sSTyK5xNfb4NCBLLnNbJ8x2b8QMZP+Mul+6RNR9wd15uC6daph8UODyXoT8A1cNvgM3NZM3lD9pRmUqWAZ6GzT2ylc1vgnAY+yMGZb2yZt3c2PS3B1kxNBqroW7CgRHv517L134npTY7iQftH6Q4U2ulay1INStKtswNI+E0jhGGvnwXLCX/8t5iJ7oh6NK/fNG+RL/Gc249Zer8Q1ul8drMlusHOEWxv9fsFC/3uz4ooVERQqD/bBudu+cKbLzG5iA9OvLP5c/wc83uU+zOF+y5sLF6Af7BvxXMLcW9qKuam3MNsDC669rtU+Y/sYyZcZ577Bnu2A+5mu1nCFTSeZro6Ztb2hWXFFTLxgfng+j1tYeuu2JIhLe/n8UxFlWS7dHwlcbnrqre3puAzxdLDdUBo8D7dmysyjTIL/L7L3rAE+VdiQ8EZc0rQyaNKOmyDDgHqfli2mKzszZHeEELrXJV9LvCkgkt8p84KAbJO49dYpI3NRD6ZwG/XXcaspY5Z7OSRY7ZjG1TUn3e4R1c89c+bbnUksqTQxJEmMHR0sDwyS9EI8/f4Argd2ZZBwutbCzKtwlVNLggIKn19JgW/hVhImTTdX4Xa7ODUwMmO45aAHi1urqlSxXHheQ9AySTRX35Xiln42Fu71VMUt31yD64V9DLfEuD2wyJkZkkdwpYrnW97kzAJhv2Wk3avoQs3tC/uGaaMyHtvnwU2u4BJE72a2AaBmhL7IXOWb7bjPrC2WXzkc17nzJrPIYVJrDFeM9NZCMkukFRjFNdT5IO4VFpteYe6w31x/HNcH+8agKSDH5XrGC/ewyo2sWKy8EdjZbKlR7rEg9E/cL+F2X/yu/T0WbFbuNyr3Rf/jQSLKb+U0Zt7C+3FLPjtb1QaItIIQh7j3W1z6NnNvk8CqVhrcvGyREXYb8Pe4tdlPFWJker3DgCAInS0FZbgk1DW4HSrOBn4F15q3yoi6A9eo8iCuDv02ZhOMHd2AS6QVBKJmsD3x7mHPRpmlxreJBkt3lW4q9kRaQYhvdSnsqFjHJatocGe8rNsae5FWEAZnebMmS3VZjHvECIJAOZaklD0WBMq5l6sgCCKtIAgirSAIIi1KjggirVASLNYQlHMyE2lZsO1sKzQUNLvvjkgryKKUCPsM+/ikavYWBLnHRNrNURCENqQdJus2qUsjCO1JW5N7LAjlIu0OEUYQtE4rCIJIKwgirSAIIq0gCCKtIAgirSCItIIgiLSCIIi0giDSCoIg0gqCINIKgkgrCMIIkXavW84LgjDcpPU3zRUEoSSkXYS7HyeoP1cQ5B4LgkgrCIJIKwiCSCsIgkgrCCKtIAgirSAIIq0giLSCIIi0giCItOg2ioJIK3SJcQ2BINKWA75pYqUsriDSyj0WRFpBEERaQRBEWkEQaQVBEGkFBpWFFkRaoSTYqSHQZCbSlgsTGoKG2CXSCrIo5cIvRFpB0GQm0gqylIJIW0ZMawgEkZZS1RzvHCKLm8oDKac3JNKWq2EgZsPBCnvM5IHsQdZhGheRdgiwvA/yJbgbm8VC1qeCr4goy0wfVi6JrMdDzwmRtj3qEWfx9czeTTDpwcoeFlGWVUClR7LnwEsjuJP+s4fbhJT3eM+ol0T0gl4cdm6ItO3xXKRxzoFDgZPs+VgHCp8AVZs4lgJnRrhuXpajgGPs+XiH5Kva42rglIiybABe0YUsflwyYBlwqr1eiXCtdgx7bCvStp95fx5prDJThI+bwk3bd6T2d/HwCl2zx08Aa43AMWSpAJcbSbwsSRNZPBlq9tnLjLj1CMrtZfmE/S4vS6XDcfkYsCaSLACPl0E5/QU53QYhC9yObg//2d2BK9eNgvmZ/A/sPDN9yFK3x5/26JJ6uY8yObI+xyYcnzuANwT38G2GxXZdbiz8phiHl+Uu4M3mLrfTk5OBrwxQlm8DZ3Swl9Y48Brg+oiyeF373YIuDh2qCO0s7ePAkxaPZhFiuMwU7mY794+BreaGZzZZ7A+sM/f1sMAipZGzpZm5uV8Htpks/wM8GySH9gUOMVmODsZmELK8zo5HgAdsfHYW9thaBxwXxNQxxiU3LuQ2BkOdPRZpW1/ICq5I/15TlhgKkgYu7no72smRRYrXGsnilfMgO17XQWJuULL4cTnCjrkaFx8aPAE8POz7eSmm7Sy7eas9TyKGJN661C0+Kx71wLJXBqwDaeBmtpIlH7As8zUu/rfdbpN0ZZhJK0vb2VrmLRanLw1m5VGsSqqwMI1Jar//a6iMcSRIWzG36Ra7sHUNy8hd48TyCt8OLL1IOwL1n/+giW6kSfs5c43TYd+felgVcIbhqohKgc02E6eytiPnST0NXFkGKzvMpH1+SC3/nwWE1d0CRsfKfsh0Li3DdU3VoN2xta0A9+EqdyqytiNxTavAbcAXynRN0wa9nkJrV+qvgbvtgtc0LKW+ls8B7wiWfChb9nhSFpdOOkqmgbcCTwXF/EL5lvFqwEXAY0bgrIykFVk7n6G3AufjOkIqsrilcol9MclGXNFM6SZeLV/0Ht/eC5wL/G/gKudDIl9dsuyFml23SeBC4MtlDXFE2v6SGFtwXSl32t/zWXwRlhlWJMsesmR2fR7F1VZ/pcw5ibQQs9VbHLUuj35m13aydHNkA565HwXOxvWY1oK61bmwMHnwG30p3hXAR3Br3XMpS2hZvSxXA59ktq44mydZUuBLwKttgi19SOOJe2zE/shwC5Be+mnfElGOJ+l9i5duJ75TgG+yd59mLUIvbth7WmvQa3wn8PpAlhOATYX31AYgS72BLPcC5wWynAF8p8G41OdAlruAX2fv/nHK3MWS2I87BPh0ixl9ewe7A/hi+mngElxfZtLFzOrXyk4DPgpM9THIeVA3vNEuZjKgWT4pVEq9FnifxbyLG7hqYcdQUjhP3qCnNw96WNOCtf8PXDXPpkKnjLckpwHvxTXdL2sgS6gHRVmKMoSyNGow2GyW/jr7fi+vl+V84F3AOYXP1oNzFsclaTIercYlA/7TxuX6wOLmKooRmrW5eRwJXIxr+doVyaLsBr6HWy8+rskuJI1kWW/kvRW3PplH2u3hB7gtX17VQpZKgXzHAR/GrXdPRJJlArgHuNS8DEbJurYqzE/bWNJuLFU9kmxJhD2C83nYwicvxNPrgONxG7sdjduBcDVuN4ZFZpG9VZq2LOcLuPK6x4GHgPuNJFsbXLNmBQKVBtfjICPOicAv4xrO98dti7oUt+nceHCnvhmTZTtuz6yHcDtLbMFt51P0OFrJUhyXw3Hb2LzSZNlg47ICWFJoH502eXbZuGw1We6zcXm0C1l0bxmhpeVtlnxZaso5bsQdM8WcttBgZ5PbWyZBYifrUpZmn1mE25d5icmx2OSeNNLuovktJas9ylJrsZH6cpNhEXsWAE3gtjmNJYtIK7RttE4Km5l1Gi8nhaRLjBi8W1mKbncMcoTj0u350kKsmqG7uAlzNP5JC/c+HwJZmOMkTtJBwnPBJpT+H3wsWBeka3BrAAAAAElFTkSuQmCC"><span>Paletowanie</span></div>
+  <a class="mjwback" href="../" aria-label="Wróć do strony głównej mjwtools" title="Wróć do strony głównej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
+  <button type="button" class="thsw" role="switch" aria-checked="false" aria-label="Tryb ciemny" title="Tryb jasny / ciemny"><span class="knob"></span><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+<div class="hero">
+  <h1>Planuj paletowanie</h1>
+  <p>Podaj wymiary kartonu, a narzędzie automatycznie dopasuje liczbę kartonów do palety EURO.<br>Możesz również podać wymiary własnej palety.</p>
+</div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);grid-template-areas:"form viz" "bar bar";gap:clamp(16px,2vw,28px);padding:clamp(16px,2.4vw,28px) max(4vw,16px);max-width:1500px;margin:0 auto;align-items:stretch}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"viz" "form" "bar"}}
+.form{grid-area:form;display:flex;flex-direction:column;gap:16px}
+.form>.card:last-child{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,22px)}
+.card h2{font-size:18px;margin:0 0 12px;display:flex;align-items:baseline;gap:8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:14px}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--orTint)}
+.btn.pri{background:var(--or);color:var(--orInk)}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:not-allowed;background:transparent}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.tabs{display:grid;gap:6px;background:var(--bg);padding:5px;border-radius:12px}
+.tabs.row{grid-auto-flow:column;grid-auto-columns:1fr}
+.tabs button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;padding:0 12px;text-align:left}
+.tabs.row button{text-align:center}
+.tabs button:hover{border-color:var(--or)}
+.tabs button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+.tabs button span{font-weight:400;font-size:13px;opacity:.8;margin-left:6px}
+sup{font-size:.62em;letter-spacing:.04em;margin-left:1px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f{display:grid;gap:4px;font-size:14px}
+.u{position:relative}
+.u::after{content:"mm";position:absolute;right:10px;top:50%;translate:0 -50%;color:var(--mute);font-size:13px;pointer-events:none}
+input{font:16px var(--txt);min-height:44px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.u input{padding-right:38px}
+input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+#own{margin-top:12px}
+#own[hidden]{display:none}
+</style>
+<main class="wrap">
+<section class="form" aria-label="Dane">
+
+  <div class="card">
+    <h2>Paleta</h2>
+    <div class="tabs" role="group" aria-label="Rodzaj palety">
+      <button type="button" data-pal="euro" aria-pressed="true">PALETA<sup>EURO</sup><span>1200 × 800 × 144 mm</span></button>
+      <button type="button" data-pal="own" aria-pressed="false">PALETA<sup>WŁASNA</sup><span>własne wymiary</span></button>
+    </div>
+    <div id="own" class="dims" hidden>
+      <label class="f">Szer.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="cus.w" id="pw"></span></label>
+      <label class="f">Dł.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="cus.l" id="pl"></span></label>
+      <label class="f">Wys.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="cus.h" id="ph"></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Karton</h2>
+    <div class="dims">
+      <label class="f">Szer.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.w" id="bw"></span></label>
+      <label class="f">Dł.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.l" id="bl"></span></label>
+      <label class="f">Wys.<span class="u"><input type="number" min="1" inputmode="numeric" data-k="box.h" id="bh"></span></label>
+    </div>
+    <label class="f kgf"><span class="kgl">Waga kartonu <small>(opcjonalnie)</small></span><span class="u kg"><input type="text" inputmode="decimal" autocomplete="off" id="bkg" placeholder="np. 8,5"></span></label>
+    <h2 style="margin-top:18px">Ułożenie <small>dla wszystkich warstw</small></h2>
+    <div class="tabs row" role="group" aria-label="Ułożenie kartonów">
+      <button type="button" data-or="short" aria-pressed="true">Krótszym bokiem</button>
+      <button type="button" data-or="long" aria-pressed="false">Dłuższym bokiem</button>
+    </div>
+    <p class="hint" id="orHint"></p>
+  </div>
+
+<style>
+.alert{margin:0;padding:12px 14px;border-radius:12px;background:light-dark(#FDECEA,#3A1D1A);color:var(--warn);font-weight:700;font-size:15px}
+.alert[hidden]{display:none}
+.alert ul{margin:4px 0 0;padding-left:18px;font-weight:400}
+#layers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ly{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;transition:border-color .15s}
+.ly.on{border-color:var(--or)}
+.ly.bad{border-color:var(--warn)}
+.lyh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lyh .tabs{padding:3px;gap:3px}
+.lyt{display:flex;align-items:center;gap:8px}
+.grip{display:inline-grid;place-items:center;width:28px;height:32px;border-radius:8px;border:1.5px solid var(--or);color:var(--ink);cursor:grab;touch-action:none}
+.grip svg{width:9px;height:14px;fill:currentColor}
+.grip:hover,.grip:focus-visible{background:var(--orTint);outline:none}
+.ly{cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .15s,transform .18s ease,box-shadow .18s}
+.ly input,.ly .edw{user-select:text;-webkit-user-select:text;cursor:auto}
+.ly.drg{transition:border-color .15s,box-shadow .18s;z-index:3;position:relative;border-color:var(--or);box-shadow:0 12px 28px rgb(0 0 0/.18);background:var(--card);cursor:grabbing}
+.ly.drg *{cursor:grabbing}
+body.lydrag{user-select:none;-webkit-user-select:none}
+body.lydrag .ly>:not(.lyh){display:none}
+body.lydrag .ly .lyh .tabs{visibility:hidden}
+.lyh .tabs button{min-height:36px;font-size:13px;padding:0 10px}
+.lyr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.lyr .x{padding-bottom:10px;color:var(--mute)}
+.eq{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.eq b{color:var(--ink);font-size:16px}
+.ly .err{margin:0;color:var(--warn);font-size:14px;font-weight:700}
+.ly .err[hidden]{display:none}
+.lya{display:flex;gap:8px;flex-wrap:wrap}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.addrow .btn{flex:1 1 auto}
+.cust{display:grid;gap:10px}
+.cust .cin{font-size:14px;color:var(--mute)}
+.edw{display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:10px}
+.edw svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.edw [data-ed]{cursor:pointer}
+.edw [data-ed]:focus-visible{outline:none}
+.edw [data-ed]:focus-visible rect,.edw [data-ed]:focus-visible circle{stroke:var(--ink);stroke-width:2.5}
+.edw .cb rect{fill:var(--boxA);stroke:var(--or);stroke-width:1.5}
+.edw .cb.rl rect{fill:var(--boxB)}
+.edw .cb:hover rect{fill:var(--orTint)}
+.edw .cb.ov rect{stroke:var(--warn);stroke-width:2}
+.edw .pl{fill:none;stroke:var(--mute);stroke-dasharray:5 4}
+.edw .rb circle{fill:var(--card);stroke:var(--or);stroke-width:1.5}
+.edw .rb:hover circle{fill:var(--orTint)}
+.edw .rb text,.edw .cb text{fill:var(--ink);font:700 14px var(--txt);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.edw .cb text{font-weight:400;fill:var(--mute)}
+.edw .hint{margin:0;font-size:13px;color:var(--mute)}
+.eda{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.stp{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.sg{display:inline-flex;border:2px solid var(--or);border-radius:10px;overflow:hidden;margin-left:2px}
+.sg button{min-width:38px;min-height:36px;padding:0 10px;border:0;background:transparent;color:inherit;font:700 18px/1 var(--txt);cursor:pointer}
+.sg button+button{border-left:2px solid var(--or)}
+.sg button:hover:not(:disabled){background:var(--orTint)}
+.sg button:disabled{opacity:.35;cursor:not-allowed}
+.sg button:focus-visible{outline:3px solid var(--or);outline-offset:-3px}
+</style>
+  <p class="alert" id="alert" role="alert" hidden></p>
+
+  <div class="card">
+    <h2>Warstwy <small id="lyCount"></small></h2>
+    <ol id="layers"></ol>
+    <div class="addrow">
+      <button type="button" class="btn pri" id="add">+ Dodaj warstwę</button>
+      <button type="button" class="btn" id="reset">Dopasuj wszystkie</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.viz{grid-area:viz;display:flex;flex-direction:column;gap:12px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative;flex:1;display:flex;flex-direction:column}
+.fig{position:relative;flex:1;min-height:clamp(340px,calc(100vh - 330px),620px)}
+@media(max-width:900px){.fig{flex:none;height:clamp(340px,calc(100vh - 330px),720px);min-height:0}}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.fig canvas:active{cursor:grabbing}
+.blk{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--card) 78%,transparent);font-weight:700;color:var(--warn)}
+.blk[hidden]{display:none}
+.drag{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.ctl .tabs{padding:3px;gap:3px;flex:1 1 360px}
+.ctl .tabs button{min-height:38px;font-size:13px;padding:0 8px}
+.rng{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex:1 1 200px}
+.rng input{accent-color:var(--or);min-height:auto;padding:0;border:0;background:none;flex:1}
+.rng output{min-width:44px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.zm{display:flex;gap:6px}
+.zm .btn{min-height:38px;width:42px;padding:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi strong.kmm{font-size:clamp(17px,1.7vw,21px);line-height:1.3;white-space:normal}
+.kpi .ks{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.3}
+.ii{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin-left:3px;padding:0;border:1.5px solid var(--or);border-radius:50%;background:transparent;color:var(--ink);font:700 11px/1 var(--txt);cursor:help;vertical-align:1px}
+.ii:hover,.ii:focus-visible{background:var(--or);color:var(--orInk);outline:none}
+.ii::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;padding:8px 10px;border-radius:10px;background:var(--ink);color:var(--card);font:400 13px/1.4 var(--txt);text-align:left;white-space:normal;box-shadow:0 6px 18px rgb(0 0 0/.18);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.ii:hover::after,.ii:focus-visible::after{opacity:1}
+.eda .ii::after{left:-10px;transform:none}
+.kpi:nth-child(3n) .ii::after{left:auto;right:-10px;transform:none}
+.kgf{margin-top:12px;max-width:260px}
+.kgl{white-space:nowrap}
+.kgf small{font-weight:400;color:var(--mute)}
+.u.kg::after{content:"kg"}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi strong{display:block;font-size:clamp(22px,2.6vw,30px);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{grid-area:bar;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.footb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="viz" aria-label="Wizualizacja">
+  <div class="stage">
+    <div class="fig">
+      <canvas id="cv" tabindex="0" aria-label="Wizualizacja 3D palety. Przeciągnij lub użyj strzałek, aby obracać."></canvas>
+      <span class="drag">Przeciągnij, aby obrócić · kółko myszy: przybliżenie</span>
+      <div class="blk" id="blk" hidden>Wizualizacja wstrzymana: popraw dane po lewej.</div>
+    </div>
+    <div class="ctl">
+      <div class="tabs row" role="group" aria-label="Widok">
+        <button type="button" data-view="iso" aria-pressed="true">Widok 3D</button>
+        <button type="button" data-view="top" aria-pressed="false">Góra</button>
+        <button type="button" data-view="short" aria-pressed="false">Krótszy bok</button>
+        <button type="button" data-view="long" aria-pressed="false">Dłuższy bok</button>
+      </div>
+      <div class="zm"><button type="button" class="btn" id="zo" aria-label="Oddal">−</button><button type="button" class="btn" id="zi" aria-label="Przybliż">+</button></div>
+      <label class="rng">Obrót<input type="range" id="yaw" min="0" max="360" step="1"><output id="yawO"></output></label>
+      <label class="rng">Nachylenie<input type="range" id="pit" min="-180" max="180" step="1"><output id="pitO"></output></label>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>Kartonów na palecie</span><strong id="kTot">–</strong></div>
+    <div class="kpi"><span>Warstw</span><strong id="kLay">–</strong></div>
+    <div class="kpi"><span>Wysokość ładunku</span><strong id="kLoad">–</strong></div>
+    <div class="kpi"><span>Wysokość z paletą</span><strong id="kAll">–</strong></div>
+    <div class="kpi"><span>Waga towaru <button type="button" class="ii" aria-label="Informacja o wadze" data-tip="Waga dotyczy towaru bez palety.">i</button></span><strong id="kKg">–</strong><em class="ks" id="kKgS"></em></div>
+    <div class="kpi"><span>Zapas na krawędziach <button type="button" class="ii" aria-label="Informacja o zapasie" data-tip="Wolne milimetry przy każdej krawędzi palety, gdy ładunek stoi na środku. Dotyczy najlepiej wypełnionej warstwy, szczegóły przy warstwach.">i</button></span><strong class="kmm" id="kFill">–</strong><em class="ks" id="kFillS"></em></div>
+  </div>
+</section>
+  <div class="foot"><button type="button" class="btn sm danger" id="zero" title="Przywraca wartości domyślne i usuwa wszystkie warstwy">Wyzeruj</button><span id="fUtil"></span><div class="footb"><button type="button" class="btn sm pri" id="png"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Zapisz wizualizację PNG</button><button type="button" class="btn sm" id="copy">Kopiuj podsumowanie</button></div></div>
+</main>
+<style>
+.seo{max-width:760px;margin:0 auto;padding:clamp(32px,5vw,56px) max(4vw,16px);font:16px/1.65 var(--txt);color:var(--ink);text-align:left}
+.seo h2{font:400 clamp(28px,3.6vw,36px)/1.1 var(--disp);letter-spacing:.02em;margin:0 0 14px;padding:0;border:0}
+.seo h3{font:700 19px/1.3 var(--txt);margin:30px 0 10px;padding:0;border:0}
+.seo p{margin:0 0 12px}
+.seo ul,.seo ol{margin:0 0 12px;padding-left:22px}
+.seo li{margin:0 0 6px}
+.seo .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0 16px}
+.seo .ex p:last-child{margin:0}
+.seo code{font:15px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.seo details{border-top:1px solid var(--line);padding:14px 0}
+.seo details:last-of-type{border-bottom:1px solid var(--line)}
+.seo summary{font-weight:700;cursor:pointer;list-style-position:outside}
+.seo details p{margin:10px 0 0;color:var(--mute)}
+.seo .rel{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
+.seo .rel a:hover{background:var(--orTint)}
+</style>
+<style>
+.infof{max-width:1500px;margin:0 auto;padding:8px max(4vw,16px) 40px}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
+</style>
+<footer class="infof"><details class="more">
+  <summary>INFO</summary>
+<section class="seo" aria-label="Opis narzędzia">
+<h2>Ile kartonów zmieści się na palecie</h2>
+<ol>
+<li>Wybierz <b>europaletę</b> (1200 × 800 × 144 mm) albo wpisz wymiary własnej palety.</li>
+<li>Podaj wymiary kartonu w milimetrach: szerokość, długość i wysokość.</li>
+<li>Wybierz ułożenie kartonów (krótszym albo dłuższym bokiem) i dodaj warstwy.</li>
+<li>Obejrzyj ułożenie w 3D. Możesz je obracać, przybliżać i oglądać z góry lub z boku.</li>
+</ol>
+<p>Kalkulator pokazuje liczbę kartonów na palecie, liczbę warstw, wysokość samego ładunku i wysokość razem z paletą. Podsumowanie skopiujesz jednym kliknięciem, a wizualizację zapiszesz jako PNG, na przykład do zlecenia dla magazynu lub przewoźnika.</p>
+<h3>Przykład</h3>
+<div class="ex"><p>Karton 400 × 300 × 250 mm na europalecie 1200 × 800 mm. W jednym ułożeniu na warstwę wchodzi 3 × 2 = 6 kartonów, a po obróceniu 4 × 2 = <b>8 kartonów</b>. Przy 4 warstwach to 32 kartony, a ładunek z paletą ma 1000 + 144 = <b>1144 mm</b> wysokości. Dlatego warto sprawdzić oba ułożenia.</p></div>
+<h3>Najczęstsze pytania</h3>
+<details><summary>Jakie wymiary ma europaleta?</summary><p>Europaleta EPAL ma wymiary 1200 × 800 mm i wysokość 144 mm. Kalkulator ma ją ustawioną domyślnie. Dla innych palet, np. przemysłowej 1200 × 1000 mm, wybierz „paletę własną”.</p></details>
+<details><summary>Jakie wymiary kartonu wpisać?</summary><p>Wymiary zewnętrzne kartonu w milimetrach. Wymiary wewnętrzne są mniejsze o grubość tektury i dałyby zbyt optymistyczny wynik.</p></details>
+<details><summary>Jak wysoko można załadować paletę?</summary><p>To zależy od przewoźnika, magazynu i rodzaju towaru. Sprawdź limit u swojego przewoźnika. Kalkulator pokazuje wysokość ładunku razem z paletą, żeby łatwo było to porównać.</p></details>
+<details><summary>Czy kalkulator uwzględnia wagę?</summary><p>Nie, liczy tylko wymiary i ułożenie. Dopuszczalne obciążenie palety i wytrzymałość kartonów na nacisk trzeba sprawdzić osobno.</p></details>
+<h3>Inne darmowe narzędzia</h3>
+<ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li><li><a href="../wiz_pro/">Wizualizacje PRO (mockup 3D)</a></li></ul>
+</section>
+</details></footer>
+<span id="probe" hidden></span>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const EURO={w:800,l:1200,h:144};
+const DEF=()=>({pal:'euro',cus:{w:1000,l:1200,h:144},box:{w:200,l:300,h:250},orient:'short',layers:[],yaw:35,pitch:28,zoom:1});
+const S=DEF();
+try{const j=JSON.parse(localStorage.getItem('mjw-paleta'));if(j&&j.box&&Array.isArray(j.layers))Object.assign(S,j)}catch(e){}
+let hl=-1,state={ok:false};
+const P=()=>S.pal==='euro'?EURO:S.cus;
+const pos=v=>Number.isFinite(v)&&v>0;
+const fmt=n=>n.toLocaleString('pl-PL');
+const dims=o=>{const a=Math.min(S.box.w,S.box.l),b=Math.max(S.box.w,S.box.l);return o==='short'?{dw:a,dl:b}:{dw:b,dl:a}};
+const fit=o=>{const p=P(),d=dims(o);if(!(pos(p.w)&&pos(p.l)&&pos(d.dw)&&pos(d.dl)))return{nw:1,nl:1};return{nw:Math.max(1,Math.floor(p.w/d.dw)),nl:Math.max(1,Math.floor(p.l/d.dl))}};
+const newLayer=o=>({o,...fit(o),auto:true});
+if(!S.layers.length)S.layers=[newLayer(S.orient)];
+const refit=()=>S.layers.forEach(L=>{if(L.auto&&!L.custom)Object.assign(L,fit(L.o))});
+const f1=n=>(Math.round(n*10)/10).toLocaleString('pl-PL');
+/* układ warstwy: siatka (nw × nl) albo własny (rzędy wzdłuż długości palety, kartony obracane pojedynczo) */
+function rowsOf(L){return L.rows.map(r=>{const ds=r.c.map(dims);return{ds,dep:ds.length?Math.max(...ds.map(d=>d.dl)):0,wid:ds.reduce((s,d)=>s+d.dw,0)}})}
+function layout(L){
+  if(!L.custom){const d=dims(L.o),uw=L.nw*d.dw,ul=L.nl*d.dl,x0=-ul/2,z0=-uw/2,B=[];
+    for(let a=0;a<L.nl;a++)for(let b=0;b<L.nw;b++)B.push([x0+a*d.dl,z0+b*d.dw,x0+(a+1)*d.dl,z0+(b+1)*d.dw]);
+    return{B,uw,ul,n:L.nw*L.nl,area:L.nw*L.nl*d.dw*d.dl}}
+  const R=rowsOf(L),ul=R.reduce((s,r)=>s+r.dep,0),uw=R.length?Math.max(...R.map(r=>r.wid)):0,B=[];let x=-ul/2,area=0;
+  for(const r of R){let z=-r.wid/2;for(const d of r.ds){B.push([x,z,x+d.dl,z+d.dw]);z+=d.dw;area+=d.dw*d.dl}x+=r.dep}
+  return{B,uw,ul,n:B.length,area};
+}
+const toCustom=L=>{L.custom=true;L.auto=false;L.rows=Array.from({length:Math.max(1,L.nl|0)},()=>({c:Array(Math.max(1,L.nw|0)).fill(L.o)}));L.ed=true};
+const marg=(lo,p)=>({w:(p.w-lo.uw)/2,l:(p.l-lo.ul)/2});
+const margTxt=m=>`zapas na krawędziach: 2 × ${f1(m.w)} mm (szer.), 2 × ${f1(m.l)} mm (dł.)`;
+
+function check(){
+  const e=[],le=S.layers.map(()=>''),p=P(),b=S.box;
+  if(S.pal==='own'&&!(pos(p.w)&&pos(p.l)&&pos(p.h)))e.push('Podaj dodatnie wymiary palety własnej (szer., dł., wys.).');
+  if(!(pos(b.w)&&pos(b.l)&&pos(b.h)))e.push('Podaj dodatnie wymiary kartonu (szer., dł., wys.).');
+  if(e.length)return{e,le};
+  if(Math.min(b.w,b.l)>Math.min(p.w,p.l)||Math.max(b.w,b.l)>Math.max(p.w,p.l))
+    e.push(`Karton ${fmt(b.w)} × ${fmt(b.l)} mm wychodzi poza paletę ${fmt(p.l)} × ${fmt(p.w)} mm w każdym ułożeniu.`);
+  S.layers.forEach((L,i)=>{
+    if(L.custom){
+      if(!L.rows.length||L.rows.some(r=>!r.c.length)){le[i]='Każdy rząd musi mieć co najmniej 1 karton.';return}
+      const R=rowsOf(L),ul=R.reduce((s,r)=>s+r.dep,0),m=[];
+      R.forEach((r,j)=>{if(r.wid>p.w)m.push(`rząd ${j+1} po szerokości o ${fmt(r.wid-p.w)} mm`)});
+      if(ul>p.l)m.push(`rzędy po długości o ${fmt(ul-p.l)} mm`);
+      if(m.length)le[i]='Wychodzi poza paletę: '+m.join(', ')+'.';return}
+    const d=dims(L.o);
+    if(d.dw>p.w||d.dl>p.l){le[i]='W tym ułożeniu karton wychodzi poza paletę. Zmień bok.';return}
+    if(!Number.isInteger(L.nw)||!Number.isInteger(L.nl)||L.nw<1||L.nl<1){le[i]='Liczba kartonów musi być liczbą całkowitą, co najmniej 1.';return}
+    const ow=L.nw*d.dw-p.w,ol=L.nl*d.dl-p.l,m=[];
+    if(ow>0)m.push(`po szerokości o ${fmt(ow)} mm (maks. ${Math.floor(p.w/d.dw)} szt.)`);
+    if(ol>0)m.push(`po długości o ${fmt(ol)} mm (maks. ${Math.floor(p.l/d.dl)} szt.)`);
+    if(m.length)le[i]='Wychodzi poza paletę '+m.join(' i ')+'.';
+  });
+  return{e,le};
+}
+
+function edSVG(L){
+  const p=P(),s=Math.min(300/p.w,420/p.l),PW=p.w*s,PL=p.l*s,R=rowsOf(L),ul=R.reduce((a,r)=>a+r.dep,0),ox=8,oy=8,cw=PW+2*ox,ctl=126;
+  let y=oy+(PL-ul*s)/2,h=`<svg viewBox="0 0 ${cw+ctl} ${PL+2*oy}" role="group" aria-label="Edytor ułożenia warstwy"><rect class="pl" x="${ox}" y="${oy}" width="${PW}" height="${PL}" rx="4"/>`;
+  R.forEach((r,j)=>{let x=ox+(PW-r.wid*s)/2;const over=r.wid>p.w;
+    r.ds.forEach((d,k)=>{const w=d.dw*s,hh=d.dl*s,o=L.rows[j].c[k];
+      h+=`<g class="cb${o==='long'?' rl':''}${over?' ov':''}" data-ed="rot" data-r="${j}" data-c="${k}" tabindex="0" role="button" aria-label="Rząd ${j+1}, karton ${k+1}: obróć"><rect x="${x+1}" y="${y+1}" width="${Math.max(2,w-2)}" height="${Math.max(2,hh-2)}" rx="3"/>${w>26&&hh>18?`<text x="${x+w/2}" y="${y+hh/2}">${o==='long'?'⟷':'↕'}</text>`:''}</g>`;x+=w});
+    const cy=y+r.dep*s/2,bx=cw+6;
+    [['rrow','↻','obróć rząd'],['add','+','dodaj karton'],['rem','−','usuń karton']].forEach(([a,t,l],q)=>{h+=`<g class="rb" data-ed="${a}" data-r="${j}" tabindex="0" role="button" aria-label="Rząd ${j+1}: ${l}"><circle cx="${bx+17+q*38}" cy="${cy}" r="16"/><text x="${bx+17+q*38}" y="${cy}">${t}</text></g>`});
+    y+=r.dep*s});
+  return h+'</svg>'}
+
+function renderLayers(){
+  const one=S.layers.length<2;
+  $('#layers').innerHTML=S.layers.map((L,i)=>`<li class="ly" data-i="${i}">
+    <div class="lyh"><span class="lyt"><span class="grip" tabindex="0" role="button" aria-label="Przesuń warstwę ${i+1}: przytrzymaj i przeciągnij albo użyj strzałek w górę i w dół" title="Przytrzymaj i przeciągnij, aby zmienić kolejność"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span><b>Warstwa ${i+1}</b></span>
+      <div class="tabs row" role="group" aria-label="Ułożenie warstwy ${i+1}">
+        <button type="button" data-a="o" data-v="short" aria-pressed="${L.o==='short'}">Krótszy bok</button>
+        <button type="button" data-a="o" data-v="long" aria-pressed="${L.o==='long'}">Dłuższy bok</button>
+      </div></div>
+    ${L.custom?`<div class="cust"><div class="eq"></div>${L.ed?`<div class="edw">${edSVG(L)}
+      <p class="hint">Kliknij karton, aby go obrócić. ↻ obraca cały rząd, + i − dodają lub usuwają karton w rzędzie. Rząd 1 jest z przodu palety (na górze rysunku).</p>
+      <div class="eda"><span class="stp">Rząd <button type="button" class="ii" aria-label="Informacja o rzędach" data-tip="Rzędy liczone wzdłuż dłuższej krawędzi palety. + dodaje rząd na końcu, − usuwa ostatni rząd.">i</button><span class="sg"><button type="button" data-ed="addrow" aria-label="Dodaj rząd">+</button><button type="button" data-ed="delrow" aria-label="Usuń rząd" ${L.rows.length<2?'disabled':''}>−</button></span></span>
+      <span class="stp">Wiersz <button type="button" class="ii" aria-label="Informacja o wierszach" data-tip="Wiersze liczone wzdłuż krótszej krawędzi palety. + dodaje karton na końcu każdego rzędu, − usuwa ostatni karton z każdego rzędu.">i</button><span class="sg"><button type="button" data-ed="addcol" aria-label="Dodaj wiersz">+</button><button type="button" data-ed="delcol" aria-label="Usuń wiersz" ${L.rows.every(r=>r.c.length<2)?'disabled':''}>−</button></span></span>
+      <button type="button" class="btn sm" data-ed="filllayer">Wypełnij warstwę</button></div></div>`:''}</div>`:`<div class="lyr">
+      <label class="f">Po szerokości<input type="number" min="1" step="1" inputmode="numeric" data-a="nw" id="nw${i}" value="${L.nw}"></label>
+      <span class="x">×</span>
+      <label class="f">Po długości<input type="number" min="1" step="1" inputmode="numeric" data-a="nl" id="nl${i}" value="${L.nl}"></label>
+      <div class="eq"></div>
+    </div>`}
+    <p class="err" hidden></p>
+    <div class="lya">
+      <button type="button" class="btn sm" data-ed="${L.custom?'toggle':'open'}">${L.custom?(L.ed?'Zamknij edytor':'Edytuj ułożenie'):'Ułóż ręcznie'}</button>
+      <button type="button" class="btn sm" data-a="auto">Dopasuj</button>
+      <button type="button" class="btn sm" data-a="dup">Powiel</button>
+      <button type="button" class="btn sm danger" data-a="del" ${one?'disabled':''}>Usuń</button>
+    </div></li>`).join('');
+}
+
+function syncInputs(){
+  for(const el of document.querySelectorAll('[data-k]')){const[a,k]=el.dataset.k.split('.');if(document.activeElement!==el)el.value=S[a][k]}
+  for(const b of document.querySelectorAll('[data-pal]'))b.setAttribute('aria-pressed',b.dataset.pal===S.pal);
+  for(const b of document.querySelectorAll('[data-or]'))b.setAttribute('aria-pressed',b.dataset.or===S.orient);
+  $('#own').hidden=S.pal!=='own';
+}
+
+function update(){
+  const p=P(),c=check(),bad=c.le.some(Boolean);
+  state={ok:!c.e.length&&!bad,c};
+  const al=$('#alert');
+  if(c.e.length||bad){
+    al.hidden=false;
+    const n=c.le.filter(Boolean).length;
+    al.innerHTML='Program wstrzymany: wartości wychodzą poza rozmiar palety.'+'<ul>'+c.e.map(t=>`<li>${t}</li>`).join('')+(n?`<li>Błędne warstwy: ${n}. Szczegóły przy warstwach.</li>`:'')+'</ul>';
+  }else al.hidden=true;
+  for(const el of document.querySelectorAll('[data-k]')){const[a,k]=el.dataset.k.split('.');el.setAttribute('aria-invalid',!pos(S[a][k]))}
+  document.querySelectorAll('.ly').forEach((li,i)=>{
+    const L=S.layers[i],err=c.le[i],er=li.querySelector('.err');
+    er.hidden=!err;er.textContent=err;li.classList.toggle('bad',!!err);
+    if(!L.custom){li.querySelector('[data-a=nw]').setAttribute('aria-invalid',/szeroko|całkowit/.test(err));
+    li.querySelector('[data-a=nl]').setAttribute('aria-invalid',/długo|całkowit/.test(err));}
+    const lo=c.e.length||(!L.custom&&!(L.nw>0&&L.nl>0))?null:layout(L),n=lo?lo.n:0,u=lo&&pos(p.w*p.l)?Math.round(lo.area/(p.w*p.l)*100):0;
+    li.querySelector('.eq').innerHTML=c.e.length||err||!lo?'':`= <b>${fmt(n)} szt.</b> · wypełnienie ${u}% · ${margTxt(marg(lo,p))} · ${L.custom?'ułożenie własne':L.auto?'dopasowane automatycznie':'ustawione ręcznie'}`;
+  });
+  const a=Math.min(S.box.w,S.box.l),b=Math.max(S.box.w,S.box.l);
+  $('#orHint').textContent=pos(a)?(S.orient==='short'
+    ?`Krótszy bok kartonu (${fmt(a)} mm) wzdłuż szerokości palety (${fmt(p.w)} mm).`
+    :`Dłuższy bok kartonu (${fmt(b)} mm) wzdłuż szerokości palety (${fmt(p.w)} mm).`):'';
+  $('#lyCount').textContent=S.layers.length+' '+(S.layers.length===1?'warstwa':S.layers.length<5?'warstwy':'warstw');
+  $('#add').disabled=!state.ok;$('#copy').disabled=!state.ok;
+  $('#blk').hidden=state.ok;
+  if(state.ok){
+    const LO=S.layers.map(layout),tot=LO.reduce((s,lo)=>s+lo.n,0),load=S.layers.length*S.box.h;
+    const kg=S.box.kg;$('#kKg').textContent=pos(kg)?f1(tot*kg)+' kg':'–';$('#kKgS').textContent=pos(kg)?`${fmt(tot)} × ${f1(kg)} kg`:'podaj wagę kartonu';
+    const best=LO.reduce((a,b)=>b.area>a.area?b:a),mg=marg(best,p);$('#kFill').innerHTML=`szer.: 2 × ${f1(mg.w)} mm<br>dł.: 2 × ${f1(mg.l)} mm`;
+    $('#kFillS').textContent='';
+    $('#kTot').textContent=fmt(tot);$('#kLay').textContent=S.layers.length;
+    $('#kLoad').textContent=fmt(load)+' mm';$('#kAll').textContent=fmt(load+p.h)+' mm';
+    $('#fUtil').textContent=`Paleta ${S.pal==='euro'?'EURO':'własna'} ${fmt(p.l)} × ${fmt(p.w)} × ${fmt(p.h)} mm · karton ${fmt(S.box.w)} × ${fmt(S.box.l)} × ${fmt(S.box.h)} mm`;
+  }else{for(const k of['#kTot','#kLay','#kLoad','#kAll','#kKg','#kFill'])$(k).textContent='–';$('#kKgS').textContent='';$('#kFillS').textContent='';$('#fUtil').textContent='Popraw dane, aby zobaczyć wynik.'}
+  try{localStorage.setItem('mjw-paleta',JSON.stringify(S))}catch(e){}
+  req();
+}
+
+/* ---------- 3D ---------- */
+const cv=$('#cv'),g=cv.getContext('2d'),probe=$('#probe');
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0,3).map(Number)};
+const rgb=(c,f=1,a=1)=>`rgba(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0},${a})`;
+const FACES=[[[-1,0,0],[0,2,6,4],.86],[[1,0,0],[1,5,7,3],.86],[[0,-1,0],[0,4,5,1],.6],[[0,1,0],[2,3,7,6],1],[[0,0,-1],[0,1,3,2],.74],[[0,0,1],[4,6,7,5],.74]];
+const ORANGE=[252,186,99],ORL=[154,100,32];
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+
+function pallet(p){
+  const k=p.h/144,l=p.l,w=p.w,G=[[],[],[],[]],bw=Math.min(w*.18,l*.12),bl=Math.min(l*.12,w*.18);
+  const zs=[-w/2+bw/2,0,w/2-bw/2],xs=[-l/2+bl/2,0,l/2-bl/2];
+  for(const z of zs)G[0].push([-l/2,0,z-bw/2,l/2,22*k,z+bw/2]);
+  for(const x of xs)for(const z of zs)G[1].push([x-bl/2,22*k,z-bw/2,x+bl/2,100*k,z+bw/2]);
+  for(const x of xs)G[2].push([x-bl/2,100*k,-w/2,x+bl/2,122*k,w/2]);
+  const n=5,db=w*.15,gap=(w-n*db)/(n-1);
+  for(let i=0;i<n;i++){const z=-w/2+i*(db+gap);G[3].push([-l/2,122*k,z,l/2,p.h,z+db])}
+  return G;
+}
+
+/* rysowanie na ścianie prostopadłościanu: lokalny układ w mm (x w prawo, y w dół) */
+const LOGO=new Image();{const h=document.querySelector('.mjwbrand img');if(h)LOGO.src=h.src}LOGO.onload=()=>req();
+function onFace(G,T,dpr,q,n,fn){const c=[(q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2],h=[(q[3]-q[0])/2,(q[4]-q[1])/2,(q[5]-q[2])/2];
+  let R,U,hw,hh;if(n[1]){R=[1,0,0];U=[0,0,-n[1]];hw=h[0];hh=h[2]}else{U=[0,1,0];R=[n[2],0,-n[0]];hw=n[0]?h[2]:h[0];hh=h[1]}
+  const pt=(a,b)=>T(c[0]+n[0]*h[0]+R[0]*a+U[0]*b,c[1]+n[1]*h[1]+R[1]*a+U[1]*b,c[2]+n[2]*h[2]+R[2]*a+U[2]*b);
+  const tl=pt(-hw,hh),tr=pt(hw,hh),bl=pt(-hw,-hh),W2=2*hw,H2=2*hh;
+  G.save();G.setTransform(dpr*(tr[0]-tl[0])/W2,dpr*(tr[1]-tl[1])/W2,dpr*(bl[0]-tl[0])/H2,dpr*(bl[1]-tl[1])/H2,dpr*tl[0],dpr*tl[1]);fn(G,W2,H2);G.restore()}
+function euroMark(G,w,h){const cx=w/2,cy=h/2,rx=Math.min(w*.42,h*.95),ry=Math.min(h*.36,rx*.55);G.strokeStyle=rgb(ORL);G.fillStyle=rgb(ORL);G.lineWidth=Math.max(1.2,ry*.12);
+  G.beginPath();G.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);G.stroke();G.font=`700 ${ry*1.05}px Arial,sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillText('EUR',cx,cy+ry*.06)}
+function logoMark(G,w,h){if(!(LOGO.complete&&LOGO.naturalWidth))return;const ar=LOGO.naturalWidth/LOGO.naturalHeight,lw=Math.min(w*.5,h*.5*ar),lh=lw/ar;
+  G.globalAlpha=.09;G.drawImage(LOGO,(w-lw)/2,(h-lh)/2,lw,lh);G.globalAlpha=1}
+
+function draw(exp){
+  const W=exp?exp.W:cv.clientWidth,H=exp?exp.H:cv.clientHeight,dpr=exp?exp.s:(devicePixelRatio||1),C=exp?exp.c:cv,G=exp?C.getContext('2d'):g;
+  if(C.width!==Math.round(W*dpr)||C.height!==Math.round(H*dpr)){C.width=Math.round(W*dpr);C.height=Math.round(H*dpr)}
+  G.setTransform(dpr,0,0,dpr,0,0);G.clearRect(0,0,W,H);
+  if(exp){G.fillStyle=rgb(col('--card'));G.fillRect(0,0,W,H)}
+  const p=P();if(!(pos(p.w)&&pos(p.l)&&pos(p.h))||!W)return;
+  const ok=state.ok,bh=S.box.h,top=p.h+(ok?S.layers.length*bh:0);
+  const r=Math.hypot(p.l/2,p.w/2,top/2),s=Math.min(W,H)*.45/r*S.zoom;
+  const ya=S.yaw*Math.PI/180,pa=S.pitch*Math.PI/180,cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pa),sp=Math.sin(pa),yc=top/2;
+  const T=(x,y,z)=>{const x1=x*cy+z*sy,z1=-x*sy+z*cy,y0=y-yc;return[W/2+x1*s,H/2-(y0*cp-z1*sp)*s,y0*sp+z1*cp]};
+  const NZ=(nx,ny,nz)=>ny*sp+(-nx*sy+nz*cy)*cp;
+  const ink=col('--ink'),A=col('--boxA'),B=col('--boxB'),tint=col('--orTint'),card=col('--card');
+  const isEuro=S.pal==='euro',groups=pallet(p).map((gr,gi)=>gr.map(q=>{const o={q,c:ORANGE,st:rgb(ORL)};
+    if(isEuro&&gi===1){const cx=(q[0]+q[3])/2,cz=(q[2]+q[5])/2;if(Math.abs(cx)>p.l*.3&&Math.abs(cz)>p.w*.3)o.eur=[Math.sign(cx),Math.sign(cz)]}return o}));
+  if(ok)S.layers.forEach((L,i)=>{
+    const y0=p.h+i*bh,c=i===hl?tint:(i%2?B:A),gr=[];
+    for(const q of layout(L).B)gr.push({q:[q[0],y0,q[1],q[2],y0+bh,q[3]],c,st:rgb(ink,1,i===hl?.9:.55),logo:!exp});
+    groups.push(gr);
+  });
+  if(sp<0)groups.reverse();
+  const vis=FACES.filter(f=>NZ(...f[0])>1e-4);
+  G.lineJoin='round';G.lineWidth=1;
+  for(const gr of groups){
+    gr.forEach(o=>{const q=o.q;o.d=T((q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2)[2]});
+    gr.sort((a,b)=>a.d-b.d);
+    for(const o of gr){
+      const q=o.q,V=[];for(let i=0;i<8;i++)V.push(T(i&1?q[3]:q[0],i&2?q[4]:q[1],i&4?q[5]:q[2]));
+      for(const f of vis){G.beginPath();f[1].forEach((ix,j)=>j?G.lineTo(V[ix][0],V[ix][1]):G.moveTo(V[ix][0],V[ix][1]));G.closePath();G.fillStyle=rgb(o.c,f[2]);G.fill();G.strokeStyle=o.st;G.stroke();
+        const n=f[0];if(o.logo)onFace(G,T,dpr,q,n,logoMark);
+        else if(o.eur&&((n[0]&&n[0]===o.eur[0])||(n[2]&&n[2]===o.eur[1])))onFace(G,T,dpr,q,n,euroMark)}
+    }
+  }
+  // wymiary palety
+  const lab=(t,x,y,z)=>{const[a,b]=T(x,y,z);G.font='700 13px "Caviar Dreams","Century Gothic",system-ui,sans-serif';const m=G.measureText(t).width+14;
+    G.fillStyle=rgb(card,1,.92);G.strokeStyle=rgb(ink,1,.25);G.beginPath();G.roundRect(a-m/2,b-12,m,24,8);G.fill();G.stroke();G.fillStyle=rgb(ink);G.textAlign='center';G.textBaseline='middle';G.fillText(t,a,b+1)};
+  const fz=NZ(0,0,1)>=0?1:-1,fx=NZ(1,0,0)>=0?1:-1,off=Math.max(p.w,p.l)*.09;
+  if(Math.abs(NZ(0,0,1))>.05)lab(`dł. ${fmt(p.l)} mm`,0,0,fz*(p.w/2+off));
+  if(Math.abs(NZ(1,0,0))>.05)lab(`szer. ${fmt(p.w)} mm`,fx*(p.l/2+off),0,0);
+}
+new ResizeObserver(req).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',req);
+const themeObs=new MutationObserver(req);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- widok ---------- */
+const wrap=v=>((v+180)%360+360)%360-180;
+function setView(y,pt,btn){S.yaw=((y%360)+360)%360;S.pitch=wrap(pt);
+  $('#yaw').value=Math.round(S.yaw);$('#pit').value=Math.round(S.pitch);$('#yawO').textContent=Math.round(S.yaw)+'°';$('#pitO').textContent=Math.round(S.pitch)+'°';
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===btn);
+  try{localStorage.setItem('mjw-paleta',JSON.stringify(S))}catch(e){}req()}
+const VIEWS={iso:[35,28],top:[0,90],short:[90,0],long:[0,0]};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(...VIEWS[b.dataset.view],b.dataset.view));
+$('#yaw').oninput=e=>setView(+e.target.value,S.pitch,'');
+$('#pit').oninput=e=>setView(S.yaw,+e.target.value,'');
+$('#zi').onclick=()=>{S.zoom=Math.min(4,S.zoom*1.2);req()};
+$('#zo').onclick=()=>{S.zoom=Math.max(.4,S.zoom/1.2);req()};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};setView(S.yaw-dx*.5,S.pitch+dy*.5,'')});
+const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.min(4,Math.max(.4,S.zoom*(e.deltaY<0?1.1:1/1.1)));req()},{passive:false});
+cv.addEventListener('keydown',e=>{const m={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(m){e.preventDefault();setView(S.yaw+m[0],S.pitch+m[1],'')}});
+
+/* ---------- formularz ---------- */
+document.querySelectorAll('[data-pal]').forEach(b=>b.onclick=()=>{S.pal=b.dataset.pal;refit();syncInputs();renderLayers();update()});
+document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{S.orient=b.dataset.or;S.layers=S.layers.map(()=>newLayer(S.orient));syncInputs();renderLayers();update()});
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const[a,k]=el.dataset.k.split('.');S[a][k]=el.value===''?NaN:Number(el.value);
+  if(a==='cus'&&S.pal==='own'&&S.cus.h===EURO.h&&((S.cus.w===EURO.w&&S.cus.l===EURO.l)||(S.cus.w===EURO.l&&S.cus.l===EURO.w))){S.pal='euro';syncInputs();
+    const h=$('#orHint');setTimeout(()=>{h.textContent='Podane wymiary to paleta EURO, więc przełączono na PALETA EURO.'},0)}
+  refit();
+  document.querySelectorAll('.ly').forEach((li,i)=>{const L=S.layers[i];for(const f of['nw','nl']){const x=li.querySelector(`[data-a=${f}]`);if(x!==document.activeElement)x.value=Number.isFinite(L[f])?L[f]:''}});update()}));
+$('#bkg').value=pos(S.box.kg)?String(S.box.kg).replace('.',','):'';
+$('#bkg').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));S.box.kg=v>0?v:NaN;update()});
+const lyEl=$('#layers');
+lyEl.addEventListener('input',e=>{const t=e.target,i=+t.closest('.ly').dataset.i,L=S.layers[i];L[t.dataset.a]=t.value===''?NaN:Number(t.value);L.auto=false;update()});
+/* przeciąganie warstw: przytrzymaj panel warstwy (albo uchwyt) i przeciągnij w nowe miejsce */
+function moveLayer(from,to){if(to<0||to>=S.layers.length||to===from)return false;const [L]=S.layers.splice(from,1);S.layers.splice(to,0,L);return true}
+let LD=null;
+const ldClear=()=>{if(!LD)return;clearTimeout(LD.t);if(LD.raf)cancelAnimationFrame(LD.raf);if(LD.on){document.body.classList.remove('lydrag');document.querySelectorAll('.ly').forEach(x=>{x.style.transform='';x.classList.remove('drg')})}LD=null};
+lyEl.addEventListener('pointerdown',e=>{
+  const li=e.target.closest('.ly');if(!li||e.button>0||S.layers.length<2)return;
+  const grip=e.target.closest('.grip');
+  if(!grip&&e.target.closest('button,input,select,textarea,a,.edw,.tabs'))return;
+  LD={li,i:+li.dataset.i,id:e.pointerId,y0:e.clientY,x0:e.clientX,on:false,to:+li.dataset.i,mouse:e.pointerType==='mouse'};
+  const start=()=>{if(!LD||LD.on)return;LD.on=true;document.body.classList.add('lydrag');li.classList.add('drg');
+    const items=[...document.querySelectorAll('.ly')];LD.items=items;
+    LD.sc=lyEl.closest('.form');if(LD.sc){const r=li.getBoundingClientRect(),b=LD.sc.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)LD.sc.scrollTop+=r.top+r.height/2-(LD.cy??LD.y0)}
+    LD.rects=items.map(x=>x.getBoundingClientRect());LD.s0=LD.sc?LD.sc.scrollTop:0;
+    const gap=items.length>1?LD.rects[1].top-LD.rects[0].bottom:10;LD.step=LD.rects[LD.i].height+gap;try{li.setPointerCapture(LD.id)}catch(_){}if(navigator.vibrate&&!LD.mouse)navigator.vibrate(10)};
+  LD.start=()=>{start();if(LD&&LD.on)ldMove()};LD.t=setTimeout(LD.start,grip?0:(LD.mouse?200:350));
+});
+lyEl.addEventListener('pointermove',e=>{if(!LD||e.pointerId!==LD.id)return;const dy=e.clientY-LD.y0,dx=e.clientX-LD.x0;
+  LD.cy=e.clientY;if(!LD.on){if(Math.hypot(dx,dy)>8){if(LD.mouse)LD.start();else{clearTimeout(LD.t);LD=null;return}}else return}
+  e.preventDefault();LD.cy=e.clientY;ldMove();
+  if(LD.sc&&LD.sc.scrollHeight>LD.sc.clientHeight&&!LD.raf){const tick=()=>{if(!LD||!LD.on){return}const b=LD.sc.getBoundingClientRect(),v=LD.cy<b.top+50?-10:LD.cy>b.bottom-50?10:0;
+    if(v){const st=LD.sc.scrollTop;LD.sc.scrollTop+=v;if(LD.sc.scrollTop!==st)ldMove()}LD.raf=v?requestAnimationFrame(tick):0};LD.raf=requestAnimationFrame(tick)}});
+function ldMove(){const y=(LD.cy??LD.y0)+(LD.sc?LD.sc.scrollTop-LD.s0:0),r=LD.rects[LD.i],dy=y-(r.top+r.height/2);LD.li.style.transform=`translateY(${dy}px)`;
+  let to=LD.i;LD.rects.forEach((q,j)=>{if(j>LD.i&&y>q.top+q.height*.3)to=Math.max(to,j);if(j<LD.i&&y<q.bottom-q.height*.3)to=Math.min(to,j)});LD.to=to;
+  LD.items.forEach((x,j)=>{if(j===LD.i)return;let t=0;if(LD.i<to&&j>LD.i&&j<=to)t=-LD.step;if(LD.i>to&&j<LD.i&&j>=to)t=LD.step;x.style.transform=t?`translateY(${t}px)`:''})}
+const ldEnd=e=>{if(!LD||(e&&e.pointerId!==LD.id))return;const on=LD.on,from=LD.i,to=LD.to;ldClear();
+  if(on){moveLayer(from,to);hl=-1;renderLayers();update();const g=document.querySelector(`.ly[data-i="${to}"] .grip`);if(g&&e&&e.pointerType!=='mouse'){}}};
+lyEl.addEventListener('pointerup',ldEnd);lyEl.addEventListener('pointercancel',ldEnd);
+document.addEventListener('touchmove',e=>{if(LD&&LD.on)e.preventDefault()},{passive:false});
+lyEl.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(!g)return;const i=+g.closest('.ly').dataset.i,d={ArrowUp:-1,ArrowDown:1}[e.key];
+  if(d===undefined)return;e.preventDefault();if(moveLayer(i,i+d)){renderLayers();update();const n=document.querySelector(`.ly[data-i="${i+d}"] .grip`);if(n)n.focus()}});
+lyEl.addEventListener('click',e=>{if(e.target.closest('.grip'))e.stopPropagation()},true);
+
+function edAct(t){const i=+t.closest('.ly').dataset.i,L=S.layers[i],a=t.dataset.ed,r=+t.dataset.r,k=+t.dataset.c,p=P(),flip=o=>o==='short'?'long':'short';
+  if(a==='open'){toCustom(L)}
+  else if(a==='toggle'){L.ed=!L.ed}
+  else if(a==='rot'){L.rows[r].c[k]=flip(L.rows[r].c[k])}
+  else if(a==='rrow'){const c=L.rows[r].c,o=flip(c[0]);const n=Math.max(1,Math.floor(p.w/dims(o).dw));L.rows[r].c=Array(Math.min(n,Math.max(1,c.length))).fill(o);if(L.rows[r].c.length<n)L.rows[r].c=Array(n).fill(o)}
+  else if(a==='add'){const c=L.rows[r].c;c.push(c[c.length-1]||L.o)}
+  else if(a==='rem'){const c=L.rows[r].c;if(c.length>1)c.pop()}
+  else if(a==='addrow'){const last=L.rows[L.rows.length-1];L.rows.push({c:last?[...last.c]:[L.o]})}
+  else if(a==='delrow'){if(L.rows.length>1)L.rows.pop()}
+  else if(a==='fill'||a==='filllayer'){for(const row of L.rows){const o=row.c[0]||L.o,d=dims(o);let used=row.c.reduce((s,x)=>s+dims(x).dw,0);while(used+d.dw<=p.w){row.c.push(o);used+=d.dw}}
+    if(a==='filllayer'){const dep=r=>Math.max(...r.c.map(o=>dims(o).dl));let ul=L.rows.reduce((s2,r)=>s2+dep(r),0);const last=L.rows[L.rows.length-1];
+      while(last&&ul+dep(last)<=p.l){L.rows.push({c:[...last.c]});ul+=dep(last)}}}
+  else if(a==='addcol'){for(const row of L.rows)row.c.push(row.c[row.c.length-1]||L.o)}
+  else if(a==='delcol'){for(const row of L.rows)if(row.c.length>1)row.c.pop()}
+  L.auto=false;const keep=document.activeElement&&document.activeElement.dataset?{ed:document.activeElement.dataset.ed,r:document.activeElement.dataset.r,c:document.activeElement.dataset.c}:null;
+  renderLayers();update();
+  if(keep&&keep.ed){const sel=`.ly[data-i="${i}"] [data-ed="${keep.ed}"]`+(keep.r!==undefined?`[data-r="${keep.r}"]`:'')+(keep.c!==undefined?`[data-c="${keep.c}"]`:'');const el=document.querySelector(sel);if(el)el.focus()}}
+lyEl.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('g[data-ed]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();edAct(t)}});
+lyEl.addEventListener('click',e=>{const te=e.target.closest('[data-ed]');if(te){edAct(te);return}const t=e.target.closest('button[data-a]');if(!t)return;const i=+t.closest('.ly').dataset.i,L=S.layers[i],a=t.dataset.a;
+  if(a==='o'){L.o=t.dataset.v;Object.assign(L,fit(L.o));L.auto=true;L.custom=false}
+  else if(a==='auto'){Object.assign(L,fit(L.o),{auto:true});L.custom=false}
+  else if(a==='dup')S.layers.splice(i+1,0,JSON.parse(JSON.stringify(L)));
+  else if(a==='del'&&S.layers.length>1)S.layers.splice(i,1);
+  hl=-1;renderLayers();update()});
+const hov=e=>{const li=e.target.closest&&e.target.closest('.ly');const i=li?+li.dataset.i:-1;if(i!==hl){hl=i;document.querySelectorAll('.ly').forEach((x,j)=>x.classList.toggle('on',j===hl));req()}};
+lyEl.addEventListener('pointerover',hov);lyEl.addEventListener('focusin',hov);
+lyEl.addEventListener('pointerleave',()=>{if(!lyEl.contains(document.activeElement)){hl=-1;document.querySelectorAll('.ly').forEach(x=>x.classList.remove('on'));req()}});
+lyEl.addEventListener('focusout',e=>{if(!lyEl.contains(e.relatedTarget)){hl=-1;document.querySelectorAll('.ly').forEach(x=>x.classList.remove('on'));req()}});
+$('#zero').onclick=()=>{Object.assign(S,DEF());$('#bkg').value='';S.layers=[newLayer(S.orient)];hl=-1;try{localStorage.removeItem('mjw-paleta')}catch(e){}
+  syncInputs();renderLayers();setView(S.yaw,S.pitch,'iso');update();const b=$('#zero');b.textContent='Wyzerowano';setTimeout(()=>b.textContent='Wyzeruj',1500)};
+$('#add').onclick=()=>{if(!state.ok)return;const L=S.layers[S.layers.length-1];S.layers.push(L?JSON.parse(JSON.stringify(L)):newLayer(S.orient));renderLayers();update()};
+$('#reset').onclick=()=>{S.layers=S.layers.map(L=>newLayer(L.o));renderLayers();update()};
+$('#copy').onclick=async()=>{if(!state.ok)return;const p=P(),b=S.box;
+  const t=[`Paleta ${S.pal==='euro'?'EURO':'własna'}: ${p.l} × ${p.w} × ${p.h} mm`,`Karton: ${b.w} × ${b.l} × ${b.h} mm`,
+    ...S.layers.map((L,i)=>{const lo=layout(L),m=marg(lo,p);
+      const nr=L.custom?L.rows.length:0;return(L.custom?`Warstwa ${i+1}: ułożenie własne, ${nr} ${nr===1?'rząd':nr%10>=2&&nr%10<=4&&(nr%100<10||nr%100>=20)?'rzędy':'rzędów'} = ${lo.n} szt.`:`Warstwa ${i+1}: ${L.nw} × ${L.nl} = ${L.nw*L.nl} szt. (${L.o==='short'?'krótszym':'dłuższym'} bokiem)`)+`, ${margTxt(m)}`}),
+    `Razem: ${S.layers.reduce((s,L)=>s+layout(L).n,0)} szt., wysokość z paletą ${S.layers.length*b.h+p.h} mm`,
+    ...(pos(b.kg)?[`Waga towaru (bez palety): ${f1(S.layers.reduce((s,L)=>s+layout(L).n,0)*b.kg)} kg (karton ${f1(b.kg)} kg)`]:[])].join('\n');
+  const btn=$('#copy');try{await navigator.clipboard.writeText(t);btn.textContent='Skopiowano'}catch(e){btn.textContent='Nie udało się skopiować'}setTimeout(()=>btn.textContent='Kopiuj podsumowanie',1800)};
+
+/* ---------- zapis PNG aktualnego widoku ---------- */
+$('#png').onclick=()=>{
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const c=document.createElement('canvas');draw({c,W,H,s:Math.max(2,devicePixelRatio||1)});
+  const p=P(),b=S.box,name=`paleta-${S.pal==='euro'?'euro':'wlasna'}-${p.l}x${p.w}_karton-${b.w}x${b.l}x${b.h}.png`.replace(/[^a-z0-9x_.-]/gi,'');
+  const btn=$('#png'),lab=btn.lastChild;
+  c.toBlob(bl=>{if(!bl){lab.textContent='Nie udało się zapisać';return}
+    const a=document.createElement('a'),u=URL.createObjectURL(bl);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    lab.textContent='Zapisano PNG';setTimeout(()=>lab.textContent='Zapisz wizualizację PNG',1600)},'image/png');
+};
+
+syncInputs();renderLayers();setView(S.yaw,S.pitch,(Object.entries(VIEWS).find(([,v])=>v[0]===S.yaw&&v[1]===S.pitch)||[''])[0]);update();
+}
+</script>
+<script>
+(function(){var r=document.documentElement,bs=document.querySelectorAll('.thsw');
+function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(b){b.setAttribute('aria-checked',String(d))})}
+bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
+addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
+</script>
+<script id="mjw-events">
+/* Zdarzenia PostHog MJW: bez wartości wpisanych przez użytkownika, tylko nazwa narzędzia i rodzaj akcji */
+(function(){
+  var TOOL='paleta',used=false;
+  function cap(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p)}catch(e){}}
+  function use(){if(used)return;used=true;cap('tool_used',{tool:TOOL})}
+  var SKIP='.mjwtop,header,footer,.thsw,.more,.seo,.aff';
+  var ACT='button,input,select,textarea,label,canvas,summary,[role=tab],[role=switch],[role=radio],[role=button],[draggable=true],.grip';
+  function inTool(t){return t&&t.closest&&!t.closest(SKIP)}
+  document.addEventListener('input',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('change',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('pointerdown',function(e){var t=e.target;if(e.isTrusted&&inTool(t)&&t.closest(ACT))use()},true);
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;
+    if(a.classList.contains('aff')){var h='';try{h=new URL(a.href).hostname.replace(/^www\./,'').split('.')[0]}catch(x){}cap('affiliate_click',{tool:TOOL,partner:h||'inny'});return}
+    if(a.hasAttribute('download')){var f=(a.getAttribute('download')||'').split('.').pop().toLowerCase();if(!/^[a-z0-9]{2,5}$/.test(f))f='plik';use();cap('result_exported',{tool:TOOL,format:f})}
+  },true);
+  try{var cb=navigator.clipboard;if(cb&&cb.writeText){var w=cb.writeText.bind(cb);cb.writeText=function(t){use();cap('result_exported',{tool:TOOL,format:'copy'});return w(t)}}}catch(e){}
+})();
+</script>
+</body>
+</html>

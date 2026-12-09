@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var t='light';try{if(localStorage.getItem('mjwtools-motyw')==='dark')t='dark'}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<style id="mjw-theme">
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#1F2221;--card:#2A2E2C;--line:#3D4340;--orTint:#3D311F;--mute:#ABB2AD}
+.thsw{position:relative;flex:none;display:block;width:30px;height:54px;padding:0;border:2px solid var(--or);border-radius:999px;background:var(--bg);cursor:pointer;transition:background .2s}
+.thsw:hover{background:var(--orTint)}
+.thsw:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.thsw .knob{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--or);transition:transform .25s ease}
+:root[data-theme=dark] .thsw .knob{transform:translateY(24px)}
+.thsw svg{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;z-index:1;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.thsw .sun{top:6px}.thsw .moon{bottom:6px}
+:root:not([data-theme=dark]) .thsw .sun,:root[data-theme=dark] .thsw .moon{stroke:var(--orInk)}
+.mjwtop .thsw{margin-left:auto}
+#probe,.stage{color-scheme:light}
+.stage{color:var(--ink)}
+.top .thsw{margin-left:-8px}
+@media(max-width:720px){.top .thsw{position:absolute;right:max(4vw,16px);top:10px;margin:0}.top{position:sticky;padding-right:calc(max(4vw,16px) + 44px)}}
+</style>
+<title>Darmowe narzędzia online dla firm i sprzedawców | MJW Tools</title>
+<meta name="description" content="Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.">
+<link rel="canonical" href="https://mjwtools.pl/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="MJW Tools">
+<meta property="og:title" content="Darmowe narzędzia online dla firm i sprzedawców | MJW Tools">
+<meta property="og:description" content="Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.">
+<meta property="og:url" content="https://mjwtools.pl/">
+<meta property="og:image" content="https://mjwtools.pl/og/mjwtools.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MJW Tools – darmowe narzędzia online dla firm i sprzedawców">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mjwtools.pl/og/mjwtools.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MJW Tools", "url": "https://mjwtools.pl/", "inLanguage": "pl", "description": "Darmowe narzędzia online: generator kodów QR i EAN-13, kalkulator marży, przelicznik walut NBP, kalkulator paletowania i wizualizacje opakowań 3D. Bez rejestracji.", "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Narzędzia MJW Tools", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Generator kodów QR", "url": "https://mjwtools.pl/qr/"}, {"@type": "ListItem", "position": 2, "name": "Kalkulator marży", "url": "https://mjwtools.pl/marza/"}, {"@type": "ListItem", "position": 3, "name": "Przelicznik walut NBP", "url": "https://mjwtools.pl/waluty/"}, {"@type": "ListItem", "position": 4, "name": "Generator EAN-13", "url": "https://mjwtools.pl/ean/"}, {"@type": "ListItem", "position": 5, "name": "Kalkulator paletowania", "url": "https://mjwtools.pl/paleta/"}, {"@type": "ListItem", "position": 6, "name": "Wizualizacja opakowania 3D", "url": "https://mjwtools.pl/wiz_basic/"}, {"@type": "ListItem", "position": 7, "name": "Wizualizacje PRO – mockup opakowania 3D", "url": "https://mjwtools.pl/wiz_pro/"}]}</script>
+<style>
+/* VOICE: rzeczowa witryna z narzędziami MJW, czysto i dużo powietrza
+   IDEA: skrzynka z narzędziami: każde narzędzie to duży, klikalny kafel
+   PICTURE: dwa główne pomarańczowe przyciski z rysunkiem kodu QR i paska marży
+   COLOUR/TYPE: identyfikacja MJW: czerń, biel, pomarańcz #FCBA63 tylko na klikalnym; Anton + Caviar Dreams
+   LAYOUT: pasek z logo i menu, tytuł, kafle obok siebie; poniżej 680px jedna kolumna */
+@font-face{font-family:"Anton";src:url("fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams.woff2") format("woff2"),url("fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_Bold.woff2") format("woff2"),url("fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_Italic.woff2") format("woff2"),url("fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+:root{color-scheme:light dark;--or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);--bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);--ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);--line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2,h3,label{font-family:var(--txt);font-weight:700}
+a{color:var(--or);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--or);background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--orTint)}
+.btn.pri{background:var(--or);color:var(--orInk)}
+.btn.pri:hover{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script id="mjw-env">
+/* Środowisko MJW: na mjwtools.pl nic nie robi. Na każdym innym adresie (beta, podgląd): noindex, bez PostHog, oznaczenia BETA */
+(function(){
+  var h=location.hostname,live=(h==='mjwtools.pl'||h==='www.mjwtools.pl');
+  window.MJW_LIVE=live;if(live)return;
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+  var st=document.createElement('style');st.id='mjw-beta-css';
+  st.textContent='#mjw-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-repeat:repeat}'+
+    'html[data-theme=dark] #mjw-wm{filter:invert(1);opacity:.09}'+
+    '.mjw-betatag{display:inline-block;margin-left:8px;padding:3px 7px 2px;border-radius:999px;background:#FCBA63;color:#111;font:700 11px/1 var(--txt,system-ui),sans-serif;letter-spacing:.08em;vertical-align:middle;position:relative;top:-2px}'+
+    '@media print{#mjw-wm{display:none}}';
+  document.head.appendChild(st);
+  function tile(logo){
+    var c=document.createElement('canvas'),W=360,H=260,r=window.devicePixelRatio>1?2:1;c.width=W*r;c.height=H*r;
+    var x=c.getContext('2d');x.scale(r,r);x.translate(W/2,H/2);x.rotate(-18*Math.PI/180);
+    var lh=58,lw=logo?lh*logo.naturalWidth/logo.naturalHeight:0;
+    x.font='400 44px Anton,Impact,"Arial Black",sans-serif';x.textBaseline='middle';x.fillStyle='#111';
+    var tw=x.measureText('BETA').width,gap=14,total=lw+(logo?gap:0)+tw,sx=-total/2;
+    if(logo)x.drawImage(logo,sx,-lh/2,lw,lh);
+    x.fillText('BETA',sx+lw+(logo?gap:0),2);
+    return c.toDataURL('image/png');
+  }
+  function go(){
+    var n=document.querySelector('.brand .name');
+    if(n&&!n.querySelector('.mjw-betatag')){var t=document.createElement('span');t.className='mjw-betatag';t.textContent='BETA';n.appendChild(t)}
+    var wm=document.createElement('div');wm.id='mjw-wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm);
+    var img=document.querySelector('img.logo,.mjwbrand img');
+    function paint(){try{wm.style.backgroundImage='url('+tile(img&&img.complete&&img.naturalWidth?img:null)+')';wm.style.backgroundSize='360px 260px'}catch(e){}}
+    var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    ready.then(function(){if(img&&!img.complete)img.addEventListener('load',paint,{once:true});paint()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="sd od ld ad dd pd init Jd Qd qd zd Xd Gc Gd tv Dd ov lv av uv hv dv capture cu getExtension Zd zr Wd Vd calculateEventProperties gv mv register register_once register_for_session unregister unregister_for_session Nd bv getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync jd Hd wv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset Sv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty fv nv createPersonProfile setInternalOrTestUser pv bd md opt_in_capturing opt_out_capturing yd has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing ev debug Jc Ls getPageViewId captureTraceFeedback captureTraceMetric Od".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    if(window.MJW_LIVE)posthog.init('phc_psk4DefmY4iVRrQpZovBX69BL8VJ6osLHDN2srqzZ72t', {
+        api_host: 'https://eu.i.posthog.com',
+        defaults: '2026-08-30',
+        person_profiles: 'identified_only',
+        cookieless_mode: 'always',
+        disable_session_recording: true,
+    })
+</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:clamp(14px,3vw,36px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;padding:4px 0}
+.logo{height:34px;width:auto;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.brand .name{font:400 22px/1 var(--disp);letter-spacing:.02em;padding-left:14px;border-left:1px solid var(--line)}
+.menu{display:flex;gap:6px;flex-wrap:wrap;background:var(--bg);padding:5px;border-radius:12px;margin-left:auto}
+.menu a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:9px;border:2px solid transparent;color:var(--ink);text-decoration:none;font:700 15px var(--txt);white-space:nowrap}
+.menu a:hover{border-color:var(--or)}
+.menu a[aria-current=page]{background:var(--or);color:var(--orInk)}
+@media(max-width:720px){.menu{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.menu a{justify-content:center;padding:0 6px;font-size:14px}}
+@media(max-width:380px){.menu a{font-size:13px}}
+</style>
+<header class="top">
+  <a class="brand" href="#narzedzia" aria-label="mjwtools – strona główna">
+    <img class="logo" alt="MW" src="data:image/png;base64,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">
+    <span class="name">TOOLS</span>
+  </a>
+  <nav class="menu" aria-label="Menu główne">
+    <a href="#narzedzia" data-v="narzedzia">Narzędzia</a>
+    <a href="#o-mjwtools" data-v="o-mjwtools">O mjwtools</a>
+    <a href="#wesprzyj" data-v="wesprzyj">Wesprzyj</a>
+    <a href="#kontakt" data-v="kontakt">Kontakt</a>
+  </nav>
+  <button type="button" class="thsw" role="switch" aria-checked="false" aria-label="Tryb ciemny" title="Tryb jasny / ciemny"><span class="knob"></span><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+<style>
+.favbar{background:var(--card);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;align-items:center;gap:14px}
+.favbar[hidden]{display:none}
+.favbar .lbl{flex:none;display:flex;align-items:center;gap:6px;font:700 14px var(--txt);color:var(--mute)}
+.favbar .lbl svg,.favtog svg.h{width:16px;height:16px;fill:currentColor}
+.favlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px;margin:-2px}
+.favit{flex:none;width:96px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 6px;border-radius:12px;border:2px solid var(--or);background:var(--card);color:var(--ink);text-decoration:none;font:700 12px/1.2 var(--txt);text-align:center;transition:background .15s}
+.favit:hover{background:var(--orTint)}
+.favit .mi{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.favit .mi svg{width:23px;height:23px;overflow:visible}
+.favit .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.favit sup{display:block;font-size:8px;line-height:1;letter-spacing:.08em;margin-top:2px;vertical-align:baseline}
+.favit .nm:has(sup){display:block}
+.favtog{display:none}
+@media(max-width:600px){
+  .favbar{flex-direction:column;align-items:stretch;gap:8px;padding:8px 16px}
+  .favbar .lbl{display:none}
+  .favtog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--or);background:var(--card);color:var(--ink);font:700 15px var(--txt);cursor:pointer;width:100%}
+  .favtog:hover,.favbar.open .favtog{background:var(--orTint)}
+  .favtog .cnt{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--or);color:var(--orInk);font-size:12px;display:grid;place-items:center}
+  .favtog .chev{margin-left:auto;width:18px;height:18px;transition:transform .2s}
+  .favbar.open .favtog .chev{transform:rotate(180deg)}
+  .favlist{display:none;flex-direction:column;overflow:visible;margin:0;padding:0}
+  .favbar.open .favlist{display:flex}
+  .favit{width:auto;min-height:48px;flex-direction:row;justify-content:flex-start;gap:10px;padding:6px 12px 6px 6px;font-size:15px;text-align:left}
+  .favit .mi{width:34px;height:34px}.favit .mi svg{width:26px;height:26px}
+  .favit sup{display:inline;font-size:9px;margin:0 0 0 2px;vertical-align:super}
+}
+</style>
+<div class="favbar" id="favbar" hidden aria-label="Ulubione narzędzia" role="region">
+  <span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg><span>Ulubione</span></span>
+  <button class="favtog" id="favtog" type="button" aria-expanded="false" aria-controls="favlist"><svg class="h" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg><span>Ulubione</span><span class="cnt" id="favcnt">0</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="favlist" id="favlist"></div>
+</div>
+
+
+<style>
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px)}
+.view{display:none}
+.view.on{display:block;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.head{text-align:center;margin-bottom:clamp(24px,4vw,44px)}
+.head h1{font-size:clamp(40px,7vw,64px)}
+.head .vt{font:400 clamp(40px,7vw,64px)/1.05 var(--disp);letter-spacing:.02em;margin:0;text-wrap:balance}
+.head p{margin:12px auto 0;color:var(--mute);max-width:56ch;font-size:17px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+@media(max-width:1080px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.tools{grid-template-columns:minmax(0,1fr)}}
+.toolw{position:relative;display:grid}
+.fav{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.85);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s,background .15s}
+.fav:hover{background:#fff;transform:scale(1.08)}
+.fav svg{width:22px;height:22px;fill:none;stroke:#111;stroke-width:2;stroke-linejoin:round}
+.fav[aria-pressed=true] svg{fill:#111}
+.fav.pop svg{animation:pop .3s ease}
+@keyframes pop{50%{transform:scale(1.3)}}
+.tool{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:20px;row-gap:6px;padding:clamp(20px,3vw,30px);border-radius:20px;border:2px solid var(--or);background:var(--or);color:var(--orInk);text-decoration:none;box-shadow:0 14px 34px -22px rgb(0 0 0/.45);transition:transform .18s ease,box-shadow .18s ease}
+.tool.tsoon{filter:grayscale(1);opacity:.55;cursor:not-allowed;box-shadow:none}
+.tool.tsoon:hover{transform:none;box-shadow:none}
+.editing .tool.tsoon{cursor:grab}
+.tool .soonb{justify-self:start;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgb(0 0 0/.12);font-weight:700}
+.tool .sn{font-weight:400}
+.toolw[data-cat~="pro"] .tool{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#FCBA63 0%,#FECF8E 42%,#FCBA63 62%,#F4AA4C 100%)}
+.toolw[data-cat~="pro"] .tool::after{content:"";position:absolute;inset:-40% -60%;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255/.22) 44%,rgb(255 255 255/.55) 48.5%,rgb(255 250 235/.75) 50%,rgb(255 255 255/.55) 51.5%,rgb(255 255 255/.22) 56%,transparent 62%);transform:translateX(-60%);animation:proShine 7s ease-in-out infinite}
+.toolw[data-cat~="pro"] .tool:hover::after{opacity:.6}
+@keyframes proShine{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+.tool:hover{transform:translateY(-3px);box-shadow:0 20px 40px -22px rgb(0 0 0/.5)}
+.tool .ic{grid-row:1/4;width:clamp(76px,11vw,104px);aspect-ratio:1;border-radius:16px;background:#fff;display:grid;place-items:center;align-self:start}
+.tool .ic svg{width:78%;height:78%;overflow:visible}
+.tool h2{margin:0;font:400 clamp(26px,3.6vw,34px)/1.05 var(--disp);letter-spacing:.02em}
+.tool p{margin:0;font-size:15.5px;line-height:1.45}
+.tool .go{font:700 15px var(--txt);display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+.tool .go svg{width:18px;height:18px;transition:transform .18s ease}
+.tool:hover .go svg{transform:translateX(4px)}
+@media(max-width:420px){.tool{grid-template-columns:minmax(0,1fr)}.tool .ic{grid-row:auto;width:72px;margin-bottom:8px}}
+.tool h2 sup{font:700 12px/1 var(--txt);letter-spacing:.06em;vertical-align:top;margin-left:4px;position:relative;top:2px}
+
+/* kafle w siatce 3 kolumn: piktogram na górze, pod nim tytuł i opis */
+.tool{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:8px;padding:clamp(18px,2.2vw,26px)}
+.tool .ic{grid-row:auto;width:clamp(68px,7vw,84px);margin-bottom:6px}
+.tool h2{font-size:clamp(24px,2.5vw,30px)}
+.tool p{font-size:15px}
+.tool .go{margin-top:6px}
+/* kafle prostokątne 1,8 : 1 — w górnym wierszu piktogram i link „Otwórz”, niżej nazwa i opis */
+.tool{aspect-ratio:9/5;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:14px;row-gap:4px;padding:clamp(13px,1.4vw,15px) clamp(16px,1.8vw,22px)}
+.tool .ic{grid-row:1;grid-column:1;width:67px;border-radius:14px;margin-bottom:2px}
+.tool .go{grid-row:1;grid-column:2;align-self:end;margin:0 0 4px;font-size:14px}
+.tool h2{grid-row:2;grid-column:1/-1;font-size:clamp(20px,1.7vw,24px);white-space:nowrap}
+.tool p{grid-row:3;grid-column:1/-1;font-size:14px;line-height:1.36}
+/* wszystkie kafle tej samej wielkości */
+.tools{grid-auto-rows:1fr}
+main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
+@media(max-width:360px){.tool p{font-size:13px}.tool .ic{width:60px}}
+.tool{min-height:0;overflow:hidden}
+.tool p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* układ kafla: piktogram + nazwa obok, pod spodem opis, na dole „Otwórz …” */
+.tool{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:14px;row-gap:8px}
+.tool .ic{grid-row:1;grid-column:1;margin:0}
+.tool h2{grid-row:1;grid-column:2;align-self:center;white-space:normal;padding-right:44px;text-wrap:balance}
+.tool h2 span{white-space:nowrap}
+.tool p{grid-row:2;grid-column:1/-1;align-self:start}
+.tool .go{grid-row:3;grid-column:1/-1;justify-self:end;align-self:end;margin:0}
+.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:24px;border:2px dashed var(--line);border-radius:20px;background:var(--card);color:var(--mute);text-align:center}
+.soon .ic{width:clamp(60px,6vw,72px);aspect-ratio:1;border-radius:16px;background:var(--bg);display:grid;place-items:center}
+.soon .ic svg{width:50%;height:50%}
+.soon b{font:700 16px var(--txt)}
+
+/* tryb edycji układu */
+.arr{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:-6px 0 14px;min-height:32px}
+.arrhint{margin:0;color:var(--mute);font-size:13px;flex-basis:100%;order:3}
+.favbar .lbl{min-width:92px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 0;min-width:0}
+.arrbtns{flex:none}
+.cat{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--or);background:var(--card);color:var(--ink);font:700 13px var(--txt);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s}
+.cat:hover{background:var(--orTint)}
+.cat[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+.cat small{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bg);color:var(--ink);font-size:11px;display:grid;place-items:center}
+.cat[aria-pressed=true] small{background:rgb(255 255 255/.55);color:var(--orInk)}
+.cat:disabled{opacity:.45;cursor:not-allowed}
+.toolw[hidden]{display:none}
+.tools .toolw{animation:fin .25s ease}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.arrbtns{display:flex;gap:6px;flex-wrap:wrap}
+.lnk{min-height:32px;padding:0 10px;border-radius:8px;border:1.5px solid transparent;background:transparent;color:var(--mute);font:700 13px var(--txt);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.lnk[hidden]{display:none}
+.lnk svg{width:15px;height:15px}
+.lnk:hover{border-color:var(--or);color:var(--ink)}
+#editMode[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--orInk)}
+.mv{display:none;position:absolute;top:14px;right:14px;gap:5px}
+.mvb{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--orInk);background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;padding:0}
+.mvb:hover{background:var(--orTint)}
+.mvb svg{width:16px;height:16px}
+.mvb:disabled{opacity:.35;cursor:not-allowed}
+.editing .mv{display:flex}
+.editing .fav{display:none}
+.editing .toolw{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.editing .toolw .tool{cursor:grab;outline:2px dashed var(--orInk);outline-offset:-8px}
+.editing .tool:hover{transform:none}
+.editing .toolw.ph{border-radius:20px;background:var(--orTint);outline:2px dashed var(--or);outline-offset:-2px}
+.editing .toolw.ph>*{visibility:hidden}
+.dragging,.dragging *{cursor:grabbing!important}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;display:grid}
+.ghost .tool{transform:rotate(1.5deg) scale(1.03);box-shadow:0 28px 60px -20px rgb(0 0 0/.55);outline:2px dashed var(--orInk);outline-offset:-8px}
+.ghost .fav,.ghost .mv{display:none!important}
+@media(max-width:600px){.mvb svg{transform:rotate(90deg)}.cats{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%;padding:2px;margin:-2px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.arrbtns{margin-left:auto}}
+.tool.off{background:var(--card);border:2px dashed var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.tool.off:hover{transform:none;box-shadow:none}
+.tool.off .ic{background:var(--bg);opacity:.55}
+.tool.off h2{color:var(--mute)}
+.tool.off .go{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);width:max-content}
+</style>
+<main>
+<section class="view" id="v-narzedzia" aria-labelledby="h-narz">
+  <div class="head">
+    <h1 id="h-narz">NARZĘDZIA</h1>
+    <p>Narzędzia do codziennej pracy.<br>Wybierz, czego potrzebujesz, i korzystaj za darmo!</p>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="mwlogo" width="237" height="122" href="data:image/png;base64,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"/></defs></svg>
+  <div class="arr" id="arr">
+    <div class="cats" id="cats" role="group" aria-label="Kategorie narzędzi"></div>
+    <p class="arrhint" id="arrhint" hidden>Przeciągnij kafelek albo użyj strzałek, aby zmienić kolejność.</p>
+    <div class="arrbtns">
+      <button class="lnk" type="button" id="resetOrder" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Przywróć układ</button>
+      <button class="lnk" type="button" id="editMode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Tryb edycji</span></button>
+    </div>
+  </div>
+  <div class="tools" id="tools">
+    <div class="toolw" data-id="qr" data-cat="generatory" data-name="QR Generator">
+    <a class="tool" href="qr/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges"><path fill="#111" d="M16 0h2v2h-2zM18 0h2v2h-2zM22 0h2v2h-2zM26 0h2v2h-2zM28 0h2v2h-2zM16 2h2v2h-2zM18 2h2v2h-2zM20 2h2v2h-2zM22 2h2v2h-2zM24 2h2v2h-2zM28 2h2v2h-2zM30 2h2v2h-2zM22 4h2v2h-2zM26 4h2v2h-2zM30 4h2v2h-2zM16 6h2v2h-2zM18 6h2v2h-2zM20 6h2v2h-2zM24 6h2v2h-2zM30 6h2v2h-2zM18 8h2v2h-2zM20 8h2v2h-2zM22 8h2v2h-2zM26 8h2v2h-2zM28 8h2v2h-2zM16 10h2v2h-2zM18 10h2v2h-2zM24 10h2v2h-2zM18 12h2v2h-2zM22 12h2v2h-2zM24 12h2v2h-2zM28 12h2v2h-2zM16 14h2v2h-2zM26 14h2v2h-2zM2 16h2v2h-2zM12 16h2v2h-2zM42 16h2v2h-2zM44 16h2v2h-2zM0 18h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM12 18h2v2h-2zM34 18h2v2h-2zM36 18h2v2h-2zM40 18h2v2h-2zM42 18h2v2h-2zM4 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM34 20h2v2h-2zM36 20h2v2h-2zM38 20h2v2h-2zM40 20h2v2h-2zM46 20h2v2h-2zM0 22h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM38 22h2v2h-2zM0 24h2v2h-2zM2 24h2v2h-2zM4 24h2v2h-2zM8 24h2v2h-2zM10 24h2v2h-2zM12 24h2v2h-2zM34 24h2v2h-2zM36 24h2v2h-2zM38 24h2v2h-2zM40 24h2v2h-2zM42 24h2v2h-2zM44 24h2v2h-2zM46 24h2v2h-2zM0 26h2v2h-2zM6 26h2v2h-2zM8 26h2v2h-2zM10 26h2v2h-2zM12 26h2v2h-2zM34 26h2v2h-2zM40 26h2v2h-2zM44 26h2v2h-2zM46 26h2v2h-2zM0 28h2v2h-2zM2 28h2v2h-2zM6 28h2v2h-2zM8 28h2v2h-2zM34 28h2v2h-2zM38 28h2v2h-2zM0 30h2v2h-2zM2 30h2v2h-2zM4 30h2v2h-2zM12 30h2v2h-2zM34 30h2v2h-2zM16 32h2v2h-2zM20 32h2v2h-2zM22 32h2v2h-2zM24 32h2v2h-2zM26 32h2v2h-2zM28 32h2v2h-2zM34 32h2v2h-2zM42 32h2v2h-2zM44 32h2v2h-2zM46 32h2v2h-2zM16 34h2v2h-2zM18 34h2v2h-2zM32 34h2v2h-2zM44 34h2v2h-2zM16 36h2v2h-2zM22 36h2v2h-2zM24 36h2v2h-2zM30 36h2v2h-2zM32 36h2v2h-2zM34 36h2v2h-2zM40 36h2v2h-2zM16 38h2v2h-2zM20 38h2v2h-2zM22 38h2v2h-2zM32 38h2v2h-2zM38 38h2v2h-2zM40 38h2v2h-2zM42 38h2v2h-2zM44 38h2v2h-2zM16 40h2v2h-2zM18 40h2v2h-2zM20 40h2v2h-2zM24 40h2v2h-2zM26 40h2v2h-2zM32 40h2v2h-2zM42 40h2v2h-2zM44 40h2v2h-2zM46 40h2v2h-2zM16 42h2v2h-2zM20 42h2v2h-2zM28 42h2v2h-2zM36 42h2v2h-2zM40 42h2v2h-2zM42 42h2v2h-2zM22 44h2v2h-2zM32 44h2v2h-2zM46 44h2v2h-2zM22 46h2v2h-2zM24 46h2v2h-2zM26 46h2v2h-2zM28 46h2v2h-2zM30 46h2v2h-2zM32 46h2v2h-2zM40 46h2v2h-2zM46 46h2v2h-2z"/><rect x="1" y="1" width="12" height="12" fill="none" stroke="#111" stroke-width="2"/><rect x="4" y="4" width="6" height="6" fill="#111"/><rect x="35" y="1" width="12" height="12" fill="none" stroke="#111" stroke-width="2"/><rect x="38" y="4" width="6" height="6" fill="#111"/><rect x="1" y="35" width="12" height="12" fill="none" stroke="#111" stroke-width="2"/><rect x="4" y="38" width="6" height="6" fill="#111"/><rect x="14" y="16" width="20" height="16" fill="#fff"/><g shape-rendering="auto"><use href="#mwlogo" transform="translate(16 19.9) scale(0.0675)"/></g></svg></span>
+      <h2>QR GENERATOR</h2>
+      <p>Wygeneruj kod QR do linku lub wizytówki. Za darmo, bez limitów.</p>
+      <span class="go">Otwórz generator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="qr" aria-pressed="false" aria-label="Dodaj QR Generator do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="ean" data-cat="generatory" data-name="Generator EAN-13">
+    <a class="tool" href="ean/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="#111"><rect x="6.00" y="5" width="0.57" height="31"/><rect x="7.14" y="5" width="0.57" height="31"/><rect x="8.29" y="5" width="0.57" height="27"/><rect x="10.00" y="5" width="1.71" height="27"/><rect x="12.29" y="5" width="0.57" height="27"/><rect x="14.57" y="5" width="1.14" height="27"/><rect x="16.29" y="5" width="0.57" height="27"/><rect x="18.57" y="5" width="1.71" height="27"/><rect x="22.00" y="5" width="0.57" height="27"/><rect x="23.14" y="5" width="0.57" height="31"/><rect x="24.29" y="5" width="0.57" height="31"/><rect x="25.43" y="5" width="0.57" height="27"/><rect x="26.57" y="5" width="1.71" height="27"/><rect x="28.86" y="5" width="0.57" height="27"/><rect x="30.00" y="5" width="0.57" height="27"/><rect x="31.71" y="5" width="0.57" height="27"/><rect x="33.43" y="5" width="1.71" height="27"/><rect x="36.86" y="5" width="1.71" height="27"/><rect x="40.29" y="5" width="0.57" height="31"/><rect x="41.43" y="5" width="0.57" height="31"/></g><use href="#mwlogo" transform="translate(6 37.6) scale(0.0549)"/><text x="21.5" y="43.4" textLength="20.5" lengthAdjust="spacing" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="5.8" fill="#111">EAN13</text></svg></span>
+      <h2>GENERATOR <span style="white-space:nowrap">EAN-13</span></h2>
+      <p>Wygeneruj kod kreskowy EAN-13.</p>
+      <span class="go">Otwórz generator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="ean" aria-pressed="false" aria-label="Dodaj Generator EAN-13 do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="marza" data-cat="kalkulatory" data-name="Kalkulator marży">
+    <a class="tool" href="marza/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"><rect x="8" y="3" width="32" height="42" rx="5"/><rect x="12.5" y="7.5" width="23" height="12.5" rx="2" stroke-width="2"/><use href="#mwlogo" transform="translate(16.5 9.9) scale(0.0633)"/><g fill="#111" stroke="none"><rect x="13" y="24.5" width="5.5" height="4.2" rx="1.2"/><rect x="21.25" y="24.5" width="5.5" height="4.2" rx="1.2"/><rect x="29.5" y="24.5" width="5.5" height="4.2" rx="1.2"/><rect x="13" y="31.5" width="5.5" height="4.2" rx="1.2"/><rect x="21.25" y="31.5" width="5.5" height="4.2" rx="1.2"/><rect x="29.5" y="31.5" width="5.5" height="4.2" rx="1.2"/><rect x="13" y="38" width="5.5" height="4.2" rx="1.2"/><rect x="21.25" y="38" width="5.5" height="4.2" rx="1.2"/><rect x="29.5" y="38" width="5.5" height="4.2" rx="1.2"/></g></svg></span>
+      <h2>KALKULATOR MARŻY</h2>
+      <p>Policz marżę, narzut i cenę.</p>
+      <span class="go">Otwórz kalkulator <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="marza" aria-pressed="false" aria-label="Dodaj Kalkulator marży do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="waluty" data-cat="kalkulatory" data-name="Przelicznik walut">
+    <a class="tool" href="waluty/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke="#111" stroke-width="2.8"><circle cx="17.5" cy="17" r="12" fill="#fff"/><text x="17.5" y="22.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#111" stroke="none">$</text><circle cx="30.5" cy="24" r="12" fill="#fff"/><text x="30.5" y="29.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#111" stroke="none">€</text><text x="20.6" y="45.6" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-style="italic" font-size="6" fill="#111" stroke="none">by</text><use href="#mwlogo" transform="translate(22 40) scale(0.0485)"/></svg></span>
+      <h2>PRZELICZNIK WALUT</h2>
+      <p>Przelicz kwotę po kursie według NBP.</p>
+      <span class="go">Otwórz przelicznik <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="waluty" aria-pressed="false" aria-label="Dodaj Przelicznik walut do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="wiz_basic" data-cat="grafika kreatory" data-name="Wizualizacje BASIC">
+    <a class="tool" href="wiz_basic/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"><path d="M3 22l5-6h20l-5 6z"/><path d="M23 22l5-6v22l-5 6z"/><rect x="3" y="22" width="20" height="22"/><use href="#mwlogo" transform="translate(5.5 29.4) scale(0.0633)"/><rect x="35" y="3" width="6" height="4" rx="1" fill="#111"/><path d="M35.5 7h5v5l3 4.5V42a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V16.5l3-4.5z"/><rect x="32.5" y="24" width="11" height="10" stroke-width="1.6"/><use href="#mwlogo" transform="translate(33.7 26.7) scale(0.0363)"/></svg></span>
+      <h2>WIZUALIZACJE<sup>BASIC</sup></h2>
+      <p>Sprawdź, czy pasują do siebie kolory na Twoim opakowaniu.</p>
+      <span class="go">Otwórz wizualizacje <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="wiz_basic" aria-pressed="false" aria-label="Dodaj Wizualizacje BASIC do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="wiz_pro" data-cat="grafika pro kreatory" data-name="Wizualizacje PRO">
+    <a class="tool" href="wiz_pro/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"><path d="M2 20h21v15H2z"/><path d="M7 20v15M13 20v15M18 20v15" fill="none" stroke-width="1.3"/><path d="M7 20v-5h6v5M7 35v5h6v-5"/><path d="M27 26l4-4h13l-4 4z"/><path d="M40 26l4-4v18l-4 4z"/><rect x="27" y="26" width="13" height="18"/><use href="#mwlogo" transform="translate(28.4 32.2) scale(0.0432)"/><rect x="25" y="3" width="20" height="10" rx="2.5" fill="#111" stroke="none"/><text x="35" y="10.9" fill="#fff" stroke="none" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="7.2" text-anchor="middle">PRO</text></svg></span>
+      <h2>WIZUALIZACJE<sup>PRO</sup></h2>
+      <p>Pobierz siatkę, nałóż grafikę i stwórz mockup.</p>
+      <span class="go">Otwórz wizualizacje <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="wiz_pro" aria-pressed="false" aria-label="Dodaj Wizualizacje PRO do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="paleta" data-cat="logistyka" data-name="Paletowanie">
+    <a class="tool" href="paleta/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke-linejoin="round"><rect x="14" y="4" width="20" height="14" rx="1" fill="#fff" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(18.5 8.75) scale(0.0464)"/><rect x="4" y="19" width="19.5" height="14" rx="1" fill="#fff" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(8.25 23.75) scale(0.0464)"/><rect x="24.5" y="19" width="19.5" height="14" rx="1" fill="#fff" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(28.75 23.75) scale(0.0464)"/><g fill="#111"><rect x="3" y="34.5" width="42" height="3.2" rx=".6"/><rect x="5" y="37.7" width="5.5" height="4"/><rect x="21.25" y="37.7" width="5.5" height="4"/><rect x="37.5" y="37.7" width="5.5" height="4"/><rect x="3" y="41.7" width="42" height="3" rx=".6"/></g></svg></span>
+      <h2>PALETOWANIE</h2>
+      <p>Zaplanuj ułożenie na paletach i pobierz wizualizację w PNG.</p>
+      <span class="go">Otwórz paletowanie <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="paleta" aria-pressed="false" aria-label="Dodaj Paletowanie do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
+    <div class="toolw" data-id="etykiety" data-cat="kreatory" data-name="Kreator etykiet">
+    <a class="tool tsoon" aria-disabled="true" title="Kreator etykiet będzie dostępny wkrótce. Narzędzie jest obecnie rozwijane i dopracowywane.">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke-linejoin="round"><path d="M7 14h34a3 3 0 0 1 3 3v9l-8 8H7a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="#fff" stroke="#111" stroke-width="2.2"/><path d="M44 26h-6a2 2 0 0 0-2 2v6z" fill="#E4E4E0" stroke="#111" stroke-width="2.2"/><use href="#mwlogo" transform="translate(11.5 19.6) scale(0.076)"/></svg></span>
+      <h2>KREATOR ETYKIET</h2>
+      <p>Stwórz etykietę gotową do druku.<br><span class="sn">Narzędzie w trakcie rozwoju.</span></p>
+      <span class="go soonb">Dostępne wkrótce</span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.page{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
+.card+.card{margin-top:16px}
+.card h2{margin:0 0 8px;font-size:20px}
+.card p{margin:0 0 12px}.card p:last-child{margin-bottom:0}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.list li b{display:block}
+.list .dot{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font:700 13px var(--txt)}
+.mute{color:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:15px}
+input,textarea{font:16px var(--txt);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--or);outline:none;box-shadow:0 0 0 3px var(--orTint)}
+.mail{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}
+.mail b{font-family:var(--txt);overflow-wrap:anywhere}
+.bank{margin:4px 0 0;display:grid;gap:4px}
+.bank dt{font-size:14px;color:var(--mute);margin-top:10px}
+.bank dd{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bank b{font-size:18px;font-variant-numeric:tabular-nums}
+.bank .acc{white-space:nowrap;letter-spacing:.02em}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+@media(max-width:420px){.bank .acc{font-size:16px;white-space:normal}}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+@media(max-width:700px){.topics{grid-template-columns:minmax(0,1fr)}}
+.topic{display:grid;align-content:start;gap:4px;padding:14px 16px;border:1px solid var(--line);background:var(--bg);border-radius:12px}
+.topic b{font-size:16px}.topic span{font-size:14px;color:var(--mute);line-height:1.4}
+.fold{padding:0}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:clamp(16px,2.4vw,22px) clamp(20px,3vw,32px);cursor:pointer;border-radius:16px;user-select:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0;flex:1}
+.fold>summary:hover{background:var(--orTint)}
+.fold>summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.fold[open]>summary{border-radius:16px 16px 0 0}
+.chev{flex:none;width:32px;height:32px;border:2px solid var(--or);border-radius:50%;display:grid;place-items:center}
+.chev::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.fold.is-open .chev{background:var(--or)}
+.fold.is-open .chev::before{transform:translateY(2px) rotate(-135deg);border-color:var(--orInk)}
+.foldb{overflow:hidden}
+.foldi{padding:0 clamp(20px,3vw,32px) clamp(20px,3vw,28px)}
+.ok{background:var(--orTint);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:12px}
+</style>
+<section class="view" id="v-o-mjwtools" aria-labelledby="h-o">
+  <div class="head">
+    <h2 class="vt" id="h-o">O MJWTOOLS</h2>
+    <p>Narzędzia online, które powstały z potrzeb dnia codziennego.</p>
+  </div>
+  <div class="page">
+    <details class="card fold">
+      <summary><h2>Po co to jest</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
+      <p>Aby wszystkie narzędzia były w jednym miejscu. Potrzebujesz wygenerować kod QR, policzyć marżę albo skorzystać z innych narzędzi? Odpowiedzią jest MJWTOOLS.</p>
+      <p>Narzędzia za darmo, online i bez zapisywania danych.</p></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Zasady</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
+      <ul class="list">
+        <li><span class="dot">1</span><span><b>Bez rejestracji</b><span class="mute">Otwierasz narzędzie i korzystasz – całkowicie za darmo i bez rejestracji.</span></span></li>
+        <li><span class="dot">2</span><span><b>Za darmo</b><span class="mute">Wszystkie narzędzia są bezpłatne.</span></span></li>
+        <li><span class="dot">3</span><span><b>Prosto</b><span class="mute">Łatwe w obsłudze i intuicyjne narzędzia do codziennej pracy.</span></span></li>
+      </ul></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Co dalej</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
+      <p>MJWTOOLS stale się rozwija. Wkrótce powstaną kolejne narzędzia.</p>
+      <p>Masz pomysł na narzędzie? Napisz do mnie na e-mail z propozycją.</p>
+      <div class="acts"><a class="btn pri" href="#kontakt">Napisz</a><a class="btn" href="#narzedzia">Zobacz narzędzia</a></div></div></div>
+    </details>
+    <details class="card fold">
+      <summary><h2>Twoje dane osobowe</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="foldb"><div class="foldi">
+      <ul class="list">
+        <li><span class="dot">✓</span><span><b>Liczenie dzieje się u Ciebie</b><span class="mute">Kody QR i wyliczenia marży powstają w Twojej przeglądarce. Wpisane wartości nie są nigdzie wysyłane.</span></span></li>
+        <li><span class="dot">✓</span><span><b>Ostatnie ustawienia zostają na Twoim urządzeniu</b><span class="mute">Narzędzia zapamiętują ostatnio wpisane dane w pamięci przeglądarki, żeby nie trzeba było wpisywać ich od nowa. Usuniesz je, czyszcząc dane przeglądarki.</span></span></li>
+        <li><span class="dot">✓</span><span><b>Bez reklam i bez ciasteczek</b><span class="mute">Na stronie nie ma reklam ani ciasteczek. Liczę anonimowe statystyki odwiedzin (PostHog, serwery w UE), żeby wiedzieć, które narzędzia rozwijać. Statystyki działają bez ciasteczek i nie zapisują niczego na Twoim urządzeniu.</span></span></li>
+              <li><span class="dot">✓</span><span><b>Linki partnerskie</b><span class="mute">Na stronie znajdziesz linki partnerskie, które pozwalają mi zarobić na rozwój i utrzymanie mjwtools. Po przejściu na zewnętrzną stronę partnera obowiązują Cię regulamin i zasady cookies tej strony.</span></span></li>
+      </ul></div></div>
+    </details>
+  </div>
+</section>
+<script>
+document.querySelectorAll('.fold').forEach(d=>{
+  const s=d.querySelector('summary'),b=d.querySelector('.foldb');let a=null,st=d.open;d.classList.toggle('is-open',st);
+  s.addEventListener('click',e=>{
+    e.preventDefault();st=!st;d.classList.toggle('is-open',st);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.open=st;return}
+    const cur=d.open?b.getBoundingClientRect().height:0;if(a)a.cancel();
+    if(st){d.open=true;const h=b.scrollHeight;a=b.animate([{height:cur+'px',opacity:cur?1:0},{height:h+'px',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'})}
+    else{a=b.animate([{height:cur+'px',opacity:1},{height:'0px',opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.6,1)'})}
+    const me=a;a.onfinish=()=>{if(a!==me)return;a=null;if(!st)d.open=false};
+  });
+});
+</script>
+
+
+<section class="view" id="v-wesprzyj" aria-labelledby="h-w">
+  <div class="head">
+    <h2 class="vt" id="h-w">WESPRZYJ</h2>
+    <p>Narzędzia są darmowe.<br>Twoje wsparcie przeznaczam na utrzymanie domeny i rozwój mjwtools.</p>
+  </div>
+  <div class="page">
+    <div class="card">
+      <h2>Postaw kawę</h2>
+      <p>Najszybszy sposób: wybierz kwotę i zapłać <b>BLIKIEM</b>, kartą, Apple Pay lub Google Pay. Nie musisz zakładać konta.</p>
+      <div class="acts">
+        <a class="btn pri" href="https://buycoffee.to/mjwtools" target="_blank" rel="noopener">Postaw kawę na buycoffee.to</a>
+      </div>
+      <p class="note">Płatność obsługuje serwis buycoffee.to. Otworzy się w nowej karcie.</p>
+    </div>
+    <div class="card">
+      <h2>Przelew tradycyjny</h2>
+      <p>Wolisz zwykły przelew? Skorzystaj z danych poniżej.</p>
+      <dl class="bank">
+        <dt>Odbiorca</dt>
+        <dd><b id="rcp">MJW TOOLS</b><button class="btn sm" type="button" id="copyRcp">Kopiuj</button></dd>
+        <dt>Numer konta</dt>
+        <dd><b class="acc" id="acc">59 2490 0005 0000 4000 0713 9828</b><button class="btn sm" type="button" id="copyAcc">Kopiuj</button></dd>
+        <dt>Tytuł przelewu</dt>
+        <dd><b id="ttl">Dziękuję za mjwtools</b><button class="btn sm" type="button" id="copyTtl">Kopiuj</button></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Inne sposoby</h2>
+      <ul class="list">
+        <li><span class="dot">→</span><span><b>Poleć mjwtools</b><span class="mute">Wyślij link znajomym, którym się przyda.</span></span></li>
+        <li><span class="dot">→</span><span><b>Zgłoś pomysł lub błąd</b><span class="mute">Najlepsze narzędzia biorą się z Twoich potrzeb.</span></span></li>
+      </ul>
+      <div class="acts"><button class="btn" type="button" id="share">Kopiuj link do mjwtools.pl</button><a class="btn" href="#kontakt">Napisz</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-kontakt" aria-labelledby="h-k">
+  <div class="head">
+    <h2 class="vt" id="h-k">KONTAKT</h2>
+    <p>Daj feedback lub zadaj pytanie.</p>
+  </div>
+  <div class="page">
+    <div class="card">
+      <h2>E-mail</h2>
+      <div class="mail"><b id="addr" data-u="majew13" data-d="gmail.com"></b><button class="btn" type="button" id="copy">Kopiuj adres</button></div>
+    </div>
+    <div class="card">
+      <h2>W jakiej sprawie piszesz?</h2>
+      <div class="topics">
+        <div class="topic"><b>Pomysł na narzędzie</b><span>Brakuje Ci jakiegoś narzędzia? Opisz, czego potrzebujesz.</span></div>
+        <div class="topic"><b>Widzisz błąd?</b><span>Daj znać, co nie działa lub może działać lepiej.</span></div>
+        <div class="topic"><b>Współpraca</b><span>Masz pomysł na współpracę? Zamieniam się w słuch.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);background:var(--card);padding:18px max(4vw,16px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.foot nav{display:flex;gap:16px;flex-wrap:wrap}
+</style>
+<footer class="foot">
+  <span>© <span id="yr"></span> MJW · mjwtools.pl</span>
+  <nav aria-label="Stopka"><a href="#o-mjwtools">O mjwtools</a><a href="#kontakt">Kontakt</a></nav>
+</footer>
+
+<script>
+{
+const views=['narzedzia','o-mjwtools','wesprzyj','kontakt'];
+const show=()=>{
+  const h=location.hash.slice(1);const v=views.includes(h)?h:'narzedzia';
+  for(const id of views)document.getElementById('v-'+id).classList.toggle('on',id===v);
+  for(const a of document.querySelectorAll('.menu a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  if(h&&views.includes(h))window.scrollTo(0,0);
+};
+window.addEventListener('hashchange',show);show();
+document.getElementById('yr').textContent=new Date().getFullYear();
+for(const [b,src] of [['copyRcp','rcp'],['copyAcc','acc'],['copyTtl','ttl']]){const el=document.getElementById(b);el.addEventListener('click',()=>copy(document.getElementById(src).textContent.replace(b==='copyAcc'?/\s/g:/^$/,''),el,'Kopiuj'))}
+const copy=async(txt,btn,label)=>{try{await navigator.clipboard.writeText(txt);btn.textContent='Skopiowano';}catch(e){btn.textContent='Nie udało się skopiować';}setTimeout(()=>btn.textContent=label,1800)};
+const share=document.getElementById('share');share.addEventListener('click',()=>copy('https://mjwtools.pl',share,'Kopiuj link do mjwtools.pl'));
+const ad=document.getElementById('addr');const addr=ad.dataset.u+'@'+ad.dataset.d;ad.textContent=addr;
+const cb=document.getElementById('copy');cb.addEventListener('click',()=>copy(addr,cb,'Kopiuj adres'));
+/* ulubione: zapisywane w pamięci przeglądarki (localStorage) */
+const FK='mjwtools-ulubione';
+const fget=()=>{try{const v=JSON.parse(localStorage.getItem(FK));return Array.isArray(v)?v:[]}catch(e){return []}};
+const fset=v=>{try{localStorage.setItem(FK,JSON.stringify(v))}catch(e){}};
+const TOOLS={};
+for(const w of document.querySelectorAll('.toolw')){const a=w.querySelector('a.tool');TOOLS[w.dataset.id]={name:w.dataset.name,href:a.getAttribute('href'),icon:w.querySelector('.ic').innerHTML}}
+const favRender=()=>{
+  const ids=fget().filter(id=>TOOLS[id]);
+  for(const b of document.querySelectorAll('.fav')){const on=ids.includes(b.dataset.id);const n=TOOLS[b.dataset.id].name;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Usuń ':'Dodaj ')+n+(on?' z ulubionych':' do ulubionych'));b.title=on?'Usuń z ulubionych':'Dodaj do ulubionych'}
+  const list=document.getElementById('favlist');list.textContent='';
+  for(const id of ids){const d=TOOLS[id];const a=document.createElement('a');a.className='favit';a.href=d.href;a.target='_blank';a.rel='noopener';
+    const mi=document.createElement('span');mi.className='mi';mi.setAttribute('aria-hidden','true');mi.innerHTML=d.icon;a.appendChild(mi);
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=d.name.replace(/ BASIC$/,'');
+    if(/ BASIC$/.test(d.name)){const s=document.createElement('sup');s.textContent='BASIC';nm.appendChild(s)}
+    a.appendChild(nm);list.appendChild(a)}
+  document.getElementById('favcnt').textContent=ids.length;
+  document.getElementById('favbar').hidden=!ids.length;
+};
+for(const b of document.querySelectorAll('.fav'))b.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();const id=b.dataset.id;let ids=fget();
+  ids=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];fset(ids);favRender();
+  b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+});
+window.addEventListener('storage',e=>{if(e.key===FK)favRender()});
+const ftog=document.getElementById('favtog');
+ftog.addEventListener('click',()=>{const fb=document.getElementById('favbar');const open=!fb.classList.contains('open');fb.classList.toggle('open',open);ftog.setAttribute('aria-expanded',open)});
+favRender();
+
+/* układ kafli: kolejność zapisywana w pamięci przeglądarki */
+const OK='mjwtools-uklad-v2';try{localStorage.removeItem('mjwtools-uklad')}catch(e){}
+const grid=document.getElementById('tools');
+const DEF_ORDER=[...grid.querySelectorAll('.toolw')].map(w=>w.dataset.id);
+const firstSoon=()=>grid.querySelector('.soon');
+const wraps=()=>[...grid.querySelectorAll('.toolw')];
+const oget=()=>{try{const v=JSON.parse(localStorage.getItem(OK));return Array.isArray(v)?v:null}catch(e){return null}};
+const oset=v=>{try{v?localStorage.setItem(OK,JSON.stringify(v)):localStorage.removeItem(OK)}catch(e){}};
+function applyOrder(ids){
+  const map={};wraps().forEach(w=>map[w.dataset.id]=w);
+  const order=[...ids.filter(id=>map[id]),...DEF_ORDER.filter(id=>!ids.includes(id))];
+  for(const id of order)grid.insertBefore(map[id],firstSoon());
+  updMv();
+}
+function curOrder(){return wraps().map(w=>w.dataset.id)}
+function updMv(){const ws=wraps();ws.forEach((w,i)=>{const [p,n]=w.querySelectorAll('.mvb');p.disabled=i===0;n.disabled=i===ws.length-1})}
+function flip(fn){const ws=wraps(),r=new Map(ws.map(w=>[w,w.getBoundingClientRect()]));fn();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const w of ws){if(w.classList.contains('drag'))continue;const a=r.get(w),b=w.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    if(dx||dy){w.style.transition='none';w.style.transform=`translate(${dx}px,${dy}px)`;requestAnimationFrame(()=>{w.style.transition='transform .22s ease';w.style.transform=''})}}}
+const saved=oget();if(saved)applyOrder(saved);else updMv();
+const em=document.getElementById('editMode'),hint=document.getElementById('arrhint');
+function setEdit(on){if(on&&typeof applyCat==='function'&&sel.length){sel=[];saveSel();applyCat()}grid.classList.toggle('editing',on);if(typeof renderCats==='function')setTimeout(renderCats);em.setAttribute('aria-pressed',on);em.querySelector('span').textContent=on?'Zakończ porządkowanie':'Tryb edycji';hint.hidden=!on;document.getElementById('resetOrder').hidden=!on}
+em.addEventListener('click',()=>setEdit(!grid.classList.contains('editing')));
+document.getElementById('resetOrder').addEventListener('click',()=>{oset(null);flip(()=>applyOrder(DEF_ORDER))});
+grid.addEventListener('click',e=>{
+  if(!grid.classList.contains('editing'))return;
+  const b=e.target.closest('.mvb');
+  if(b){const w=b.closest('.toolw'),ws=wraps(),i=ws.indexOf(w),j=i+ +b.dataset.d;if(j<0||j>=ws.length)return;
+    flip(()=>{if(j<i)grid.insertBefore(w,ws[j]);else grid.insertBefore(w,ws[j].nextSibling);updMv()});oset(curOrder());b.focus();return}
+  if(e.target.closest('a.tool'))e.preventDefault();
+},true);
+/* kategorie: narzędzie może należeć do kilku (data-cat="a b"); wybór zapamiętywany w przeglądarce */
+const CATS=[['wszystkie','Wszystkie'],['generatory','Generatory'],['kalkulatory','Kalkulatory'],['logistyka','Logistyka'],['grafika','Grafika'],['kreatory','Kreatory'],['pro','PRO']];
+const CK='mjwtools-kategorie';
+const valid=CATS.slice(1).map(c=>c[0]);
+let sel=(()=>{try{const v=JSON.parse(localStorage.getItem(CK));return Array.isArray(v)?v.filter(x=>valid.includes(x)):[]}catch(e){return []}})();
+const saveSel=()=>{try{localStorage.setItem(CK,JSON.stringify(sel))}catch(x){}};
+const inCat=(w,c)=>c==='wszystkie'||(w.dataset.cat||'').split(/\s+/).includes(c);
+const shown=w=>!sel.length||sel.some(c=>inCat(w,c));
+function renderCats(){
+  const box=document.getElementById('cats'),edit=grid.classList.contains('editing');
+  box.innerHTML=CATS.map(([id,n])=>{const on=id==='wszystkie'?!sel.length:sel.includes(id);
+    const k=wraps().filter(w=>inCat(w,id)).length;return `<button type="button" class="cat" data-c="${id}" aria-pressed="${on}" title="${n}: ${k} ${k===1?'narzędzie':k>1&&k<5?'narzędzia':'narzędzi'}"${edit&&id!=='wszystkie'?' disabled':''}>${n}</button>`}).join('');
+}
+function applyCat(){for(const w of wraps())w.hidden=!shown(w);renderCats()}
+document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b||b.disabled)return;const c=b.dataset.c;
+  if(c==='wszystkie')sel=[];else sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c];
+  if(sel.length===valid.length)sel=[];
+  saveSel();applyCat()});
+applyCat();
+
+/* przeciąganie: kafel "unosi się" pod kursorem, a w siatce zostaje puste miejsce.
+   Miejsca w siatce są mierzone raz na początku, więc kafle nie skaczą. Na dotyku: przytrzymaj chwilę, potem przeciągnij. */
+let dr=null;
+const isEdit=()=>grid.classList.contains('editing');
+grid.addEventListener('pointerdown',e=>{
+  if(!isEdit()||e.button>0||e.target.closest('button'))return;
+  const w=e.target.closest('.toolw');if(!w)return;
+  const touch=e.pointerType==='touch';if(!touch)e.preventDefault();
+  dr={w,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,touch,on:false,t:null};
+  if(touch)dr.t=setTimeout(()=>{if(dr&&!dr.on)dStart()},300);
+});
+function dStart(){
+  const w=dr.w,r=w.getBoundingClientRect();
+  dr.on=true;dr.ox=dr.sx-r.left;dr.oy=dr.sy-r.top;dr.idx=wraps().indexOf(w);
+  dr.slots=wraps().map(x=>{const b=x.getBoundingClientRect();return{l:b.left+scrollX,t:b.top+scrollY,r:b.right+scrollX,b:b.bottom+scrollY}});
+  const g=w.cloneNode(true);g.classList.add('ghost');g.setAttribute('aria-hidden','true');
+  Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  document.body.appendChild(g);dr.g=g;
+  w.classList.add('ph');document.body.classList.add('dragging');
+  if(dr.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+  const loop=()=>{if(!dr||!dr.on)return;const m=70,sp=dr.y<m?-(m-dr.y)/4:dr.y>innerHeight-m?(dr.y-(innerHeight-m))/4:0;if(sp){scrollBy(0,sp);dMove()}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+function dMove(){
+  dr.g.style.left=(dr.x-dr.ox)+'px';dr.g.style.top=(dr.y-dr.oy)+'px';
+  const px=dr.x+scrollX,py=dr.y+scrollY;
+  let k=dr.slots.findIndex(s=>px>=s.l&&px<=s.r&&py>=s.t&&py<=s.b);
+  if(k<0){let best=1e12;dr.slots.forEach((s,i)=>{const d=((s.l+s.r)/2-px)**2+((s.t+s.b)/2-py)**2;if(d<best){best=d;k=i}})}
+  if(k===dr.idx)return;
+  const w=dr.w,others=wraps().filter(o=>o!==w);
+  flip(()=>{grid.insertBefore(w,others[k]||firstSoon())});
+  dr.idx=k;updMv();
+}
+window.addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
+  if(!dr.on){const d=Math.hypot(dr.x-dr.sx,dr.y-dr.sy);if(dr.touch){if(d>10){clearTimeout(dr.t);dr=null}return}if(d<6)return;dStart()}
+  dMove();
+});
+const endDrag=e=>{
+  if(!dr||(e&&e.pointerId!==dr.id))return;clearTimeout(dr.t);
+  if(dr.on){dr.g.remove();dr.w.classList.remove('ph');document.body.classList.remove('dragging');updMv();oset(curOrder())}
+  dr=null;
+};
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
+grid.addEventListener('contextmenu',e=>{if(isEdit())e.preventDefault()});
+grid.addEventListener('dragstart',e=>{if(isEdit())e.preventDefault()});
+
+}
+</script>
+<script>
+(function(){var r=document.documentElement,bs=document.querySelectorAll('.thsw');
+function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(b){b.setAttribute('aria-checked',String(d))})}
+bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
+addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var t='light';try{if(localStorage.getItem('mjwtools-motyw')==='dark')t='dark'}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<style id="mjw-theme">
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#1F2221;--card:#2A2E2C;--line:#3D4340;--orTint:#3D311F;--mute:#ABB2AD}
+.thsw{position:relative;flex:none;display:block;width:30px;height:54px;padding:0;border:2px solid var(--or);border-radius:999px;background:var(--bg);cursor:pointer;transition:background .2s}
+.thsw:hover{background:var(--orTint)}
+.thsw:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.thsw .knob{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--or);transition:transform .25s ease}
+:root[data-theme=dark] .thsw .knob{transform:translateY(24px)}
+.thsw svg{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;z-index:1;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.thsw .sun{top:6px}.thsw .moon{bottom:6px}
+:root:not([data-theme=dark]) .thsw .sun,:root[data-theme=dark] .thsw .moon{stroke:var(--orInk)}
+.mjwtop .mjwback{margin-left:auto}
+#probe,.stage{color-scheme:light}
+.stage{color:var(--ink)}
+</style>
+<title>Generator kodów kreskowych EAN-13 – SVG i PNG do druku | MJW Tools</title>
+<meta name="description" content="Darmowy generator kodów EAN-13 zgodny ze specyfikacją GS1. Automatyczna cyfra kontrolna, powiększenie 80–200%, SVG w milimetrach i PNG do 2400 dpi.">
+<link rel="canonical" href="https://mjwtools.pl/ean/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="MJW Tools">
+<meta property="og:title" content="Generator kodów kreskowych EAN-13 – SVG i PNG do druku | MJW Tools">
+<meta property="og:description" content="Darmowy generator kodów EAN-13 zgodny ze specyfikacją GS1. Automatyczna cyfra kontrolna, powiększenie 80–200%, SVG w milimetrach i PNG do 2400 dpi.">
+<meta property="og:url" content="https://mjwtools.pl/ean/">
+<meta property="og:image" content="https://mjwtools.pl/og/ean.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MJW Tools – Generator EAN-13: wygeneruj kod kreskowy EAN-13">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mjwtools.pl/og/ean.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Generator kodów EAN-13", "url": "https://mjwtools.pl/ean/", "description": "Darmowy generator kodów EAN-13 zgodny ze specyfikacją GS1. Automatyczna cyfra kontrolna, powiększenie 80–200%, SVG w milimetrach i PNG do 2400 dpi.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": "pl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN"}, "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MJW Tools", "item": "https://mjwtools.pl/"}, {"@type": "ListItem", "position": 2, "name": "Generator kodów EAN-13", "item": "https://mjwtools.pl/ean/"}]}</script>
+<style>
+@font-face{font-family:"Anton";src:url("../fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("../fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Italic.woff2") format("woff2"),url("../fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("../fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+:root{
+  color-scheme:light dark;
+  --or:#FCBA63;--orInk:#1A1206;--orTint:light-dark(#FFF4E6,#2E2416);
+  --bg:light-dark(#F4F4F1,#121413);--card:light-dark(#FFFFFF,#1C1F1E);
+  --ink:light-dark(#111111,#EEF0EE);--mute:light-dark(#5D635F,#9AA29D);
+  --line:light-dark(#DCDDD8,#2E3331);--warn:light-dark(#B42318,#FF8A7A);
+  --disp:"Anton",Impact,"Arial Black",sans-serif;
+  --txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt)}
+h1{font-family:var(--disp);font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+h2,h3,label,th{font-family:var(--txt);font-weight:700}
+a{color:var(--or);font-weight:700;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--or);background:transparent;color:inherit;font:700 16px var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--orTint)}
+.btn.pri{background:var(--or);color:var(--orInk)}
+.btn.pri:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--bg);padding:5px;border-radius:12px}
+.tabs button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;color:inherit;font:700 15px var(--txt);cursor:pointer;padding:0 8px}
+.tabs button:hover{border-color:var(--or)}
+.tabs button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+input,select{font:16px var(--txt);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;width:100%}
+select{cursor:pointer}
+select:hover{border-color:var(--or)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.6vw,28px)}
+.logo{height:34px;width:auto;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+
+/* układ */
+
+.bar{max-width:1080px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:18px}
+.bar h1{font-size:clamp(28px,4vw,40px)}
+main{max-width:1080px;margin:0 auto;padding:32px 24px 0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:stretch}
+main>section:last-child{display:flex;flex-direction:column}
+.preview{flex:1;display:flex;flex-direction:column}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.field{display:grid;gap:8px;margin-bottom:22px}
+.field label,.lbl{font-weight:700;font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:0}
+#code{font-size:22px;letter-spacing:.12em;font-variant-numeric:tabular-nums;background:var(--card)}
+#code.bad{border-color:var(--warn)}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.msg.err{color:var(--warn);background:light-dark(#FDF0EE,#2A1714)}
+.msg.ok{background:var(--orTint)}
+.msg .btn{color:var(--ink);min-height:36px;margin-top:8px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.preview{border-radius:20px;padding:0;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.stage{flex:1;background:#fff;display:grid;place-items:center;padding:clamp(18px,3vw,32px) clamp(18px,4vw,40px);min-height:240px}
+.stage svg{width:100%;max-width:400px;height:auto;display:block;outline:1px dashed #DCDDD8;outline-offset:0}
+.stage .empty{color:#5D635F;text-align:center}
+.foot{padding:18px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-variant-numeric:tabular-nums}
+.spec{margin-top:24px}
+.spec summary.btn{margin:16px}
+.spec h2{font-size:17px;margin:0 0 10px}
+.spec ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.spec li{margin:4px 0}
+.lmiRow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;border:0;background:transparent;color:inherit;font:700 14px var(--txt);cursor:pointer}
+.sw .tr{width:52px;height:30px;border-radius:15px;background:var(--line);border:2px solid var(--or);position:relative;transition:background .15s}
+.sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw[aria-checked=true] .tr{background:var(--or)}
+.sw[aria-checked=true] .tr::after{transform:translateX(22px)}
+.sw .st{min-width:2.2em;text-align:left}
+.sw:hover .tr{filter:brightness(.97)}
+details.spec{padding:0}
+details.spec summary{list-style:none;cursor:pointer;margin:16px;display:inline-flex}
+details.spec summary::-webkit-details-marker{display:none}
+details.spec summary::after{content:"▾";font-size:13px}
+details.spec[open] summary::after{content:"▴"}
+details.spec .in{padding:0 clamp(18px,2.6vw,28px) clamp(18px,2.6vw,28px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.legend{font-size:13px;color:var(--mute);padding:10px 24px 0;margin:0}
+.infoft{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
+.moreIn{margin-top:12px;max-width:80ch}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
+.moreIn h2{font-size:15px;margin:0 0 6px}
+.moreIn ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.moreIn li{margin:4px 0}
+@media(max-width:820px){main>section:last-child{display:block}}
+</style>
+<script id="mjw-env">
+/* Środowisko MJW: na mjwtools.pl nic nie robi. Na każdym innym adresie (beta, podgląd): noindex, bez PostHog, oznaczenia BETA */
+(function(){
+  var h=location.hostname,live=(h==='mjwtools.pl'||h==='www.mjwtools.pl');
+  window.MJW_LIVE=live;if(live)return;
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+  var st=document.createElement('style');st.id='mjw-beta-css';
+  st.textContent='#mjw-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-repeat:repeat}'+
+    'html[data-theme=dark] #mjw-wm{filter:invert(1);opacity:.09}'+
+    '.mjw-betatag{display:inline-block;margin-left:8px;padding:3px 7px 2px;border-radius:999px;background:#FCBA63;color:#111;font:700 11px/1 var(--txt,system-ui),sans-serif;letter-spacing:.08em;vertical-align:middle;position:relative;top:-2px}'+
+    '@media print{#mjw-wm{display:none}}';
+  document.head.appendChild(st);
+  function tile(logo){
+    var c=document.createElement('canvas'),W=360,H=260,r=window.devicePixelRatio>1?2:1;c.width=W*r;c.height=H*r;
+    var x=c.getContext('2d');x.scale(r,r);x.translate(W/2,H/2);x.rotate(-18*Math.PI/180);
+    var lh=58,lw=logo?lh*logo.naturalWidth/logo.naturalHeight:0;
+    x.font='400 44px Anton,Impact,"Arial Black",sans-serif';x.textBaseline='middle';x.fillStyle='#111';
+    var tw=x.measureText('BETA').width,gap=14,total=lw+(logo?gap:0)+tw,sx=-total/2;
+    if(logo)x.drawImage(logo,sx,-lh/2,lw,lh);
+    x.fillText('BETA',sx+lw+(logo?gap:0),2);
+    return c.toDataURL('image/png');
+  }
+  function go(){
+    var n=document.querySelector('.brand .name');
+    if(n&&!n.querySelector('.mjw-betatag')){var t=document.createElement('span');t.className='mjw-betatag';t.textContent='BETA';n.appendChild(t)}
+    var wm=document.createElement('div');wm.id='mjw-wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm);
+    var img=document.querySelector('img.logo,.mjwbrand img');
+    function paint(){try{wm.style.backgroundImage='url('+tile(img&&img.complete&&img.naturalWidth?img:null)+')';wm.style.backgroundSize='360px 260px'}catch(e){}}
+    var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    ready.then(function(){if(img&&!img.complete)img.addEventListener('load',paint,{once:true});paint()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="sd od ld ad dd pd init Jd Qd qd zd Xd Gc Gd tv Dd ov lv av uv hv dv capture cu getExtension Zd zr Wd Vd calculateEventProperties gv mv register register_once register_for_session unregister unregister_for_session Nd bv getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync jd Hd wv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset Sv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty fv nv createPersonProfile setInternalOrTestUser pv bd md opt_in_capturing opt_out_capturing yd has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing ev debug Jc Ls getPageViewId captureTraceFeedback captureTraceMetric Od".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    if(window.MJW_LIVE)posthog.init('phc_psk4DefmY4iVRrQpZovBX69BL8VJ6osLHDN2srqzZ72t', {
+        api_host: 'https://eu.i.posthog.com',
+        defaults: '2026-08-30',
+        person_profiles: 'identified_only',
+        cookieless_mode: 'always',
+        disable_session_recording: true,
+    })
+</script>
+</head>
+<body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:821px){
+body main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body main>section:first-child{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body main>section:last-child{position:static;align-self:start}
+body main{max-width:1180px}
+body main>section:last-child .stage{min-height:392px}
+}
+</style>
+<style>
+.mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.mjwbrand{display:flex;align-items:center;gap:12px;min-width:0}
+.mjwbrand img{height:34px;width:auto;display:block;flex:none}
+:root[data-theme=dark] .mjwbrand img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mjwbrand img{filter:invert(1)}}
+.mjwbrand span{font:400 24px/1 var(--disp);letter-spacing:.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjwback{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:2px solid var(--or);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px var(--txt);transition:background .15s}
+.mjwback:hover{background:var(--orTint)}
+.mjwback svg{width:20px;height:20px;transition:transform .15s}
+.mjwback:hover svg{transform:translateX(-3px)}
+@media(max-width:520px){.mjwback{padding:0}.mjwback span{display:none}.mjwbrand span{font-size:20px}}
+.hero{text-align:center;padding:clamp(24px,4vw,44px) max(4vw,16px) 0;margin-bottom:clamp(4px,1vw,8px)}
+.hero h1{font-size:clamp(38px,6vw,60px)}
+.hero p{margin:10px auto 0;color:var(--mute);font-size:17px;max-width:62ch}
+</style>
+<header class="mjwtop">
+  <div class="mjwbrand"><img alt="MW" src="data:image/png;base64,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"><span>Generator EAN-13</span></div>
+  <a class="mjwback" href="../" aria-label="Wróć do strony głównej mjwtools" title="Wróć do strony głównej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
+  <button type="button" class="thsw" role="switch" aria-checked="false" aria-label="Tryb ciemny" title="Tryb jasny / ciemny"><span class="knob"></span><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+<div class="hero">
+  <h1>Generuj kod <span style="white-space:nowrap">EAN-13</span></h1>
+  <p>Wygeneruj kod EAN-13, sprawdzając cyfrę kontrolną, i pobierz plik za darmo.</p>
+</div>
+<main>
+  <section class="card" aria-label="Ustawienia">
+    <div class="field">
+      <label for="code">Numer EAN-13</label>
+      <input id="code" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="5901234123457" value="5901234123457" aria-describedby="status">
+      <p class="hint">Wpisz 13 cyfr. Możesz wpisać 12 cyfr, a ostatnią dopiszę sam.</p>
+      <div id="status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="lmiRow">
+      <span class="lbl" id="lmiLbl">Znak „&gt;” na końcu kodu</span>
+      <button type="button" class="sw" id="lmi" role="switch" aria-checked="true" aria-labelledby="lmiLbl"><span class="tr"></span><span class="st">ON</span></button>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="mag">Powiększenie</label>
+        <select id="mag"></select>
+      </div>
+      <div class="field">
+        <label for="dpi">Rozdzielczość PNG</label>
+        <select id="dpi">
+          <option value="300" selected>300 dpi</option>
+          <option value="600">600 dpi</option>
+          <option value="1200">1200 dpi</option>
+          <option value="2400">2400 dpi</option>
+        </select>
+      </div>
+    </div>
+    <dl id="info"></dl>
+  </section>
+
+  <section>
+    <div class="card preview">
+      <div class="stage" id="stage"></div>
+      <p class="legend">Przerywana linia pokazuje granicę pliku, czyli kod razem ze światłem i marginesem 1 mm. Nie przycinaj go bliżej.</p>
+      <div class="foot">
+        <span class="hint" id="fname"></span>
+        <div class="actions">
+          <button class="btn pri" id="dlSvg" type="button">Pobierz SVG</button>
+          <button class="btn" id="dlPng" type="button">Pobierz PNG</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+<style>
+.seo{max-width:760px;margin:0 auto;padding:clamp(32px,5vw,56px) max(4vw,16px);font:16px/1.65 var(--txt);color:var(--ink);text-align:left}
+.seo h2{font:400 clamp(28px,3.6vw,36px)/1.1 var(--disp);letter-spacing:.02em;margin:0 0 14px;padding:0;border:0}
+.seo h3{font:700 19px/1.3 var(--txt);margin:30px 0 10px;padding:0;border:0}
+.seo p{margin:0 0 12px}
+.seo ul,.seo ol{margin:0 0 12px;padding-left:22px}
+.seo li{margin:0 0 6px}
+.seo .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0 16px}
+.seo .ex p:last-child{margin:0}
+.seo code{font:15px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.seo details{border-top:1px solid var(--line);padding:14px 0}
+.seo details:last-of-type{border-bottom:1px solid var(--line)}
+.seo summary{font-weight:700;cursor:pointer;list-style-position:outside}
+.seo details p{margin:10px 0 0;color:var(--mute)}
+.seo .rel{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
+.seo .rel a:hover{background:var(--orTint)}
+</style>
+<footer class="infoft"><details class="more">
+  <summary>INFO</summary>
+  <div class="moreIn">
+  <h2>Zgodnie ze specyfikacją GS1 (ISO/IEC 15420)</h2>
+      <ul>
+        <li>Moduł X przy 100% = 0,330 mm, symbol 37,29 × 25,93 mm. Dozwolone powiększenie od 80% do 200%.</li>
+        <li>Światło: 11 modułów z lewej i 7 z prawej strony, liczone od skrajnych kresek. Dodatkowo plik ma 1 mm białego marginesu z każdej strony.</li>
+        <li>Kreski strażnicze wydłużone o 5 modułów, cyfry pod kodem krojem OCR-B, pierwsza cyfra w lewym marginesie.</li>
+        <li>SVG ma cyfry zamienione na krzywe i wymiary w milimetrach, więc otwiera się w skali 1:1. Kolor: 100% czerni na białym tle.</li>
+        <li>Numer musi pochodzić z puli przydzielonej Twojej firmie przez GS1 Polska (prefiks 590). Generator sprawdza poprawność zapisu, nie prawo do numeru.</li>
+        <li>Jeśli drukarnia stosuje redukcję grubości kresek (BWR), uwzględnia ją przy przygotowaniu do druku.</li>
+      </ul>
+  </div>
+<section class="seo" aria-label="Opis narzędzia">
+<h2>Jak wygenerować kod kreskowy EAN-13</h2>
+<ol>
+<li>Wpisz numer EAN: 13 cyfr albo 12. Jeśli podasz 12, generator sam doliczy cyfrę kontrolną.</li>
+<li>Wybierz powiększenie (od 80% do 200%). Przy 100% kod ma 37,29 × 25,93 mm.</li>
+<li>Pobierz <b>SVG</b> do druku albo <b>PNG</b> w rozdzielczości 300, 600, 1200 lub 2400 dpi.</li>
+</ol>
+<p>Plik SVG ma wymiary w milimetrach, więc po wstawieniu do projektu ma od razu właściwy rozmiar. Cyfry są zamienione na krzywe, więc drukarnia nie potrzebuje fontu. Kod spełnia wymagania specyfikacji GS1 (ISO/IEC 15420): marginesy ciszy, wydłużone kreski strażnicze i cyfry krojem OCR-B.</p>
+<h3>Jak liczy się cyfra kontrolna EAN-13</h3>
+<p>Ostatnia, trzynasta cyfra kodu chroni przed pomyłką przy skanowaniu. Liczy się ją tak:</p>
+<ol>
+<li>Zsumuj cyfry z pozycji nieparzystych (1., 3., 5. … 11.).</li>
+<li>Zsumuj cyfry z pozycji parzystych (2., 4. … 12.) i pomnóż wynik przez 3.</li>
+<li>Dodaj obie sumy. Cyfra kontrolna to liczba, której brakuje do najbliższej pełnej dziesiątki.</li>
+</ol>
+<div class="ex"><p>Dla <code>590123412345</code>: 5+0+2+4+2+4 = 17, (9+1+3+1+3+5) × 3 = 66, razem 83. Do 90 brakuje 7, więc pełny kod to <code>5901234123457</code>.</p></div>
+<h3>Najczęstsze pytania</h3>
+<details><summary>Skąd wziąć numer EAN dla swojego produktu?</summary><p>Numery EAN przydziela organizacja GS1. W Polsce jest to GS1 Polska, a polskie numery zaczynają się od prefiksu 590. Generator sprawdza poprawność zapisu numeru, ale nie to, czy masz do niego prawo. Do sprzedaży w sklepach i na platformach używaj numerów przydzielonych Twojej firmie.</p></details>
+<details><summary>Czy mogę wymyślić własny numer EAN?</summary><p>Do użytku wewnętrznego, np. w magazynie, tak. Do sprzedaży nie, bo numer może należeć do innej firmy, a sklepy i platformy sprzedażowe weryfikują numery w bazie GS1.</p></details>
+<details><summary>Jaki rozmiar kodu EAN wybrać?</summary><p>Standardowy rozmiar to 100% (37,29 × 25,93 mm). Specyfikacja dopuszcza od 80% do 200%. Mniejszy kod może być trudniejszy do odczytania, a większy przyda się na kartonach zbiorczych.</p></details>
+<details><summary>Czy mogę przyciąć kod bliżej kresek?</summary><p>Nie. Białe marginesy po bokach (strefy ciszy) są potrzebne skanerowi. Przerywana linia w podglądzie pokazuje granicę pliku. Nie przycinaj bliżej.</p></details>
+<details><summary>W jakim kolorze drukować kod kreskowy?</summary><p>Najpewniej odczytuje się czarny kod na białym tle. Kolorowe kody są możliwe, ale kreski muszą być ciemne, a tło jasne. Unikaj czerwonych kresek, bo wiele skanerów ich nie widzi.</p></details>
+<h3>Inne darmowe narzędzia</h3>
+<ul class="rel"><li><a href="../qr/">Generator kodów QR</a></li><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li><li><a href="../wiz_pro/">Wizualizacje PRO (mockup 3D)</a></li></ul>
+</section>
+</details></footer>
+<script>
+const FONT = {"upm": 1024, "g": {"0": {"d": "M442 110C492 110 523 112 536 117C570 130 591 152 600 183C620 251 630 352 630 486C630 609 620 710 600 789C592 822 571 844 536 855C521 860 490 862 442 862C394 862 363 860 348 855C313 844 292 822 284 789C264 714 254 617 254 498V486C254 347 264 246 284 183C296 148 317 126 348 117C364 112 395 110 442 110ZM442 -10C333 -10 256 10 211 51C150 112 120 257 120 486C120 707 150 852 211 921C247 962 324 982 442 982C565 982 642 962 673 921C734 842 764 697 764 486C764 255 734 110 673 51C633 10 556 -10 442 -10Z", "adv": 884, "bb": [120, -10, 764, 982]}, "1": {"d": "M500 0V800L270 602V776L498 962H638V0Z", "adv": 884, "bb": [270, 0, 638, 962]}, "2": {"d": "M140 -1C140 144 151 235 173 274C207 347 280 419 392 491C481 548 541 600 573 647C585 664 591 685 591 710C591 726 589 743 584 762C577 789 555 813 519 834C495 849 467 857 434 857C357 857 286 838 221 800C177 774 155 761 155 760C154 791 154 819 154 843C154 868 154 888 155 905C250 952 343 976 434 977C516 977 584 953 638 906C693 859 720 795 720 712C720 642 697 583 651 536C600 483 544 438 483 401C385 341 327 289 308 246C291 205 282 163 281 119H705V-1Z", "adv": 884, "bb": [140, -1, 720, 977]}, "3": {"d": "M464 596 517 586C566 575 605 554 635 523C698 462 730 389 730 305V302C730 217 705 150 656 101C593 38 514 2 418 -7C403 -8 389 -9 374 -9C293 -9 211 11 130 52V184L211 142C256 123 304 114 356 114C370 114 385 115 400 116C466 123 518 146 557 184C593 218 611 255 611 295V301C611 353 595 395 563 428C528 466 480 485 418 485H287V584L547 847H130V967H697V832Z", "adv": 884, "bb": [130, -9, 730, 967]}, "4": {"d": "M265 331H505V526H625V331H742V211H625V-9H505V211H130V337L427 964H553Z", "adv": 884, "bb": [130, -9, 742, 964]}, "5": {"d": "M154 965H633V850H273L262 652C270 653 278 653 287 653H328C426 653 506 624 568 568C631 510 662 436 662 345C662 237 617 152 528 90C439 28 315 -3 157 -3H120V116C126 115 132 115 140 114C146 114 157 114 171 114C283 114 370 135 432 176C494 218 525 277 525 353C525 410 504 456 461 489C418 522 359 539 283 539C264 539 242 538 215 536C188 533 158 530 123 526Z", "adv": 782, "bb": [120, -3, 662, 965]}, "6": {"d": "M451 496C395 496 351 480 320 449C279 409 259 361 259 305V302C260 246 280 197 320 156C355 121 398 104 451 104C514 104 564 128 603 177C631 212 645 251 645 294V305C642 350 627 391 599 428C564 473 514 496 451 496ZM367 605C393 613 420 617 449 617C464 617 478 616 493 614C580 602 649 566 700 505C745 450 768 383 768 305C766 212 741 142 694 94C625 25 545 -10 453 -10C356 -10 284 13 236 60C165 124 130 213 130 326C131 406 166 508 235 632C296 737 388 848 511 967H679L510 785Z", "adv": 884, "bb": [130, -10, 768, 967]}, "7": {"d": "M611 847H140V967H758C758 955 757 936 755 910C747 812 694 714 596 616C534 554 482 475 440 378C428 351 416 285 404 181L398 1H275C278 184 285 295 296 334C332 456 376 546 428 604C535 726 590 791 593 799C604 826 610 842 611 847Z", "adv": 884, "bb": [140, 1, 758, 967]}, "8": {"d": "M444 606C496 633 530 654 546 670C573 697 587 724 588 751V754C588 784 576 810 553 831C529 852 493 862 444 862C395 862 358 852 331 831C312 814 303 791 303 762V751C306 720 320 691 347 664C363 648 395 629 444 606ZM444 109H448C504 109 552 124 591 154C619 176 634 211 635 259V262C635 306 618 347 585 384C554 419 507 448 444 472C390 451 352 429 329 405C286 361 261 318 255 277C254 270 253 262 253 255C253 221 266 189 291 160C320 127 371 110 444 109ZM329 543 289 571C248 597 220 625 204 654C183 692 172 730 172 767C172 786 175 804 180 822C198 886 230 929 276 951C318 972 370 982 432 982H444C551 982 629 951 677 889C703 854 716 816 716 773C716 746 711 718 701 688C686 649 647 607 583 562L558 543L589 523C628 503 666 471 702 427C742 378 762 322 762 258C762 187 746 133 714 96C653 25 563 -11 444 -11C326 -11 238 19 179 78C140 117 120 177 120 259C120 329 146 390 197 442C238 486 268 511 287 516Z", "adv": 884, "bb": [120, -11, 762, 982]}, "9": {"d": "M437 470C493 470 537 486 568 517C609 557 629 605 629 661V664C628 720 608 769 568 810C533 845 490 862 437 862C374 862 324 838 285 789C257 754 243 715 243 672V661C246 616 261 575 289 538C324 493 374 470 437 470ZM521 361C495 353 468 349 439 349C424 349 410 350 395 352C308 364 239 400 188 461C143 516 120 583 120 661C122 754 147 824 194 872C263 941 343 976 435 976C532 976 604 953 652 906C723 842 758 753 758 640C757 560 722 458 653 334C592 229 500 118 377 -1H209L378 181Z", "adv": 884, "bb": [120, -1, 758, 976]}, ">": {"d": "M577 453 127 738V890L759 476V431L127 9V159Z", "adv": 886, "bb": [127, 9, 759, 890]}}};
+
+/* ---------- EAN-13 ---------- */
+const L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+const R = L.map(s=>[...s].map(c=>c==="0"?"1":"0").join(""));
+const G = R.map(s=>[...s].reverse().join(""));
+const PARITY = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+
+function checkDigit(d12){
+  let s=0;
+  for(let i=0;i<12;i++) s += (+d12[i]) * (i%2 ? 3 : 1);
+  return (10 - s%10) % 10;
+}
+function encode(c){ // 95 modułów
+  const p = PARITY[+c[0]];
+  let m = "101";
+  for(let i=1;i<=6;i++) m += (p[i-1]==="L"?L:G)[+c[i]];
+  m += "01010";
+  for(let i=7;i<=12;i++) m += R[+c[i]];
+  return m + "101";
+}
+
+/* ---------- geometria (w modułach X) ---------- */
+const QL = 11, QR = 7, W = QL + 95 + QR;      // 113 X
+const X100 = 0.330;                            // mm
+const BAR_H = 22.85 / X100;                    // 69,24 X
+const GUARD_EXT = 5;                           // kreski strażnicze +5 X
+const DIGIT_H = 2.75 / X100;                   // wysokość cyfr ≈ 8,33 X
+const TOTAL_H = 25.93 / X100;                  // 78,58 X
+const DIGIT_TOP = TOTAL_H - DIGIT_H;
+const CAP = 967;                               // wysokość cyfr w kroju (jedn. fontu)
+const S = DIGIT_H / CAP;
+const PAD_MM = 1;                              // biały margin pliku z każdej strony
+
+function isGuard(i){ return i<3 || (i>=45 && i<50) || i>=92; }
+
+function bars(mod){ // lista prostokątów [x,w,h]
+  const out=[]; let i=0;
+  while(i<95){
+    if(mod[i]==="1"){
+      let j=i; while(j<95 && mod[j]==="1" && isGuard(j)===isGuard(i)) j++;
+      out.push([QL+i, j-i, isGuard(i) ? BAR_H+GUARD_EXT : BAR_H]); i=j;
+    } else i++;
+  }
+  return out;
+}
+
+/* przelicza kontur glifu na współrzędne docelowe (krzywe zapieczone, bez transform) */
+function glyphPath(ch, cx, top, align){
+  const g = FONT.g[ch]; const [x0,y0,x1,y1] = g.bb;
+  const w = (x1-x0)*S;
+  let left = align==="right" ? cx - w : cx - w/2;
+  const tx = left - x0*S;
+  const base = top + DIGIT_H; // linia bazowa
+  const yoff = ch===">" ? -(DIGIT_H - (y1-y0)*S)/2 - y0*S : 0;
+  const f = v => (Math.round(v*1000)/1000).toString();
+  let k=0, cmd="M";
+  return g.d.replace(/[MLHVQCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi, t=>{
+    if(/[A-Za-z]/.test(t)){ k=0; cmd=t.toUpperCase(); return t; }
+    const v = +t;
+    const isX = cmd==="H" ? true : cmd==="V" ? false : k%2===0;
+    const r = isX ? f(tx + v*S) : f(base + yoff - v*S); k++;
+    return " "+r;
+  }).replace(/\s+/g," ").trim();
+}
+
+function textPaths(c, lmi){
+  const ps=[];
+  ps.push(glyphPath(c[0], QL - 1.6, DIGIT_TOP, "right")); // pierwsza cyfra w lewym świetle
+  for(let i=1;i<=6;i++)  ps.push(glyphPath(c[i], QL + 3  + (i-1)*7 + 3.5, DIGIT_TOP));
+  for(let i=7;i<=12;i++) ps.push(glyphPath(c[i], QL + 50 + (i-7)*7 + 3.5, DIGIT_TOP));
+  if(lmi) ps.push(glyphPath(">", W - 0.3, DIGIT_TOP, "right"));       // grot na granicy prawego światła
+  return ps;
+}
+
+function buildSVG(c, lmi, mag){
+  const X = X100*mag;
+  const r = n => Math.round(n*10000)/10000;
+  const barD = bars(encode(c)).map(([x,w,h])=>`M${x} 0h${w}v${r(h)}h-${w}z`).join("");
+  const txt = textPaths(c, lmi).join(" ");
+  const p = PAD_MM / X; // margines w modułach
+  const vw = r(W+2*p), vh = r(TOTAL_H+2*p);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${r(W*X+2*PAD_MM)}mm" height="${r(TOTAL_H*X+2*PAD_MM)}mm" viewBox="${r(-p)} ${r(-p)} ${vw} ${vh}">
+<title>EAN-13 ${c}</title>
+<desc>EAN-13 ${c}; X=${r(X)} mm (${Math.round(mag*100)}%); swiatlo L=11X P=7X; margines pliku ${PAD_MM} mm; cyfry OCR-B zamienione na krzywe</desc>
+<rect x="${r(-p)}" y="${r(-p)}" width="${vw}" height="${vh}" fill="#FFFFFF"/>
+<path fill="#000000" d="${barD}"/>
+<path fill="#000000" d="${txt}"/>
+</svg>`;
+}
+
+/* ---------- PNG z pełnymi pikselami na moduł + zapis DPI ---------- */
+function buildPNG(c, lmi, mag, dpi){
+  const X = X100*mag;
+  const px = Math.max(1, Math.round(X/25.4*dpi));        // pikseli na moduł (bez szarych krawędzi)
+  const pad = Math.round(PAD_MM / X * px);             // 1 mm w pikselach
+  const cw = W*px + 2*pad, ch = Math.round(TOTAL_H*px) + 2*pad;
+  const cv = document.createElement("canvas"); cv.width=cw; cv.height=ch;
+  const g = cv.getContext("2d");
+  g.fillStyle="#fff"; g.fillRect(0,0,cw,ch);
+  g.translate(pad,pad);
+  g.fillStyle="#000";
+  for(const [x,w,h] of bars(encode(c))) g.fillRect(x*px, 0, w*px, Math.round(h*px));
+  g.save(); g.scale(px,px);
+  for(const d of textPaths(c,lmi)) g.fill(new Path2D(d));
+  g.restore();
+  const realDpi = px*25.4/X; // dpi, przy którym moduł ma dokładnie X mm
+  return new Promise(res=>cv.toBlob(async b=>{
+    const buf = new Uint8Array(await b.arrayBuffer());
+    res({blob:new Blob([withPhys(buf, realDpi)],{type:"image/png"}), w:cw, h:ch, px, realDpi});
+  },"image/png"));
+}
+const CRC = (()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function withPhys(png, dpi){
+  const ppm = Math.round(dpi/0.0254);
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0,9); chunk.set([0x70,0x48,0x59,0x73],4);
+  dv.setUint32(8,ppm); dv.setUint32(12,ppm); chunk[16]=1;
+  dv.setUint32(17, crc32(chunk.subarray(4,17)));
+  const out = new Uint8Array(png.length+21);
+  out.set(png.subarray(0,33)); out.set(chunk,33); out.set(png.subarray(33),54);
+  return out;
+}
+
+/* ---------- interfejs ---------- */
+const $ = id => document.getElementById(id);
+const MAGS = [0.8,0.85,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0];
+$("mag").innerHTML = MAGS.map(m=>`<option value="${m}" ${m===1?"selected":""}>${Math.round(m*100)}%</option>`).join("");
+let lmi = true, current = null;
+
+function prefixInfo(c){
+  const p3 = +c.slice(0,3);
+  if(p3>=590 && p3<=590) return "590 · GS1 Polska";
+  if(p3<20) return "000–019 · GS1 US";
+  if(p3>=20 && p3<=29) return "020–029 · do użytku wewnętrznego, tylko w obrocie zamkniętym";
+  if(p3>=200 && p3<=299) return "200–299 · do użytku wewnętrznego, tylko w obrocie zamkniętym";
+  if(p3===977) return "977 · ISSN (czasopisma)";
+  if(p3===978||p3===979) return "978/979 · ISBN (książki)";
+  if(p3===980) return "980 · paragony zwrotu";
+  if(p3>=981&&p3<=984) return "981–984 · kupony";
+  if(p3>=990) return "99x · kupony";
+  return c.slice(0,3)+" · organizacja krajowa GS1";
+}
+
+function update(){
+  const inp = $("code");
+  const raw = inp.value.replace(/\D/g,"").slice(0,13);
+  if(raw!==inp.value) inp.value = raw;
+  const st = $("status"); let code=null; inp.classList.remove("bad");
+  if(raw.length===12){
+    const cd = checkDigit(raw); code = raw+cd;
+    st.innerHTML = `<p class="msg ok">Cyfra kontrolna: <b>${cd}</b>. Pełny numer: <b>${code}</b></p>`;
+  } else if(raw.length===13){
+    const cd = checkDigit(raw.slice(0,12));
+    if(cd === +raw[12]){ code = raw; st.innerHTML = `<p class="msg ok">Cyfra kontrolna <b>${cd}</b> jest poprawna.</p>`; }
+    else { inp.classList.add("bad");
+      st.innerHTML = `<p class="msg err">Błędna cyfra kontrolna: jest <b>${raw[12]}</b>, powinna być <b>${cd}</b>.<br><button class="btn" type="button" id="fix">Popraw na ${raw.slice(0,12)+cd}</button></p>`;
+      $("fix").onclick = ()=>{ inp.value = raw.slice(0,12)+cd; update(); inp.focus(); };
+    }
+  } else {
+    st.innerHTML = raw.length ? `<p class="hint">Wpisano ${raw.length} z 13 cyfr.</p>` : "";
+  }
+  current = code;
+  const mag = +$("mag").value, X = X100*mag, dpi = +$("dpi").value;
+  $("dlSvg").disabled = $("dlPng").disabled = !code;
+  if(!code){
+    $("stage").innerHTML = `<p class="empty">Tu pojawi się kod.</p>`; $("info").innerHTML=""; $("fname").textContent=""; return;
+  }
+  $("stage").innerHTML = buildSVG(code, lmi, mag);
+  const mm = n => n.toFixed(2).replace(".",",");
+  $("info").innerHTML = `
+    <dt>Numer</dt><dd>${code}</dd>
+    <dt>Prefiks</dt><dd>${prefixInfo(code)}</dd>
+    <dt>Moduł X</dt><dd>${(X).toFixed(3).replace(".",",")} mm</dd>
+    <dt>Wymiar pliku</dt><dd>${mm(W*X+2*PAD_MM)} × ${mm(TOTAL_H*X+2*PAD_MM)} mm</dd>
+    <dt>Wysokość kresek</dt><dd>${mm(BAR_H*X)} mm</dd>`;
+  $("fname").textContent = `EAN-13_${code}`;
+}
+
+let DL = null; // capability "downloads" w opublikowanej stronie
+try{ if(window.claude && claude.use) claude.use("downloads").then(ns=>{DL=ns}).catch(()=>{}); }catch(e){}
+function note(t){ const h=$("fname"); h.textContent=t; clearTimeout(note.t); note.t=setTimeout(update,4000); }
+async function save(blob, name){
+  if(DL){
+    try{ await DL.save({filename:name, data:blob}); note("Zapisano: "+name); }
+    catch(e){ const c=e&&e.code;
+      note(c==="declined" ? "Pobieranie anulowane." : c==="rate_limited" ? "Chwilę poczekaj i spróbuj ponownie." : "Nie udało się zapisać pliku w tym widoku. Otwórz stronę w przeglądarce na komputerze."); }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+$("dlSvg").onclick = ()=>{ if(!current) return;
+  save(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n`+buildSVG(current, lmi, +$("mag").value)],{type:"image/svg+xml"}), `EAN-13_${current}.svg`); };
+$("dlPng").onclick = async ()=>{ if(!current) return;
+  const r = await buildPNG(current, lmi, +$("mag").value, +$("dpi").value);
+  save(r.blob, `EAN-13_${current}_${$("dpi").value}dpi.png`); };
+$("lmi").onclick = ()=>{
+  lmi = !lmi;
+  $("lmi").setAttribute("aria-checked", String(lmi));
+  $("lmi").querySelector(".st").textContent = lmi ? "ON" : "OFF";
+  update();
+};
+$("code").addEventListener("input", update);
+$("mag").addEventListener("change", update);
+$("dpi").addEventListener("change", update);
+update();
+</script>
+<script>
+(function(){var r=document.documentElement,bs=document.querySelectorAll('.thsw');
+function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(b){b.setAttribute('aria-checked',String(d))})}
+bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
+addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
+</script>
+<script id="mjw-events">
+/* Zdarzenia PostHog MJW: bez wartości wpisanych przez użytkownika, tylko nazwa narzędzia i rodzaj akcji */
+(function(){
+  var TOOL='ean',used=false;
+  function cap(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p)}catch(e){}}
+  function use(){if(used)return;used=true;cap('tool_used',{tool:TOOL})}
+  var SKIP='.mjwtop,header,footer,.thsw,.more,.seo,.aff';
+  var ACT='button,input,select,textarea,label,canvas,summary,[role=tab],[role=switch],[role=radio],[role=button],[draggable=true],.grip';
+  function inTool(t){return t&&t.closest&&!t.closest(SKIP)}
+  document.addEventListener('input',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('change',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('pointerdown',function(e){var t=e.target;if(e.isTrusted&&inTool(t)&&t.closest(ACT))use()},true);
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;
+    if(a.classList.contains('aff')){var h='';try{h=new URL(a.href).hostname.replace(/^www\./,'').split('.')[0]}catch(x){}cap('affiliate_click',{tool:TOOL,partner:h||'inny'});return}
+    if(a.hasAttribute('download')){var f=(a.getAttribute('download')||'').split('.').pop().toLowerCase();if(!/^[a-z0-9]{2,5}$/.test(f))f='plik';use();cap('result_exported',{tool:TOOL,format:f})}
+  },true);
+  try{var cb=navigator.clipboard;if(cb&&cb.writeText){var w=cb.writeText.bind(cb);cb.writeText=function(t){use();cap('result_exported',{tool:TOOL,format:'copy'});return w(t)}}}catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){var t='light';try{if(localStorage.getItem('mjwtools-motyw')==='dark')t='dark'}catch(e){}document.documentElement.setAttribute('data-theme',t)})()</script>
+<style id="mjw-theme">
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{--bg:#1F2221;--card:#2A2E2C;--line:#3D4340;--orTint:#3D311F;--mute:#ABB2AD}
+.thsw{position:relative;flex:none;display:block;width:30px;height:54px;padding:0;border:2px solid var(--or);border-radius:999px;background:var(--bg);cursor:pointer;transition:background .2s}
+.thsw:hover{background:var(--orTint)}
+.thsw:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.thsw .knob{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--or);transition:transform .25s ease}
+:root[data-theme=dark] .thsw .knob{transform:translateY(24px)}
+.thsw svg{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;z-index:1;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.thsw .sun{top:6px}.thsw .moon{bottom:6px}
+:root:not([data-theme=dark]) .thsw .sun,:root[data-theme=dark] .thsw .moon{stroke:var(--orInk)}
+.mjwtop .mjwback{margin-left:auto}
+#probe,.stage{color-scheme:light}
+.stage{color:var(--ink)}
+</style>
+<title>Generator kodów QR – za darmo, bez limitu, PNG i SVG | MJW Tools</title>
+<meta name="description" content="Wygeneruj kod QR do linku lub wizytówki vCard. Własne kolory, PNG do 2000 px i wektorowy SVG do druku. Za darmo, bez limitu, bez rejestracji i bez reklam.">
+<link rel="canonical" href="https://mjwtools.pl/qr/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="MJW Tools">
+<meta property="og:title" content="Generator kodów QR – za darmo, bez limitu, PNG i SVG | MJW Tools">
+<meta property="og:description" content="Wygeneruj kod QR do linku lub wizytówki vCard. Własne kolory, PNG do 2000 px i wektorowy SVG do druku. Za darmo, bez limitu, bez rejestracji i bez reklam.">
+<meta property="og:url" content="https://mjwtools.pl/qr/">
+<meta property="og:image" content="https://mjwtools.pl/og/qr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MJW Tools – QR Generator: wygeneruj kod QR do linku lub wizytówki">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mjwtools.pl/og/qr.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Generator kodów QR", "url": "https://mjwtools.pl/qr/", "description": "Wygeneruj kod QR do linku lub wizytówki vCard. Własne kolory, PNG do 2000 px i wektorowy SVG do druku. Za darmo, bez limitu, bez rejestracji i bez reklam.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": "pl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN"}, "publisher": {"@type": "Organization", "name": "MJW Tools", "url": "https://mjwtools.pl/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MJW Tools", "item": "https://mjwtools.pl/"}, {"@type": "ListItem", "position": 2, "name": "Generator kodów QR", "item": "https://mjwtools.pl/qr/"}]}</script>
+<style>
+/* Fonty: wgraj pliki do folderu fonts/ obok index.html (nazwy jak niżej). */
+@font-face{font-family:"Anton";src:url("../fonts/Anton-latin.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Anton";src:url("../fonts/Anton-latin-ext.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams.woff2") format("woff2"),url("../fonts/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Bold.woff2") format("woff2"),url("../fonts/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_Italic.woff2") format("woff2"),url("../fonts/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Caviar Dreams";src:url("../fonts/CaviarDreams_BoldItalic.woff2") format("woff2"),url("../fonts/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
+
+/* VOICE: rzeczowe narzędzie, spokojne i szybkie
+   IDEA: naklejka/etykieta drukowana z kodem QR; profil jak szuflada z naklejkami
+   PICTURE: duży podgląd kodu; w profilu siatka miniatur zapisanych kodów
+   COLOUR and TYPE: biel, czerń, pomarańcz #FCBA63 na wszystkim, co klikalne; Anton + Caviar Dreams
+   LAYOUT: pasek konta u góry, nagłówek, formularz + naklejka; profil: kody, potem konto */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#121413);--card:light-dark(#fff,#1c1f1e);--ink:light-dark(#111,#eef0ee);--mute:light-dark(#5d635f,#9aa29d);--line:light-dark(#dcddd8,#2e3331);--acc:light-dark(#007a5c,#3fd3a6);--accInk:light-dark(#fff,#062a1f);--warn:light-dark(#b42318,#ff8a7a);--or:#FCBA63;--orInk:#1a1206;--orTint:light-dark(#fff4e6,#2e2416);--disp:"Anton",Impact,"Arial Black",sans-serif;--txt:"Caviar Dreams","Century Gothic","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+h1{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2,h3{font-family:var(--txt);font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--or);font-weight:700;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--orTint)}
+.btn.pri,.btn.dark{background:var(--or);color:var(--orInk)}
+.btn.pri:hover,.btn.dark:hover{filter:brightness(.95)}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script id="mjw-env">
+/* Środowisko MJW: na mjwtools.pl nic nie robi. Na każdym innym adresie (beta, podgląd): noindex, bez PostHog, oznaczenia BETA */
+(function(){
+  var h=location.hostname,live=(h==='mjwtools.pl'||h==='www.mjwtools.pl');
+  window.MJW_LIVE=live;if(live)return;
+  var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);
+  var st=document.createElement('style');st.id='mjw-beta-css';
+  st.textContent='#mjw-wm{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background-repeat:repeat}'+
+    'html[data-theme=dark] #mjw-wm{filter:invert(1);opacity:.09}'+
+    '.mjw-betatag{display:inline-block;margin-left:8px;padding:3px 7px 2px;border-radius:999px;background:#FCBA63;color:#111;font:700 11px/1 var(--txt,system-ui),sans-serif;letter-spacing:.08em;vertical-align:middle;position:relative;top:-2px}'+
+    '@media print{#mjw-wm{display:none}}';
+  document.head.appendChild(st);
+  function tile(logo){
+    var c=document.createElement('canvas'),W=360,H=260,r=window.devicePixelRatio>1?2:1;c.width=W*r;c.height=H*r;
+    var x=c.getContext('2d');x.scale(r,r);x.translate(W/2,H/2);x.rotate(-18*Math.PI/180);
+    var lh=58,lw=logo?lh*logo.naturalWidth/logo.naturalHeight:0;
+    x.font='400 44px Anton,Impact,"Arial Black",sans-serif';x.textBaseline='middle';x.fillStyle='#111';
+    var tw=x.measureText('BETA').width,gap=14,total=lw+(logo?gap:0)+tw,sx=-total/2;
+    if(logo)x.drawImage(logo,sx,-lh/2,lw,lh);
+    x.fillText('BETA',sx+lw+(logo?gap:0),2);
+    return c.toDataURL('image/png');
+  }
+  function go(){
+    var n=document.querySelector('.brand .name');
+    if(n&&!n.querySelector('.mjw-betatag')){var t=document.createElement('span');t.className='mjw-betatag';t.textContent='BETA';n.appendChild(t)}
+    var wm=document.createElement('div');wm.id='mjw-wm';wm.setAttribute('aria-hidden','true');document.body.appendChild(wm);
+    var img=document.querySelector('img.logo,.mjwbrand img');
+    function paint(){try{wm.style.backgroundImage='url('+tile(img&&img.complete&&img.naturalWidth?img:null)+')';wm.style.backgroundSize='360px 260px'}catch(e){}}
+    var ready=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+    ready.then(function(){if(img&&!img.complete)img.addEventListener('load',paint,{once:true});paint()});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="sd od ld ad dd pd init Jd Qd qd zd Xd Gc Gd tv Dd ov lv av uv hv dv capture cu getExtension Zd zr Wd Vd calculateEventProperties gv mv register register_once register_for_session unregister unregister_for_session Nd bv getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync jd Hd wv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset Sv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty fv nv createPersonProfile setInternalOrTestUser pv bd md opt_in_capturing opt_out_capturing yd has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing ev debug Jc Ls getPageViewId captureTraceFeedback captureTraceMetric Od".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    if(window.MJW_LIVE)posthog.init('phc_psk4DefmY4iVRrQpZovBX69BL8VJ6osLHDN2srqzZ72t', {
+        api_host: 'https://eu.i.posthog.com',
+        defaults: '2026-08-30',
+        person_profiles: 'identified_only',
+        cookieless_mode: 'always',
+        disable_session_recording: true,
+    })
+</script>
+</head>
+<body>
+<style id="mjw-panels">
+/* Układ paneli: lewy (opcje) nieco węższy; wysokość wiersza wyznacza prawy panel (wynik), a lewy przewija się w tej wysokości */
+@media(min-width:761px){
+body .grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:stretch}
+body .grid>.panel{contain:size;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+body .grid>.out{position:static;align-self:start}
+
+}
+</style>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}
+.brand img{height:34px;width:auto;display:block}
+:root[data-theme=dark] .brand img{filter:invert(1)}
+</style>
+<style>
+.mjwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.mjwbrand{display:flex;align-items:center;gap:12px;min-width:0}
+.mjwbrand img{height:34px;width:auto;display:block;flex:none}
+:root[data-theme=dark] .mjwbrand img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mjwbrand img{filter:invert(1)}}
+.mjwbrand span{font:400 24px/1 var(--disp);letter-spacing:.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjwback{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:2px solid var(--or);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px var(--txt);transition:background .15s}
+.mjwback:hover{background:var(--orTint)}
+.mjwback svg{width:20px;height:20px;transition:transform .15s}
+.mjwback:hover svg{transform:translateX(-3px)}
+@media(max-width:520px){.mjwback{padding:0}.mjwback span{display:none}.mjwbrand span{font-size:20px}}
+</style>
+<header class="mjwtop">
+  <div class="mjwbrand"><img alt="MW" src="data:image/png;base64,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"><span>Generator QR</span></div>
+  <a class="mjwback" href="../" aria-label="Wróć do strony głównej mjwtools" title="Wróć do strony głównej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
+  <button type="button" class="thsw" role="switch" aria-checked="false" aria-label="Tryb ciemny" title="Tryb jasny / ciemny"><span class="knob"></span><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+
+<!-- ================= WIDOK: GENERATOR ================= -->
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.wrap>header{text-align:center;margin-bottom:clamp(20px,3vw,32px)}
+.wrap>header h1{font-size:clamp(38px,6vw,60px);letter-spacing:.02em}
+.wrap>header .sub{margin:10px 0 0;color:var(--mute);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:stretch}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px;background:var(--bg);padding:5px;border-radius:12px}
+.tabs button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;cursor:pointer;font-weight:700}
+.tabs button:hover{border-color:var(--or)}
+.tabs button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=url],input[type=email],input[type=tel]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
+.panel h2{font-size:20px;margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hint.warn{color:var(--warn);font-weight:700}
+</style>
+<main id="vGen">
+<div class="wrap">
+<header>
+  <h1>Generuj kod QR</h1>
+  <p class="sub">Za darmo, bez limitów, bez reklam.</p>
+</header>
+<div class="grid">
+<section class="panel" aria-label="Ustawienia kodu">
+  <div class="tabs" id="tabs" role="group" aria-label="Rodzaj kodu"></div>
+  <form id="form" autocomplete="off"></form>
+  <h2>Kolory</h2>
+  <p class="hint">Gotowe kolory, koło barw albo własna wartość HEX.</p>
+<style>
+.cp{margin-top:14px}
+.cp h3{font-size:15px;margin-bottom:8px}
+.cpRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);cursor:pointer;padding:0}
+.sw:hover{outline:2px solid var(--or);outline-offset:2px}
+.sw[aria-pressed=true]{outline:3px solid var(--or);outline-offset:2px}
+.wheelBtn{height:36px;padding:0 12px 0 6px;border-radius:9px;border:2px solid var(--or);background:transparent;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.wheelBtn:hover,.wheelBtn[aria-expanded=true]{background:var(--orTint)}
+.wheelBtn i{width:24px;height:24px;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+.hex{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);height:36px;padding-left:10px;width:130px}
+.hex span{color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.hex input{border:0;background:transparent;width:100%;height:100%;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase;padding:0 8px 0 2px;outline:0}
+.hex:focus-within{outline:3px solid var(--or);outline-offset:2px}
+.hex.bad{border-color:var(--warn)}
+.cur{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);flex:none}
+.wheelPop{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.wheelWrap{position:relative;width:200px;height:200px;flex:none;touch-action:none;cursor:crosshair}
+.wheelWrap canvas{width:200px;height:200px;border-radius:50%;display:block}
+.mk{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000,0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+.vbox{flex:1 1 140px}
+.vbox input{width:100%;height:44px;accent-color:var(--or)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);padding:5px;border-radius:12px}
+.seg button{min-height:44px;border-radius:9px;border:2px solid transparent;background:transparent;cursor:pointer;font-weight:700;white-space:nowrap}
+.seg button:hover{border-color:var(--or)}
+.seg button[aria-pressed=true]{background:var(--or);color:var(--orInk)}
+</style>
+  <div id="colors"></div>
+  <h2>Pobieranie</h2>
+  <label id="pngLab">Rozmiar PNG</label>
+  <div class="seg" id="sizes" role="group" aria-labelledby="pngLab"></div>
+  <p class="hint">SVG jest wektorowy, zapisany w rozmiarze 1000×1000 px. Można go powiększać bez utraty jakości.</p>
+</section>
+
+<style>
+.out{display:flex;flex-direction:column}
+.sticker{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.qrbox{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
+.qrbox img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.empty{color:#666;padding:20px;text-align:center}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:12px 2px 0}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btns button{min-height:50px;border-radius:10px;border:2px solid var(--or);background:transparent;cursor:pointer;font-weight:700;line-height:1.2}
+.btns button:hover:not(:disabled){background:var(--orTint)}
+.btns button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.btns button.pri,.btns button.pri:hover:not(:disabled){background:var(--or);color:var(--orInk)}
+.btns button:disabled{opacity:.45;cursor:not-allowed}
+#msg{min-height:20px;font-size:13px;color:var(--mute);margin:10px 2px 0}
+</style>
+<section class="out" aria-label="Podgląd">
+  <div class="sticker">
+    <div class="qrbox" id="qrbox"><div class="empty">Wpisz treść, a kod pojawi się tutaj.</div></div>
+    <div class="meta"><span id="info">—</span><span id="len"></span></div>
+    <div class="btns">
+      <button class="pri" id="dlPng" disabled>Pobierz PNG<small id="pngInfo">1000×1000 px</small></button>
+      <button id="dlSvg" disabled>Pobierz SVG<small>wektor 1000×1000 px</small></button>
+    </div>
+    <p id="msg" role="status">Kod możesz też zapisać, klikając go prawym przyciskiem (na telefonie: przytrzymaj).</p>
+  </div>
+</section>
+</div>
+</div>
+</main>
+<style>
+.seo{max-width:760px;margin:0 auto;padding:clamp(32px,5vw,56px) max(4vw,16px);font:16px/1.65 var(--txt);color:var(--ink);text-align:left}
+.seo h2{font:400 clamp(28px,3.6vw,36px)/1.1 var(--disp);letter-spacing:.02em;margin:0 0 14px;padding:0;border:0}
+.seo h3{font:700 19px/1.3 var(--txt);margin:30px 0 10px;padding:0;border:0}
+.seo p{margin:0 0 12px}
+.seo ul,.seo ol{margin:0 0 12px;padding-left:22px}
+.seo li{margin:0 0 6px}
+.seo .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0 16px}
+.seo .ex p:last-child{margin:0}
+.seo code{font:15px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.seo details{border-top:1px solid var(--line);padding:14px 0}
+.seo details:last-of-type{border-bottom:1px solid var(--line)}
+.seo summary{font-weight:700;cursor:pointer;list-style-position:outside}
+.seo details p{margin:10px 0 0;color:var(--mute)}
+.seo .rel{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.seo .rel a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--or);border-radius:999px;color:var(--ink);text-decoration:none;font:700 14px var(--txt)}
+.seo .rel a:hover{background:var(--orTint)}
+</style>
+<style>
+footer.wrap{padding-block:28px 40px}
+.more>summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:2px solid var(--or);border-radius:999px;font:700 13px var(--txt);letter-spacing:.04em;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:hover,.more[open]>summary{background:var(--orTint)}
+.more .seo{max-width:760px;margin:0;padding:20px 0 0}
+</style>
+<footer class="wrap"><details class="more">
+  <summary>INFO</summary>
+<section class="seo" aria-label="Opis narzędzia">
+<h2>Jak zrobić kod QR</h2>
+<ol>
+<li>Wybierz, co ma zawierać kod: <b>link</b> do strony albo <b>wizytówkę</b> (imię, nazwisko, telefon, e-mail, firma, strona www).</li>
+<li>Wpisz dane. Kod pojawia się na bieżąco w podglądzie.</li>
+<li>Ustaw kolor kodu i tła: z gotowych kolorów, z koła barw albo wpisując wartość HEX.</li>
+<li>Pobierz plik <b>PNG</b> (500, 1000 lub 2000 px) albo <b>SVG</b>.</li>
+</ol>
+<h3>PNG czy SVG?</h3>
+<p>PNG wystarczy do internetu, prezentacji i dokumentów. Do druku, na ulotki, plakaty, opakowania czy banery, wybierz SVG. To plik wektorowy, więc możesz go powiększyć do dowolnego rozmiaru bez utraty ostrości.</p>
+<h3>Kod QR z wizytówką</h3>
+<p>Kod z wizytówką (vCard) po zeskanowaniu telefonem proponuje od razu dodanie kontaktu. Nie trzeba niczego przepisywać. Świetnie sprawdza się na wizytówkach, stoiskach targowych i w stopce oferty.</p>
+<h3>Najczęstsze pytania</h3>
+<details><summary>Czy kod QR jest darmowy i czy kiedyś przestanie działać?</summary><p>Tak, jest darmowy. Kod zawiera bezpośrednio Twój link lub dane, bez żadnego pośrednika. Działa tak długo, jak długo działa strona, do której prowadzi.</p></details>
+<details><summary>Czy jest limit liczby kodów?</summary><p>Nie. Możesz wygenerować i pobrać dowolną liczbę kodów.</p></details>
+<details><summary>Jakie kolory wybrać, żeby kod dało się zeskanować?</summary><p>Kod powinien być ciemny na jasnym tle i mieć mocny kontrast. Jasny kod na ciemnym tle lub zbyt podobne kolory mogą nie zadziałać w części aparatów. Zawsze zeskanuj kod telefonem przed drukiem.</p></details>
+<details><summary>Jaki rozmiar kodu QR wybrać do druku?</summary><p>Do druku pobierz SVG. Kod na wizytówce lub ulotce warto drukować w rozmiarze co najmniej 2 × 2 cm, a na plakacie oglądanym z daleka odpowiednio większy.</p></details>
+<details><summary>Czy moje dane są gdzieś zapisywane?</summary><p>Nie. Kod powstaje w Twojej przeglądarce. Ostatnio wpisane dane zostają tylko w pamięci Twojej przeglądarki.</p></details>
+<h3>Inne darmowe narzędzia</h3>
+<ul class="rel"><li><a href="../marza/">Kalkulator marży</a></li><li><a href="../waluty/">Przelicznik walut NBP</a></li><li><a href="../ean/">Generator EAN-13</a></li><li><a href="../paleta/">Kalkulator paletowania</a></li><li><a href="../wiz_basic/">Wizualizacja opakowania 3D</a></li><li><a href="../wiz_pro/">Wizualizacje PRO (mockup 3D)</a></li></ul>
+</section>
+</details></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const T={
+  url:{n:'Link',f:[['url','Adres strony','url','Twój link']]},
+  vcard:{n:'Wizytówka',f:[['fn','Imię','text','Jan'],['ln','Nazwisko','text','Kowalski'],['org','Firma (opcjonalnie)','text',''],['title','Stanowisko (opcjonalnie)','text',''],['tel','Telefon','tel','+48 600 000 000'],['email','E-mail (opcjonalnie)','email','jan@example.com'],['web','Strona www (opcjonalnie)','url','']]}
+};
+const SIZES=[500,1000,2000];
+const BASIC=[['#000000','Czarny'],['#FFFFFF','Biały'],['#B83A32','Czerwony'],['#2F7A4F','Zielony'],['#2C5A9E','Niebieski']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st={type:'url',vals:{url:{url:''}},fg:'#000000',bg:'#FFFFFF',size:1000};
+const sv=store.get('qrgen2');if(sv){Object.assign(st,sv);if(!T[st.type])st.type='url';if(!SIZES.includes(st.size))st.size=1000;
+  if(st.vals&&st.vals.url&&st.vals.url.url==='https://google.com')st.vals.url.url=''}
+let qrData=null,lastSvg='';
+
+/* ---------- kolory ---------- */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5)*255,f(3)*255,f(1)*255]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+const lum=h=>{const c=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const pickers={};
+function makePicker(key,title){
+  const box=document.createElement('div');box.className='cp';
+  box.innerHTML=`<h3>${title}</h3><div class="cpRow">
+    <span class="cur" data-r="cur" aria-hidden="true"></span>
+    ${BASIC.map(([c,n])=>`<button type="button" class="sw" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}
+    <button type="button" class="wheelBtn" data-r="wb" aria-expanded="false"><i></i>Koło barw</button>
+    <label class="hex" style="margin:0" aria-label="${title}: własny kolor HEX"><span>#</span><input data-r="hex" maxlength="7" spellcheck="false"></label>
+  </div>
+  <div class="wheelPop" data-r="pop" hidden>
+    <div class="wheelWrap" data-r="ww"><canvas width="400" height="400" data-r="cv"></canvas><span class="mk" data-r="mk"></span></div>
+    <div class="vbox"><label style="margin-top:0">Jasność</label><input type="range" min="0" max="100" data-r="val" aria-label="Jasność"></div>
+  </div>`;
+  $('colors').appendChild(box);
+  const r=n=>box.querySelector(`[data-r="${n}"]`);
+  const P={hsv:rgb2hsv(...hex2rgb(st[key])),drawn:false};
+  const cv=r('cv'),ctx=cv.getContext('2d'),ww=r('ww'),mk=r('mk'),val=r('val'),hex=r('hex'),pop=r('pop'),wb=r('wb');
+  function drawWheel(){const W=400,R=W/2,img=ctx.createImageData(W,W);
+    for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=x-R,dy=y-R,d=Math.hypot(dx,dy),i=(y*W+x)*4;
+      if(d>R)continue;let h=Math.atan2(dy,dx)*180/Math.PI;if(h<0)h+=360;
+      const c=hsv2rgb(h,Math.min(d/R,1),1);img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255}
+    ctx.putImageData(img,0,0)}
+  P.sync=fromWheel=>{const c=st[key];r('cur').style.background=c;
+    if(document.activeElement!==hex)hex.value=c.slice(1);hex.parentElement.classList.remove('bad');
+    box.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+    if(!fromWheel)P.hsv=rgb2hsv(...hex2rgb(c));
+    val.value=Math.round(P.hsv[2]*100);
+    const a=P.hsv[0]*Math.PI/180,d=P.hsv[1]*100;mk.style.left=(100+Math.cos(a)*d)+'px';mk.style.top=(100+Math.sin(a)*d)+'px';mk.style.background=c;
+    if(!pop.hidden&&!P.drawn){drawWheel();P.drawn=true}};
+  const set=(c,fromWheel)=>{st[key]=c.toUpperCase();P.sync(fromWheel);build()};
+  box.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>set(b.dataset.c)));
+  wb.addEventListener('click',()=>{pop.hidden=!pop.hidden;wb.setAttribute('aria-expanded',!pop.hidden);P.sync()});
+  hex.addEventListener('input',()=>{let v=hex.value.trim().replace(/^#/,'');
+    if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(x=>x+x).join('');
+    if(/^[0-9a-f]{6}$/i.test(v))set('#'+v);else hex.parentElement.classList.add('bad')});
+  hex.addEventListener('blur',()=>{hex.value=st[key].slice(1);hex.parentElement.classList.remove('bad')});
+  function pick(e){const b=ww.getBoundingClientRect(),dx=e.clientX-b.left-100,dy=e.clientY-b.top-100;
+    let h=Math.atan2(dy,dx)*180/Math.PI;if(h<0)h+=360;P.hsv=[h,Math.min(Math.hypot(dx,dy)/100,1),P.hsv[2]||1];
+    set(rgb2hex(...hsv2rgb(...P.hsv)),true)}
+  ww.addEventListener('pointerdown',e=>{ww.setPointerCapture(e.pointerId);pick(e)});
+  ww.addEventListener('pointermove',e=>{if(ww.hasPointerCapture(e.pointerId))pick(e)});
+  val.addEventListener('input',()=>{P.hsv[2]=val.value/100;set(rgb2hex(...hsv2rgb(...P.hsv)),true)});
+  pickers[key]=P;P.sync();
+}
+
+/* ---------- treść kodu ---------- */
+function tabs(){$('tabs').innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===st.type}">${t.n}</button>`).join('')}
+function form(){
+  const v=st.vals[st.type]||{};
+  let h=T[st.type].f.map(([id,lab,kind,ph])=>{const fid='f_'+st.type+'_'+id;
+    return `<div><label for="${fid}">${lab}</label><input type="${kind}" id="${fid}" data-k="${id}" placeholder="${esc(ph)}" value="${esc(v[id]??'')}"></div>`});
+  if(st.type==='vcard')h=[`<div class="row">${h.slice(0,4).join('')}</div>`,`<div class="row">${h.slice(4,6).join('')}</div>`,...h.slice(6),'<p class="hint">Po zeskanowaniu telefon zaproponuje dodanie kontaktu.</p>'];
+  $('form').innerHTML=h.join('');
+}
+function sizes(){$('sizes').innerHTML=SIZES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===st.size}">${s}×${s}</button>`).join('');$('pngInfo').textContent=`${st.size}×${st.size} px`}
+const vesc=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');
+function payloadOf(type,v){
+  v=v||{};
+  if(type==='url'){let u=(v.url||'').trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;return u}
+  if(!v.fn&&!v.ln&&!v.org)return '';
+  const L=['BEGIN:VCARD','VERSION:3.0',`N:${vesc(v.ln)};${vesc(v.fn)};;;`,`FN:${vesc([v.fn,v.ln].filter(Boolean).join(' ')||v.org)}`];
+  if(v.org)L.push('ORG:'+vesc(v.org));if(v.title)L.push('TITLE:'+vesc(v.title));
+  if(v.tel)L.push('TEL;TYPE=CELL:'+v.tel.trim());if(v.email)L.push('EMAIL:'+v.email.trim());
+  if(v.web)L.push('URL:'+v.web.trim());
+  L.push('END:VCARD');return L.join('\r\n');
+}
+function defaultName(type,v){v=v||{};if(type==='url'){try{return new URL(payloadOf(type,v)).hostname.replace(/^www\./,'')}catch(e){return 'Link'}}
+  return 'Wizytówka '+([v.fn,v.ln].filter(Boolean).join(' ')||v.org||'')}
+
+/* ---------- rysowanie kodu ---------- */
+function makeQR(data){
+  if(!data||typeof qrcode==='undefined')return null;
+  try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const qr=qrcode(0,'M');qr.addData(data,'Byte');qr.make();return{qr,n:qr.getModuleCount()}}catch(e){return null}
+}
+function drawCanvas(q,fg,bg,S){const {qr,n}=q,m=4,N=n+2*m,cv=document.createElement('canvas');cv.width=cv.height=S;
+  const x=cv.getContext('2d'),k=S/N;x.fillStyle=bg;x.fillRect(0,0,S,S);x.fillStyle=fg;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c)){const x0=Math.round((c+m)*k),y0=Math.round((r+m)*k);x.fillRect(x0,y0,Math.round((c+m+1)*k)-x0,Math.round((r+m+1)*k)-y0)}
+  return cv}
+function svgOf(q,fg,bg){const {qr,n}=q,N=n+8;let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`}
+
+const DEF_MSG='Kod możesz też zapisać, klikając go prawym przyciskiem (na telefonie: przytrzymaj).';
+function build(){
+  const data=payloadOf(st.type,st.vals[st.type]),box=$('qrbox'),btn=['dlPng','dlSvg'];
+  store.set('qrgen2',st);
+  const w=$('msg');
+  if(contrast(st.fg,st.bg)<3){w.className='hint warn';w.textContent='Za mały kontrast między kodem a tłem. Skanery mogą go nie odczytać.'}
+  else if(lum(st.fg)>lum(st.bg)){w.className='hint warn';w.textContent='Jasny kod na ciemnym tle: część skanerów go nie odczyta.'}
+  else if(w.classList.contains('warn')){w.className='';w.textContent=DEF_MSG}
+  qrData=null;lastSvg='';
+  if(!data){box.innerHTML='<div class="empty">Wpisz treść, a kod pojawi się tutaj.</div>';$('info').textContent='—';$('len').textContent='';btn.forEach(b=>$(b).disabled=true);return}
+  if(typeof qrcode==='undefined'){box.innerHTML='<div class="empty">Nie udało się wczytać biblioteki QR. Sprawdź połączenie z internetem.</div>';return}
+  const q=makeQR(data);
+  if(!q){box.innerHTML='<div class="empty">Za dużo treści na jeden kod. Skróć tekst.</div>';btn.forEach(b=>$(b).disabled=true);$('info').textContent='Przekroczono pojemność';return}
+  qrData=q;lastSvg=svgOf(q,st.fg,st.bg);
+  box.style.background=st.bg;box.innerHTML=`<img alt="Podgląd kodu QR" src="${drawCanvas(q,st.fg,st.bg,600).toDataURL('image/png')}">`;
+  $('info').textContent=`${q.n}×${q.n} modułów`;
+  $('len').textContent=`${new TextEncoder().encode(data).length} bajtów`;
+  btn.forEach(b=>$(b).disabled=false);
+}
+/* ---------- pobieranie ---------- */
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const slug=s=>(s||'kod').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,50)||'kod';
+function dlPng(q,fg,bg,S,base){drawCanvas(q,fg,bg,S).toBlob(b=>b&&download(b,`${base}-${S}px.png`),'image/png')}
+function dlSvg(q,fg,bg,base){download(new Blob([svgOf(q,fg,bg)],{type:'image/svg+xml'}),base+'-1000px.svg')}
+const genBase=()=>'kod-qr-'+slug(defaultName(st.type,st.vals[st.type]));
+
+/* ---------- start ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.t;tabs();form();build()});
+$('form').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;(st.vals[st.type]=st.vals[st.type]||{})[k]=e.target.value;build()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.size=+b.dataset.s;sizes();store.set('qrgen2',st)});
+$('dlPng').addEventListener('click',()=>qrData&&dlPng(qrData,st.fg,st.bg,st.size,genBase()));
+$('dlSvg').addEventListener('click',()=>qrData&&dlSvg(qrData,st.fg,st.bg,genBase()));
+makePicker('fg','Kolor kodu');makePicker('bg','Kolor tła');
+tabs();form();sizes();build();
+}
+</script>
+<script>
+(function(){var r=document.documentElement,bs=document.querySelectorAll('.thsw');
+function sync(){var d=r.getAttribute('data-theme')==='dark';bs.forEach(function(b){b.setAttribute('aria-checked',String(d))})}
+bs.forEach(function(b){b.addEventListener('click',function(){var d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');try{localStorage.setItem('mjwtools-motyw',d?'dark':'light')}catch(e){}sync()})});
+addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribute('data-theme',e.newValue==='dark'?'dark':'light');sync()}});sync()})();
+</script>
+<script id="mjw-events">
+/* Zdarzenia PostHog MJW: bez wartości wpisanych przez użytkownika, tylko nazwa narzędzia i rodzaj akcji */
+(function(){
+  var TOOL='qr',used=false;
+  function cap(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p)}catch(e){}}
+  function use(){if(used)return;used=true;cap('tool_used',{tool:TOOL})}
+  var SKIP='.mjwtop,header,footer,.thsw,.more,.seo,.aff';
+  var ACT='button,input,select,textarea,label,canvas,summary,[role=tab],[role=switch],[role=radio],[role=button],[draggable=true],.grip';
+  function inTool(t){return t&&t.closest&&!t.closest(SKIP)}
+  document.addEventListener('input',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('change',function(e){if(e.isTrusted&&inTool(e.target))use()},true);
+  document.addEventListener('pointerdown',function(e){var t=e.target;if(e.isTrusted&&inTool(t)&&t.closest(ACT))use()},true);
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;
+    if(a.classList.contains('aff')){var h='';try{h=new URL(a.href).hostname.replace(/^www\./,'').split('.')[0]}catch(x){}cap('affiliate_click',{tool:TOOL,partner:h||'inny'});return}
+    if(a.hasAttribute('download')){var f=(a.getAttribute('download')||'').split('.').pop().toLowerCase();if(!/^[a-z0-9]{2,5}$/.test(f))f='plik';use();cap('result_exported',{tool:TOOL,format:f})}
+  },true);
+  try{var cb=navigator.clipboard;if(cb&&cb.writeText){var w=cb.writeText.bind(cb);cb.writeText=function(t){use();cap('result_exported',{tool:TOOL,format:'copy'});return w(t)}}}catch(e){}
+})();
+</script>
+</body>
+</html>
