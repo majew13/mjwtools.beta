@@ -705,5 +705,16 @@ addEventListener('storage',function(e){if(e.key==='mjwtools-motyw'){r.setAttribu
   paint(); K.onChange(paint);
 })();
 </script>
+<script id="mjw-fav-edit">
+/* Tryb edycji paska ulubionych na stronie głównej (beta): przestawianie, usuwanie „−”, „Wyzeruj”, „Zakończ porządkowanie” */
+(function () {
+  if (!window.MJWUI) return;
+  var bar = document.getElementById('favbar'), list = document.getElementById('favlist'); if (!bar || !list) return;
+  MJWUI.favEdit(bar, { list: list, save: function (ids) {
+    try { localStorage.setItem('mjwtools-ulubione', JSON.stringify(ids)); } catch (e) {}
+    window.dispatchEvent(new StorageEvent('storage', { key: 'mjwtools-ulubione' }));   /* strona główna odświeża pasek i serduszka */
+  } });
+})();
+</script>
 </body>
 </html>

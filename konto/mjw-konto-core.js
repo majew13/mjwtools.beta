@@ -603,6 +603,7 @@
 
   /* ---------- ULUBIONE (wspólne z paskiem na stronie głównej) ---------- */
   function favGet() { try { var v = JSON.parse(localStorage.getItem(FAV)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function favSet(ids) { var clean = []; (ids || []).forEach(function (x) { if (typeof x === 'string' && clean.indexOf(x) < 0) clean.push(x); }); try { localStorage.setItem(FAV, JSON.stringify(clean)); } catch (e) {} emit(); return clean; }
   function favToggle(id) { var a = favGet(), i = a.indexOf(id); if (i < 0) a.push(id); else a.splice(i, 1); try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} emit(); }
 
   /* ---------- ADMINISTRACJA PLATFORMĄ ---------- */
@@ -769,7 +770,7 @@
     userMonthlyCost: userMonthlyCost, orgCost: orgCost, subscriptionCost: subscriptionCost, org: findOrg,
     myResults: myResults, myResult: myResult, saveResult: saveResult, updateResult: updateResult, duplicateResult: duplicateResult, deleteResult: deleteResult,
     setPending: setPending, getPending: getPending, consumePending: consumePending, requestOpen: requestOpen, OPEN_KEY: OPEN,
-    toggleFavTool: favToggle, FAV_KEY: FAV, toggleFollow: toggleFollow, favTools: favGet, follows: function () { var u = currentUser(); return u ? (S.follows[u.id] || []) : []; },
+    toggleFavTool: favToggle, setFavTools: favSet, FAV_KEY: FAV, toggleFollow: toggleFollow, favTools: favGet, follows: function () { var u = currentUser(); return u ? (S.follows[u.id] || []) : []; },
     myNotifications: myNotifications, effectivePlan: effectivePlan, resolveShortCode: resolveShortCode, purchase: purchase, planPrice: planPrice, setNextCycle: setNextCycle, cancelPlan: cancelPlan, undoCancel: undoCancel, myInvoices: myInvoices, myTransactions: myTransactions, invoiceHtml: invoiceHtml, updateProfileFull: updateProfileFull, changeEmail: changeEmail, changePassword: changePassword, setAvatar: setAvatar, trackUse: trackUse, myUsedTools: myUsedTools, markRead: markRead, updates: function () { return S.updates.slice().sort(function (a, b) { return b.at - a.at; }); },
     myLicenses: function () { var u = currentUser(); return u ? S.licenses.filter(function (l) { return l.userId === u.id; }).map(clone) : []; },
     myTrials: function () { var u = currentUser(); return u ? S.trials.filter(function (t) { return t.userId === u.id; }).map(clone) : []; },

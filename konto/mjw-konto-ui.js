@@ -116,7 +116,8 @@
     var ids = K.favTools().filter(function (id) { var t = K.tool(id); return t && t.url && K.isPublished(t); });
     bar.hidden = !ids.length;
     bar.innerHTML = '<span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg><span>Ulubione</span></span><div class="favlist">' +
-      ids.map(function (id) { var t = K.tool(id); return '<a class="favit" href="' + (opts.prefix || '..') + '/' + id + '/"' + (opts.current === id ? ' aria-current="page"' : '') + '><span class="mi" aria-hidden="true">' + (icons[id] || '') + '</span><span class="nm">' + esc(t.name) + '</span></a>'; }).join('') + '</div>';
+      ids.map(function (id) { var t = K.tool(id); return '<a class="favit" data-fid="' + id + '" href="' + (opts.prefix || '..') + '/' + id + '/"' + (opts.current === id ? ' aria-current="page"' : '') + '><span class="mi" aria-hidden="true">' + (icons[id] || '') + '</span><span class="nm">' + esc(t.name) + '</span></a>'; }).join('') + '</div>';
+    favEdit(bar, { list: bar.querySelector('.favlist'), save: function (ids) { K.setFavTools(ids); } });
   }
 
   /* ---------- profil w headerze: awatar z przypiętą ikonką statusu konta + login ---------- */
@@ -164,6 +165,116 @@
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); btn.focus(); } });
     box.querySelector('[data-logout]').onclick = function () { set(false); K.logout(); if (opts.onLogout) opts.onLogout(); };
   }
+
+  /* ---------- tryb edycji paska ulubionych (wspólny dla strony głównej, konta i narzędzi) ----------
+     bar: element paska; opts.list: kontener z .favit; opts.save(ids): zapis nowej listy (kolejność = kolejność w pasku) */
+  var FE_CSS = '.fe-ctl{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;padding-left:8px}' +
+    '.fe-edit{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;font:700 14px var(--txt,system-ui);color:var(--mute,#5D635F);white-space:nowrap}' +
+    '.fe-edit:hover{color:var(--ink)}.fe-edit:focus-visible,.fe-btn:focus-visible,.fe-x:focus-visible{outline:3px solid var(--or);outline-offset:2px}.fe-edit svg,.fe-btn svg{width:16px;height:16px;flex:none}' +
+    '.fe-btn{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--or);background:var(--card);color:var(--ink);font:700 14px var(--txt,system-ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}' +
+    '.fe-btn:hover{background:var(--orTint)}.fe-btn.pri{background:var(--or);color:var(--orInk,#1A1206)}.fe-btn.warn{border-color:#991B1B;color:#991B1B}.fe-btn.warn.sure{background:#991B1B;color:#fff}' +
+    ':root[data-theme=dark] .fe-btn.warn{color:#F27A7A;border-color:#F27A7A}:root[data-theme=dark] .fe-btn.warn.sure{background:#B42318;color:#fff;border-color:#B42318}' +
+    '.fe-on .favlist{padding-top:12px !important;margin-top:-10px !important;padding-right:12px !important}' +
+    '.fe-on .favit{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-style:dashed !important}' +
+    '.fe-on .favit:active{cursor:grabbing}.fe-on .favit.fe-drag{opacity:.45;transform:scale(.96)}' +
+    '.fe-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.25);z-index:2}' +
+    '.fe-x:hover{background:#991B1B;color:#fff}' +
+    '.fe-hint{font-size:12.5px;color:var(--mute);white-space:nowrap}' +
+    '@media(max-width:600px){.favbar:has(.favtog):not(.open) .fe-ctl{display:none}.fe-ctl{justify-content:flex-end}}' +
+    '@media(max-width:700px){.fe-hint{display:none}.fe-ctl{gap:6px}.fe-btn{padding:0 10px;font-size:13px}.fe-edit span{display:none}}' +
+    '@media (prefers-reduced-motion:reduce){.fe-on .favit.fe-drag{transform:none}}';
+  function favEdit(bar, opts) {
+    if (!bar || !opts || !opts.list) return;
+    if (!document.getElementById('mjfe-css')) { var st = document.createElement('style'); st.id = 'mjfe-css'; st.textContent = FE_CSS; document.head.appendChild(st); }
+    var list = opts.list;
+    function idOf(a) { if (a.dataset.fid) return a.dataset.fid; var h = (a.getAttribute('href') || '').replace(/[?#].*$/, '').replace(/\/+$/, ''); return h.split('/').pop(); }
+    function items() { return [].slice.call(list.querySelectorAll('.favit')); }
+    function currentIds() { return items().map(idOf).filter(Boolean); }
+    function nameOf(a) { var n = a.querySelector('.nm'); return n ? n.textContent : idOf(a); }
+    var ctl = bar.querySelector(':scope > .fe-ctl');
+    if (!ctl) { ctl = document.createElement('div'); ctl.className = 'fe-ctl'; bar.appendChild(ctl); }
+    var sureTimer = null;
+    function paintCtl() {
+      var on = !!bar._feOn;
+      bar.classList.toggle('fe-on', on);
+      ctl.innerHTML = on
+        ? '<span class="fe-hint">Przeciągnij, aby zmienić kolejność</span><button type="button" class="fe-btn warn" data-fe="reset">' + icon('out').replace('class="ic ', 'class="ic fe-i ') + '<span>Wyzeruj</span></button><button type="button" class="fe-btn pri" data-fe="done">' + icon('check') + '<span>Zakończ porządkowanie</span></button>'
+        : '<button type="button" class="fe-edit" data-fe="edit" title="Porządkuj ulubione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Tryb edycji</span></button>';
+    }
+    function decorate() {
+      var on = !!bar._feOn;
+      items().forEach(function (a) {
+        var x = a.querySelector(':scope > .fe-x');
+        if (on) {
+          a.setAttribute('draggable', 'false'); a.dataset.fid = idOf(a);
+          a.setAttribute('aria-roledescription', 'element do przestawienia'); a.title = 'Przeciągnij albo użyj strzałek ← →; Delete usuwa';
+          if (!x) { x = document.createElement('span'); x.className = 'fe-x'; x.setAttribute('role', 'button'); x.tabIndex = 0; x.textContent = '−'; x.setAttribute('aria-label', 'Usuń ' + nameOf(a) + ' z ulubionych'); a.appendChild(x); }
+        } else { if (x) x.remove(); a.removeAttribute('aria-roledescription'); a.removeAttribute('title'); }
+      });
+    }
+    function save(ids) { opts.save(ids); if (!ids.length) { bar._feOn = false; } paintCtl(); decorate(); }
+    function remove(a) { var id = idOf(a), ids = currentIds().filter(function (x) { return x !== id; }); a.remove(); save(ids); var f = list.querySelector('.favit'); if (f) f.focus(); }
+    if (!ctl._feBound) {
+      ctl._feBound = true;
+      ctl.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fe]'); if (!b) return;
+        var act = b.dataset.fe;
+        if (act === 'edit') { bar._feOn = true; bar.classList.add('open'); paintCtl(); decorate(); var f = list.querySelector('.favit'); if (f) f.focus(); }
+        if (act === 'done') { bar._feOn = false; paintCtl(); decorate(); }
+        if (act === 'reset') {
+          if (!b.classList.contains('sure')) { b.classList.add('sure'); b.querySelector('span').textContent = 'Na pewno? Kliknij ponownie'; clearTimeout(sureTimer); sureTimer = setTimeout(function () { if (b.isConnected) { b.classList.remove('sure'); b.querySelector('span').textContent = 'Wyzeruj'; } }, 4000); return; }
+          clearTimeout(sureTimer); bar._feOn = false; save([]);
+        }
+      });
+    }
+    if (!list._feBound) {
+      list._feBound = true;
+      list.addEventListener('click', function (e) {
+        if (!bar._feOn) return;
+        var a = e.target.closest('.favit'); if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        if (e.target.closest('.fe-x')) remove(a);
+      }, true);
+      list.addEventListener('keydown', function (e) {
+        if (!bar._feOn) return;
+        var x = e.target.closest('.fe-x'), a = e.target.closest('.favit'); if (!a) return;
+        if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); remove(a); return; }
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(a); return; }
+        if (e.key === 'Enter') { e.preventDefault(); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault(); var sib = e.key === 'ArrowLeft' ? a.previousElementSibling : a.nextElementSibling;
+          if (sib && sib.classList.contains('favit')) { if (e.key === 'ArrowLeft') list.insertBefore(a, sib); else list.insertBefore(sib, a); opts.save(currentIds()); a.focus(); }
+        }
+      });
+      /* przeciąganie: mysz i dotyk */
+      var drag = null;
+      list.addEventListener('pointerdown', function (e) {
+        if (!bar._feOn || e.button > 0 || e.target.closest('.fe-x')) return;
+        var a = e.target.closest('.favit'); if (!a) return;
+        drag = { el: a, moved: false, x: e.clientX, y: e.clientY, before: currentIds().join() };
+        try { list.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      list.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+        drag.moved = true; drag.el.classList.add('fe-drag');
+        var over = items().filter(function (b) { if (b === drag.el) return false; var r = b.getBoundingClientRect(); return e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4; })[0];
+        if (over) { var r = over.getBoundingClientRect(), col = getComputedStyle(list).flexDirection.indexOf('column') === 0, after = col ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2; list.insertBefore(drag.el, after ? over.nextSibling : over); }
+        var lr = list.getBoundingClientRect(); if (e.clientX > lr.right - 30) list.scrollLeft += 12; else if (e.clientX < lr.left + 30) list.scrollLeft -= 12;
+      });
+      function end() { if (!drag) return; drag.el.classList.remove('fe-drag'); var now = currentIds(); if (drag.moved && now.join() !== drag.before) opts.save(now); drag = null; }
+      list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+      /* strona główna przerysowuje listę sama – po każdym przerysowaniu dekorujemy ponownie */
+      new MutationObserver(function () { if (bar._feOn) decorate(); }).observe(list, { childList: true });
+    }
+    bar._feClose = function () { bar._feOn = false; paintCtl(); decorate(); };
+    if (!bar._feEsc) {
+      bar._feEsc = true;
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bar._feOn) bar._feClose(); });
+    }
+    if (!currentIds().length) bar._feOn = false;
+    paintCtl(); decorate();
+  }
   function injectAll() { injectCSS(); if (!document.getElementById('mjfav-css')) { var s = document.createElement('style'); s.id = 'mjfav-css'; s.textContent = FAVCSS; document.head.appendChild(s); } }
-  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar, avatarWithStatus: avatarWithStatus, profileChip: profileChip, userMenu: userMenu };
+  global.MJWUI = { icon: icon, badge: badge, accountBadges: accountBadges, BADGE: BADGE, injectCSS: injectAll, esc: esc, fmtDate: fmtDate, avatar: avatar, favBar: favBar, avatarWithStatus: avatarWithStatus, profileChip: profileChip, userMenu: userMenu, favEdit: favEdit };
 })(window);
