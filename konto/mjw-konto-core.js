@@ -46,7 +46,7 @@
       { id: 'paleta', name: 'Paletowanie', cat: 'Logistyka', desc: 'Ile kartonów zmieści się na palecie.', stage: 'PUBLISHED', release: d('2026-11-25'), url: '../paleta/' },
       { id: 'wiz_pro', name: 'Wizualizacje PRO', cat: 'Grafika', desc: 'Mockup 3D z własnej grafiki.', stage: 'PUBLISHED', release: d('2026-12-05'), url: '../wiz_pro/' },
       { id: 'wysylka', name: 'Kalkulator wysyłki', cat: 'Logistyka', desc: 'Porównanie kosztów wysyłki paczek (narzędzie przykładowe).', stage: 'COMING_SOON', release: d('2026-12-20'), url: null, demo: true },
-      { id: 'etykiety', name: 'Kreator etykiet', cat: 'Kreatory', desc: 'Projekt etykiety produktu do druku.', stage: 'IN_DEVELOPMENT', release: d('2027-02-15'), url: null },
+      { id: 'etykiety', name: 'Kreator etykiet', cat: 'Kreatory', desc: 'Prosta etykieta gotowa do wydruku (JPG w CMYK, SVG, PNG).', stage: 'PUBLISHED', release: d('2026-12-12'), url: '../etykiety/' },
       { id: 'faktury', name: 'Generator proform', cat: 'Generatory', desc: 'Proforma i oferta w PDF (narzędzie przykładowe).', stage: 'PLANNED', release: null, url: null, demo: true }
     ];
   }
@@ -158,6 +158,8 @@
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
     if (!S || S.v !== 3) seed();
     if (!S.users.some(function (u) { return u.platformRole === ROLE.OWNER && u.status !== 'DELETED'; })) seed(); /* zawsze musi istnieć OWNER */
+    /* katalog: narzędzia opublikowane w kodzie (seed) aktualizują zapisany stan demo */
+    seedTools().forEach(function (t) { if (t.stage !== 'PUBLISHED') return; var o = S.tools.find(function (x) { return x.id === t.id; }); if (!o) S.tools.push(t); else if (o.stage !== 'PUBLISHED' || !o.url) { o.stage = t.stage; o.url = t.url; o.release = t.release; o.desc = t.desc; } });
     tick();
     return S;
   }
