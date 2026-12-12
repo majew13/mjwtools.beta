@@ -88,6 +88,16 @@ a{color:inherit}
 .demo strong{letter-spacing:.06em}
 .demo a{font-weight:700}
 </style>
+<style id="mjw-sticky">
+/* Header podstron przypięty u góry ekranu – logo i „Strona główna” zawsze pod ręką */
+.mjwtop{position:sticky;top:0;z-index:30}
+html{scroll-padding-top:calc(var(--mjw-hdr,64px) + 12px)}
+</style>
+<script id="mjw-sticky-js">
+/* wysokość headera jako --mjw-hdr – przyklejone panele narzędzi zaczynają się pod nim */
+(function(){function set(){var h=document.querySelector('.mjwtop');if(h)document.documentElement.style.setProperty('--mjw-hdr',h.offsetHeight+'px')}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){set();if(window.ResizeObserver){var h=document.querySelector('.mjwtop');if(h)new ResizeObserver(set).observe(h)}});else set();addEventListener('resize',set)})();
+</script>
 <header class="mjwtop">
   <a class="mjwbrand" href="../" aria-label="MJW Tools – strona główna" title="Strona główna"><img src="mw.png" alt="MW"><span>Konto</span></a>
   <a class="mjwback" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Strona główna</span></a>
@@ -276,7 +286,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .plan s{opacity:.6;margin-left:6px}
 .pay{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.pay{grid-template-columns:minmax(0,1fr)}}
-.sumc{position:sticky;top:16px}.sumc .tot td{font-weight:700;font-size:18px}
+.sumc{position:sticky;top:calc(var(--mjw-hdr,64px) + 16px)}.sumc .tot td{font-weight:700;font-size:18px}
 .ptools{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .ptool{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
 .ptool:has(input:checked){border-color:var(--or);background:var(--orTint)}
