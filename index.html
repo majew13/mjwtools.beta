@@ -365,6 +365,16 @@ main{padding-left:clamp(16px,4vw,40px);padding-right:clamp(16px,4vw,40px)}
     <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <button class="fav" type="button" data-id="etykiety" aria-pressed="false" aria-label="Dodaj Kreator etykiet do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
     </div>
+    <div class="toolw" data-id="tablica" data-cat="wspolpraca" data-name="Tablica zespołowa">
+    <a class="tool" href="tablica/" target="_blank" rel="noopener">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" stroke-linejoin="round"><rect x="4" y="7" width="40" height="34" rx="3" fill="#fff" stroke="#111" stroke-width="2.2"/><rect x="8.5" y="11.5" width="13" height="10" rx="1.5" fill="#E4E4E0" stroke="#111" stroke-width="1.8"/><rect x="27" y="11.5" width="12.5" height="8.5" rx="1.5" fill="#E4E4E0" stroke="#111" stroke-width="1.8"/><rect x="14" y="18.5" width="22" height="17" rx="1.8" fill="#fff" stroke="#111" stroke-width="1.8"/><use href="#mwlogo" transform="translate(16.8 23.3) scale(0.069)"/></svg></span>
+      <h2>TABLICA ZESPOŁOWA</h2>
+      <p>Wspólna tablica fiszek dla Twojego zespołu.</p>
+      <span class="go">Otwórz tablicę <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="mv" aria-hidden="false"><button type="button" class="mvb" data-d="-1" aria-label="Przesuń wcześniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="mvb" data-d="1" aria-label="Przesuń dalej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="fav" type="button" data-id="tablica" aria-pressed="false" aria-label="Dodaj Tablicę zespołową do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg></button>
+    </div>
     </div>
   </div>
 </section>
@@ -615,7 +625,7 @@ grid.addEventListener('click',e=>{
   if(e.target.closest('a.tool'))e.preventDefault();
 },true);
 /* kategorie: narzędzie może należeć do kilku (data-cat="a b"); wybór zapamiętywany w przeglądarce */
-const CATS=[['wszystkie','Wszystkie'],['generatory','Generatory'],['kalkulatory','Kalkulatory'],['logistyka','Logistyka'],['grafika','Grafika'],['kreatory','Kreatory'],['pro','PRO']];
+const CATS=[['wszystkie','Wszystkie'],['generatory','Generatory'],['kalkulatory','Kalkulatory'],['logistyka','Logistyka'],['grafika','Grafika'],['kreatory','Kreatory'],['wspolpraca','Współpraca'],['pro','PRO']];
 const CK='mjwtools-kategorie';
 const valid=CATS.slice(1).map(c=>c[0]);
 let sel=(()=>{try{const v=JSON.parse(localStorage.getItem(CK));return Array.isArray(v)?v.filter(x=>valid.includes(x)):[]}catch(e){return []}})();

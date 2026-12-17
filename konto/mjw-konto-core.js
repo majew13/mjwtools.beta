@@ -47,6 +47,7 @@
       { id: 'wiz_pro', name: 'Wizualizacje PRO', cat: 'Grafika', desc: 'Mockup 3D z własnej grafiki.', stage: 'PUBLISHED', release: d('2026-12-05'), url: '../wiz_pro/' },
       { id: 'wysylka', name: 'Kalkulator wysyłki', cat: 'Logistyka', desc: 'Porównanie kosztów wysyłki paczek (narzędzie przykładowe).', stage: 'COMING_SOON', release: d('2026-12-20'), url: null, demo: true },
       { id: 'etykiety', name: 'Kreator etykiet', cat: 'Kreatory', desc: 'Prosta etykieta gotowa do wydruku (JPG w CMYK, SVG, PNG).', stage: 'PUBLISHED', release: d('2026-12-12'), url: '../etykiety/' },
+      { id: 'tablica', name: 'Tablica zespołowa', cat: 'Współpraca', desc: 'Wspólna tablica fiszek dla zespołu.', stage: 'PUBLISHED', release: d('2026-12-17'), url: '../tablica/' },
       { id: 'faktury', name: 'Generator proform', cat: 'Generatory', desc: 'Proforma i oferta w PDF (narzędzie przykładowe).', stage: 'PLANNED', release: null, url: null, demo: true }
     ];
   }
@@ -762,6 +763,14 @@
     transactions: function () { return S.transactions.slice().reverse(); }
   };
 
+  /* osoby do zespołów (Tablica zespołowa): tylko podstawowe dane – bez e-maila, planu i danych z narzędzi */
+  function personOf(u) { return u ? { id: u.id, name: u.name, publicId: u.publicId, avatar: u.avatar || null } : null; }
+  function person(id) { var u = findUser(id); return u && u.status !== 'DELETED' ? personOf(u) : null; }
+  function findPerson(q) {
+    q = String(q || '').trim().toLowerCase(); if (!q) return null;
+    var u = S.users.find(function (x) { return x.status === 'ACTIVE' && (String(x.name).toLowerCase() === q || String(x.email).toLowerCase() === q || String(x.publicId) === q); });
+    return personOf(u);
+  }
   global.MJWK = {
     DAY: DAY, PLAN: PLAN, ROLE: ROLE, ORG_ROLE: ORG_ROLE, SRC: SRC, SRC_LABEL: SRC_LABEL, DEFAULT_CONFIG: DEFAULT_CONFIG,
     load: load, onChange: onChange, state: function () { return S; }, config: function () { return S.config; },
@@ -781,6 +790,6 @@
     adminUsers: adminUsers, adminLicenses: adminLicenses, adminTrials: adminTrials, adminStats: adminStats, adminAudit: adminAudit,
     grantLicense: grantLicense, revokeLicense: revokeLicense, grantAdminRole: grantAdminRole, revokeAdminRole: revokeAdminRole,
     setActive: setActive, softDelete: softDelete, restoreAccount: restoreAccount, updatePricing: updatePricing,
-    toolName: toolName, money: money, demo: demo
+    toolName: toolName, money: money, demo: demo, person: person, findPerson: findPerson
   };
 })(window);
